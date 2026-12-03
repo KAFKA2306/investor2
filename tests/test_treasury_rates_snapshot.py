@@ -28,6 +28,13 @@ class TreasuryRatesSnapshotTest(unittest.TestCase):
 
             self.assertEqual(payload["latest_nominal_date"], "2026-08-18")
             self.assertEqual(payload["latest_real_date"], "2026-08-18")
+            self.assertEqual(
+                payload["source_urls"],
+                {
+                    "nominal": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rate-archives/par-yield-curve-rates-2026.csv",
+                    "real": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rate-archives/par-real-yield-curve-rates-2026.csv",
+                },
+            )
             self.assertEqual(len(payload["records"]), 4)
             self.assertEqual(payload["records"][1]["30_yr"], 5.28)
             self.assertIsNone(payload["records"][3]["5_yr"])

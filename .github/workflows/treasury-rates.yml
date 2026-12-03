@@ -35,14 +35,14 @@ jobs:
           python-version: "3.12"
       - name: Run focused tests
         run: python -m unittest tests.test_treasury_rates_snapshot
-      - name: Download official Treasury CSV files
+      - name: Download official Treasury annual CSV files
         shell: bash
         run: |
           set -euo pipefail
           year="$(date -u +%Y)"
           mkdir -p /tmp/treasury-rates
-          nominal_url="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/${year}/all?_format=csv&field_tdr_date_value=${year}&page=&type=daily_treasury_yield_curve"
-          real_url="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/${year}/all?_format=csv&field_tdr_date_value=${year}&page=&type=daily_treasury_real_yield_curve"
+          nominal_url="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rate-archives/par-yield-curve-rates-${year}.csv"
+          real_url="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rate-archives/par-real-yield-curve-rates-${year}.csv"
           curl --fail --location --retry 3 --retry-delay 5 --retry-all-errors \
             --user-agent "KAFKA2306/investor2 Treasury collector" \
             "$nominal_url" -o /tmp/treasury-rates/nominal.csv
@@ -85,12 +85,12 @@ jobs:
           year = os.environ["YEAR"]
           observed_at = os.environ["OBSERVED_AT"]
           urls = [
-              f"https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/{year}/all?_format=csv&field_tdr_date_value={year}&page=&type=daily_treasury_yield_curve",
-              f"https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/{year}/all?_format=csv&field_tdr_date_value={year}&page=&type=daily_treasury_real_yield_curve",
+              f"https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rate-archives/par-yield-curve-rates-{year}.csv",
+              f"https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rate-archives/par-real-yield-curve-rates-{year}.csv",
           ]
           print(json.dumps({
               "tool": "curl",
-              "operation": "download official Treasury nominal and real yield-curve CSV files",
+              "operation": "download official Treasury annual nominal and real yield-curve CSV files",
               "query_or_scope": f"calendar year {year}; all published daily rows",
               "retrieved_at": observed_at,
               "source_urls": urls,

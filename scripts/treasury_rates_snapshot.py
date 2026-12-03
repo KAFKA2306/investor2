@@ -12,8 +12,8 @@ from typing import Any
 
 SCHEMA_VERSION = "investor2.us-treasury-yield-curves.v1"
 OFFICIAL_URLS = {
-    "nominal": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/{year}/all?_format=csv&field_tdr_date_value={year}&page=&type=daily_treasury_yield_curve",
-    "real": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/{year}/all?_format=csv&field_tdr_date_value={year}&page=&type=daily_treasury_real_yield_curve",
+    "nominal": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rate-archives/par-yield-curve-rates-{year}.csv",
+    "real": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rate-archives/par-real-yield-curve-rates-{year}.csv",
 }
 
 
@@ -64,12 +64,17 @@ def parse_curve_csv(path: Path, curve: str) -> list[dict[str, Any]]:
 def build_payload(nominal_csv: Path, real_csv: Path) -> dict[str, Any]:
     nominal = parse_curve_csv(nominal_csv, "nominal")
     real = parse_curve_csv(real_csv, "real")
+    latest_nominal_date = nominal[-1]["date"]
+    latest_real_date = real[-1]["date"]
     return {
         "schema_version": SCHEMA_VERSION,
         "source": "U.S. Department of the Treasury",
-        "source_urls": OFFICIAL_URLS,
-        "latest_nominal_date": nominal[-1]["date"],
-        "latest_real_date": real[-1]["date"],
+        "source_urls": {
+            "nominal": OFFICIAL_URLS["nominal"].format(year=latest_nominal_date[:4]),
+            "real": OFFICIAL_URLS["real"].format(year=latest_real_date[:4]),
+        },
+        "latest_nominal_date": latest_nominal_date,
+        "latest_real_date": latest_real_date,
         "records": nominal + real,
     }
 
