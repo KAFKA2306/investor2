@@ -57,7 +57,7 @@
       "live_check": "ok",
       "logical_repo": "ai-consumer",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/finAnalist/main/api/v1/ai-consumer/metrics.json",
-      "sha256": "f2722e8de131d61b27b4a4198751521bc1da513f621b52eb9075e2abe4579c5e",
+      "sha256": "745a134a354af00d404bced28ba959c9b2da3d8305194ba9bafbc2632728288d",
       "status": "ready",
       "theme": "AI Consumer Operating System",
       "top_level_keys": [
@@ -75,7 +75,7 @@
       "live_check": "ok",
       "logical_repo": "multiomics",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/multiomics/main/api/v1/multiomics/index.json",
-      "sha256": "e8e63cb252c04a822196812e485643360d06b5260bfe4f8e59efbbf41fe378d1",
+      "sha256": "b2f92e3d534d4cae94e03c2b87d82da48944fad11962e916c60d085cd415af85",
       "status": "ready",
       "theme": "Multiomics",
       "top_level_keys": [
@@ -167,7 +167,7 @@
       "live_check": "ok",
       "logical_repo": "bitcoin-treasury",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/mstr/main/api/v1/bitcoin-treasury/index.json",
-      "sha256": "c07e721c866b5637d10d25a755059fc1caaa313215f7b3cf06fb292a67a75532",
+      "sha256": "97c24a00df32a20ff240fb81580f9314c640bafb9b7626577ef7e20ac65360a2",
       "status": "ready",
       "theme": "Bitcoin / Treasury",
       "top_level_keys": [
@@ -212,7 +212,7 @@
       "live_check": "ok",
       "logical_repo": "tokenized-assets",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/fx/main/api/v1/tokenized-assets/issuer.json",
-      "sha256": "236f2a185a1d96cabb6b1ba42000cd5bb10acf60f69f6799f9f9e427a16177fe",
+      "sha256": "f6f9fef1ab00ac798bbb99544ec748cec6f1c7c2fa284f393d0380bf5263be6f",
       "status": "ready",
       "theme": "Tokenized Assets",
       "top_level_keys": [
@@ -305,7 +305,7 @@
       "live_check": "ok",
       "logical_repo": "ark-etf-holdings",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/etf/main/data/ark-views/latest.json",
-      "sha256": "d08d409df9184a9f8e11808914041cecdf6f7f4ce856ad667f774be29618c670",
+      "sha256": "edace7de99a23f5b6451ac36e064ad77441713287c99e48282e4542145a99a8e",
       "status": "accumulating",
       "theme": "ARK Portfolio Exposure",
       "top_level_keys": [
