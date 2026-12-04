@@ -25,7 +25,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "prek==0.4.11",
+    "prek==0.5.12",
     "pyrefly==1.4.1",
     "pytest",
     "ruff",
