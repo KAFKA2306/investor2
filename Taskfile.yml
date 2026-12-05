@@ -63,7 +63,7 @@ tasks:
   quality:changed:
     desc: Format/lint ratchet for files changed from main plus local changes
     cmds:
-      - bun run quality:changed
+      - bun scripts/quality_changed.ts
   lint:all:
     desc: Report the full legacy lint backlog without changing files
     cmds:

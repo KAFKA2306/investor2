@@ -4,7 +4,6 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "quality:changed": "bun scripts/quality_changed.ts",
     "quality:ts": "bun scripts/quality_changed.ts --ts-only",
     "quality:python": "bun scripts/quality_changed.ts --python-only",
     "format:check:all": "biome ci --config-path=config/biome.json src tests scripts",
