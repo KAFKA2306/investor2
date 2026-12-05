@@ -48,7 +48,7 @@ tasks:
   analytics:check:
     desc: Verify canonical research evidence and rebuild the disposable Spark/Iceberg projection
     cmds:
-      - uv run --no-sync python scripts/snapshot_store.py audit
+      - task: data:snapshots:audit
       - |
         set -eu
         trap 'docker compose -f compose.analytics.yaml down -v' EXIT
