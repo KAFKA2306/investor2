@@ -1,6 +1,8 @@
 # AAARTS — 投資仮説を反証可能にする研究基盤
 
-**文書の正本：** [研究・仕様・論文の台帳](docs/ledger/README.md)。研究データと実行結果は元の正準フォルダで管理する。
+投資仮説を立て、何が起きたら棄却するかを先に決める研究基盤です。その判断時点で使えたデータだけで、比較対象・取引コスト・未使用期間での成績を確かめ、採否の根拠をたどれるようにします。
+
+研究結果は[公開ダッシュボード](https://kafka2306.github.io/investor2/)、調査を始めるなら[仮説探索](docs/ledger/research/hypothesis-lab.md)、仕様を探すなら[文書台帳](docs/ledger/README.md)を開いてください。研究データと実行結果はそれぞれの正本に残します。
 
 [![Quality Gates](https://github.com/KAFKA2306/investor2/actions/workflows/quality.yml/badge.svg)](https://github.com/KAFKA2306/investor2/actions/workflows/quality.yml)
 [![Validate and deploy dashboard](https://github.com/KAFKA2306/investor2/actions/workflows/pages.yml/badge.svg)](https://github.com/KAFKA2306/investor2/actions/workflows/pages.yml)
@@ -52,14 +54,7 @@
 
 <!-- paper-family-frontier:end -->
 
-
-`investor2` は、投資仮説・point-in-time evidence・OOS検証・判断記録を一つの追跡可能な流れで扱う研究repositoryです。
-
-**バックテストの好成績だけでは採用しません。** 仮説と反証条件を先に固定し、その時点で利用可能だったデータ、比較対象、取引コスト、OOS結果、判断理由まで再実行可能な証拠として残します。
-
-公開ダッシュボード: https://kafka2306.github.io/investor2/
-
-## Canonical flow
+## 仮説から投資判断まで
 
 ```text
 一次情報 / revision固定データ
@@ -73,9 +68,9 @@
   -> Decision Review
 ```
 
-正準仕様: [Canonical investment flow](docs/ledger/architecture/canonical-investment-flow.md)
+仕様：[投資判断の流れ](docs/ledger/architecture/canonical-investment-flow.md)
 
-## Commands
+## 手元で動かす
 
 ```bash
 task setup               # locked dependencies + prek
@@ -100,7 +95,7 @@ canonical research evidence
 
 Icebergは正本ではありません。projectionからcanonical ledgerへ書き戻さず、必要なときに `task analytics:check` で再生成します。詳細は [docs/ledger/analytics/README.md](docs/ledger/analytics/README.md) を参照してください。
 
-## Research rules
+## 採用を判断する条件
 
 - future informationを混ぜない。
 - 結果を見る前に仮説・比較対象・失敗条件を固定する。
@@ -111,7 +106,7 @@ Icebergは正本ではありません。projectionからcanonical ledgerへ書�
 
 投資戦略では、該当する場合に after-cost return/P&L、Sharpe、maximum drawdown、beta/correlation、turnover/exposure、benchmark comparison、tested capital scale を直接評価します。
 
-## Main surfaces
+## 目的別の入口
 
 | 目的 | 正準入口 |
 | --- | --- |
@@ -132,10 +127,6 @@ Icebergは正本ではありません。projectionからcanonical ledgerへ書�
 - source revision / Parquet SHA-256 / row countを固定
 - developmentとfrozen evaluationを決定論的に分離
 - source driftやmanifest不整合ではfail closed
-
-## Positioning
-
-このrepositoryは研究・検証基盤です。未実証のalpha性能や将来収益を主張しません。価値は、研究結果を疑い、再実行し、どの証拠からどの判断に至ったかを後から反証できる状態にあります。
 
 ## Ontology
 
