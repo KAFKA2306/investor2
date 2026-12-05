@@ -32,11 +32,11 @@ tasks:
   data:snapshots:audit:
     desc: Audit reusable external data snapshots and provenance
     cmds:
-      - python3 scripts/snapshot_store.py audit
+      - uv run --no-sync python scripts/snapshot_store.py audit
   data:snapshots:latest:
     desc: Resolve the newest accepted external snapshot for REUSE_KEY
     cmds:
-      - python3 scripts/snapshot_store.py latest --reuse-key "{{.REUSE_KEY}}"
+      - uv run --no-sync python scripts/snapshot_store.py latest --reuse-key "{{.REUSE_KEY}}"
   market:japan-yen:fetch:
     desc: Fetch the 15-stock Japan yen equity monitor without catalog registration
     cmds:
@@ -48,7 +48,7 @@ tasks:
   analytics:check:
     desc: Verify canonical research evidence and rebuild the disposable Spark/Iceberg projection
     cmds:
-      - python3 scripts/snapshot_store.py audit
+      - uv run --no-sync python scripts/snapshot_store.py audit
       - |
         set -eu
         trap 'docker compose -f compose.analytics.yaml down -v' EXIT
