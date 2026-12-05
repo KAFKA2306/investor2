@@ -1,165 +1,7 @@
-# Hypothesis Lab — 仮説をMCP実データへ落として、似たアルファを探す
+# Hypothesis Lab：安さと、売られた理由を分ける
 
-## 目的
-
-「面白そうな投資アイデア」を自然言語のまま残さない。仮説を **必要な観測量・閾値・反証条件** へ分解し、MCPから取得した実データを時点固定して、候補探索とOOS検証へ接続する。
-
-```text
-観察 / 過去の意思決定
-  -> 仮説を machine-readable spec にする
-  -> Stage A: 広い定量screen
-  -> MCP query + result をcaptureとして固定
-  -> Stage B: 候補ごとの追加証拠を取得
-  -> 3 gateで candidate / reject / Decision Snapshot候補
-  -> point-in-time dataset + OOS
-  -> Decision Review
-  -> 次の仮説version
-```
-
-現行の `PipelineOrchestrator` に残る固定 `Rank(CLOSE)` stub は、この正準探索線には使用しない。`task run:newalphasearch` は frozen MCP capture を読む Hypothesis Lab を正準入口とする。
-
-## なぜ二段階にするか
-
-低PER、成長率、ROEだけで候補を出すと、単なるvalue/growth screenになりやすい。今回の実runでは次のStage A条件だけで84社が通過した。
-
-- PER <= 10x
-- 3年売上CAGR >= 5%
-- 3年営業利益CAGR >= 8%
-- ROE >= 10%
-- 自己資本比率 >= 40%
-- FCF yield >= 3%
-- net cash / market cap >= 0
-
-したがって、記事で抽象化した「実体は壊れていないのに、別の事情で売られている」を探すにはStage Bが必要になる。
-
-## Stage A — fundamentals / valuation
-
-正準仮説は `data/hypothesis_lab/hypotheses/` に置く。閾値を結果確認後に変更する場合は同じファイルを書き換えず、新しい `hypothesis_id` を作る。
-
-MCP呼び出しの結果は `data/hypothesis_lab/captures/` に保存する。
-
-最低限固定するもの:
-
-- hypothesis_id
-- tool名
-- query params
-- captured_at
-- information_cutoff
-- total result count
-- 保存したrows
-
-MCPは外部入力なので、capture自体を結論にしない。captureは再現対象となる入力証跡である。
-
-## Stage B — dislocation / seller-flow
-
-Stage A通過後、候補ごとに以下を追加取得する。
-
-1. 最新annual / interimの売上・営業利益・純利益・営業CF
-2. 同一開示record内のcompany TSRとcomparison-index TSR
-3. 大量保有報告の保有比率変化
-4. earnings revision / dividend revision / corporate action
-5. 必要なら別のmarket-data sourceによるevent-window price / volume / margin-balance
-
-ここでは **seller-flow と forced liquidation を分ける**。
-
-大量保有報告で持分低下が観測できても、それだけで追証・強制決済・投げ売りとは判定しない。直接観測できない原因は `unknown` のまま残す。
-
-## 3 gate
-
-### 1. underlying_reality
-
-実体が壊れていないか。
-
-初期版では最新年度の以下4系列を確認する。
-
-- revenue YoY
-- operating income YoY
-- net income YoY
-- operating CF YoY
-
-欠損は `unknown`。必要系列の悪化は `fail`。
-
-### 2. price_pressure_mechanism
-
-価格低迷と業績悪化を同一視しない。
-
-初期版は最低2種類の独立した観測signalを要求する。
-
-- relative TSR underperformance
-- large-holder reduction
-- 将来追加: volume shock / margin-balance unwind / ETF-flow / forced-sale evidence
-
-同時にnegative earnings revision等を確認する。売り手フローが存在しても、同時に実体悪化イベントがあるなら単純な需給乖離とは扱わない。
-
-### 3. weak_case_margin
-
-初期版はStage Aで固定した最低条件を再確認する。
-
-- PER <= 10x
-- FCF yield >= 3%
-- net cash ratio >= 0
-
-これは目標株価ではない。弱いケースでも研究を続ける価値が残るかを見る最低限の余地である。
-
-## 2026-08-13 実践: RION 6823
-
-Stage Aの84社からRIONをdeep-diveした。
-
-FY2026 annual record:
-
-- revenue: 28,501,956,000円、YoY +2.24%
-- operating income: 4,361,966,000円、YoY +8.13%
-- net income: 3,345,634,000円、YoY +16.99%
-- operating CF: 4,165,283,000円、YoY +21.18%
-- filing-date PER: 10.0x
-- filing-date PBR: 約0.96x
-- filing-date FCF yield: 約10.18%
-- filing-date net cash ratio: 約0.54
-- reported TSR: 1.004
-- comparison index TSR: 2.022
-
-大量保有報告イベントでは、Asset Management Oneの比率が5.04% -> 3.98% -> 2.13%と低下した。別の純投資主体も3.92% -> 3.36%へ低下している。
-
-このため初期contractでは、
-
-```text
-underlying_reality       PASS
-price_pressure_mechanism PASS
-weak_case_margin         PASS
-=> eligible_for_decision_snapshot
-```
-
-とした。
-
-ただし意味は限定する。
-
-- これは2026-08-13時点の売買推奨ではない
-- PER/PBR等はEDINET DB annual recordのfiling-date price基準で、ライブ価格ではない
-- 保有比率低下は観測された売り手フローであり、forced liquidationの証拠ではない
-- TSRは開示recordのtotal-return指標であり、特定イベント日のdrawdownではない
-
-## 対照例: OTEC 1736
-
-同じStage Aを通過したオーテックも同じ手順で確認した。FY2026では売上 +7.31%、営業利益 +26.34%、純利益 +26.18%、営業CF +30.37%、filing-date PER 10.0x、FCF yield 約8.42%、net cash ratio 約0.27で、`underlying_reality` と `weak_case_margin` は通る。
-
-しかし同じannual recordのTSRは3.139、comparison indexは2.022で、登録した **relative underperformance** は存在しない。今回確認した範囲では、これと独立するseller-flow signalも固定できなかった。
-
-したがって、
-
-```text
-underlying_reality       PASS
-price_pressure_mechanism UNKNOWN
-weak_case_margin         PASS
-=> reject from this hypothesis
-```
-
-とする。これはオーテック自体を弱気評価する意味ではない。**「安くて伸びている会社」を、この仮説のalphaと誤認しないためのnegative control** である。
-
-2026-02-09には業績予想修正イベントも存在するが、今回取得した正規化イベントの `revision_direction` はnullだったため、上方・下方のどちらとも推測しない。
-
-このようにStage Aの全候補を成功例へ寄せず、Stage Bで `pass / reject / unknown` を分ける。
-
-次に実売買判断へ進む場合は、最新価格・出来高・信用/貸借・イベント時点を新しいinformation cutoffで取得し、`data/decision_ledger/` に別途Decision Snapshotを固定する。
+<a id="目的"></a>
+安くて業績が伸びているだけでは、「業績以外の理由で売られている」とは言えません。Hypothesis Labでは、まず候補を広く絞り、次に業績・株価・保有比率を別々に確認します。観測値と棄却条件を先に決め、その時点のデータを保存して、後から同じ判断を再現できるようにします。
 
 ## 実行
 
@@ -167,17 +9,50 @@ weak_case_margin         PASS
 task run:newalphasearch
 ```
 
-出力には以下だけを出す。
+このコマンドは保存済みのMCP取得結果を読みます。出力は仮説ID、取得結果ID、情報の締切、一次選別の該当件数と保存行数、詳細を調べた候補、3条件の判定、判断スナップショットに進める研究候補です。次は判断時点のデータをそろえ、仮説の設定に使わなかった期間（OOS）で確かめます。
 
-- hypothesis_id
-- capture_id / information_cutoff
-- Stage A total matches / stored rows
-- deep-dive済み候補
-- 3 gateの再評価
-- Decision Snapshotへ進める研究候補
+<a id="なぜ二段階にするか"></a>
+<a id="stage-a--fundamentals--valuation"></a>
+## 1. 業績と価格で広く絞る
 
-自動売買は行わない。
+2026年8月13日の例では、PER 10倍以下、3年売上成長率5%以上、3年営業利益成長率8%以上、ROE 10%以上、自己資本比率40%以上、FCF利回り3%以上、時価総額に対するネットキャッシュ比率0以上で絞り、84社が該当しました。
 
-## 次の改善
+条件は `data/hypothesis_lab/hypotheses/` に置きます。結果を見て閾値を変える場合は、新しい `hypothesis_id` を発行します。MCPの取得結果は `data/hypothesis_lab/captures/` に保存します。仮説ID、ツール名、検索条件、取得日時（`captured_at`）、情報の締切（`information_cutoff`）、全件数、保存行をそろえると、当時の入力を再現できます。
 
-今回のStage BはEDINET系だけで作ったため、次は価格・出来高・信用/貸借・ETF flowをpoint-in-timeで加える。重要なのはfeatureを増やすことではなく、**「実体」「価格圧力」「弱気余地」を別ソースで独立に観測すること**である。
+<a id="stage-b--dislocation--seller-flow"></a>
+<a id="3-gate"></a>
+## 2. 候補ごとに、三つの条件を確かめる
+
+| 条件 | 何を見るか |
+| :--- | :--- |
+| <a id="1-underlying_reality"></a>事業の実績（`underlying_reality`） | 通期・中間期の売上、営業利益、純利益、営業CFを取得し、初期版は最新通期の前年比を判定。必要系列の悪化は `fail`、欠損は `unknown`。 |
+| <a id="2-price_pressure_mechanism"></a>売り圧力（`price_pressure_mechanism`） | 同じ開示内の企業と指数のTSR（株主総利回り）、大量保有報告の持分変化など、独立した観測を2種類以上そろえる。業績・配当予想の修正や企業行動も確認し、業績悪化による下落と区別する。必要なら価格・出来高・信用残を追加する。 |
+| <a id="3-weak_case_margin"></a>弱いケースで残る余地（`weak_case_margin`） | PER 10倍以下、FCF利回り3%以上、ネットキャッシュ比率0以上を再確認する。ここで測るのは目標株価ではなく、調査を続ける最低条件。 |
+
+保有比率の低下から分かるのは、持分が減ったことまでです。追証や強制決済は、それを示す証拠がなければ `unknown` とします。
+
+<a id="2026-08-13-実践-rion-6823"></a>
+<a id="対照例-otec-1736"></a>
+## 2026年8月13日の比較：リオンとオーテック
+
+両社とも最初の84社に入り、事業の実績と価格条件を通過しました。違いは、業績と別に売り圧力を示す材料があったかです。
+
+| FY2026の通期開示 | リオン（6823） | オーテック（1736） |
+| :--- | ---: | ---: |
+| 売上高の前年比 | +2.24% | +7.31% |
+| 営業利益の前年比 | +8.13% | +26.34% |
+| 純利益の前年比 | +16.99% | +26.18% |
+| 営業CFの前年比 | +21.18% | +30.37% |
+| 開示日のPER | 10.0倍 | 10.0倍 |
+| 開示日のFCF利回り | 約10.18% | 約8.42% |
+| 開示日のネットキャッシュ比率 | 約0.54 | 約0.27 |
+| 企業のTSR | 1.004 | 3.139 |
+| 比較指数のTSR | 2.022 | 2.022 |
+
+- **リオン：判断スナップショットの候補。** 三つの条件が `PASS`。TSRが指数を下回り、Asset Management Oneの保有比率は5.04% → 3.98% → 2.13%、別の純投資主体も3.92% → 3.36%でした。売上高28,501,956,000円、営業利益4,361,966,000円、純利益3,345,634,000円、営業CF4,165,283,000円。開示日のPBRは約0.96倍です。
+- **オーテック：この仮説からは除外。** 企業のTSRが指数を上回り、持分減少など独立した売り圧力の根拠も確認できなかったため、売り圧力は `UNKNOWN`。2026年2月9日の業績予想修正は取得時点で方向（`revision_direction`）が空欄でした。
+
+価格指標はEDINET DB通期レコードの開示日基準、TSRは同じ開示の株主総利回りです。最新価格や特定イベント日の下落率とは別です。
+
+<a id="次の改善"></a>
+次に判断を進めるときは、新しい情報の締切を定めて、価格・出来高・信用／貸借・ETF資金フローとイベント時点を取り直し、`data/decision_ledger/` に新しい判断スナップショットを保存します。観測を増やす目的は、事業・売り圧力・価格の余地を独立して判定することです。
