@@ -1,48 +1,22 @@
-# External Snapshot Store
+# 外部データのスナップショット
 
-外部API・MCP・公式Webから取得した分析データを、会話や一時実行だけで消費せず、再利用可能な正準snapshotとして保存する。
+同じ調査を再開するときは、APIやMCPを呼び直す前に保存済みのデータを探す。取得結果をJSONまたはNDJSONで残し、取得条件とSHA-256を台帳に登録しておけば、後から同じ入力で分析できる。
 
-## 原則
+## 再利用
 
-1. **materialize first**: 再利用する外部データはJSON/NDJSONとしてrepo内へ保存する。
-2. **content address**: 保存物はSHA-256で固定し、後から内容が変われば監査を失敗させる。
-3. **provenance required**: 取得元、operation/endpoint、query/scope、取得日時、一次URLをsourceごとの必須項目として残す。
-4. **observed != derived != assumption**: 推計値を取得実績へ昇格させない。
-5. **reuse before refetch**: 同じ目的の取得前に `reuse_key` で最新accepted snapshotを確認する。
-6. **fail closed**: source未登録、artifact欠落、hash不一致、provenance欠落は再利用不可とする。
+```bash
+python scripts/snapshot_store.py latest --reuse-key transport/japan-listed/50-financials
+```
 
-## 正準ファイル
-
-- source定義: `data/input_ledger/source_registry.json`
-- snapshot catalog: `data/input_ledger/snapshot_catalog.ndjson`
-- materialized data: datasetに応じて `data/**` または `docs/research/data/**`
-- CLI / audit: `scripts/snapshot_store.py`
-
-snapshot catalogはappend-onlyを基本とする。同じデータの新しい取得は古い行を上書きせず、新しい `observed_at` とhashで新規行を追加する。
+`reuse_key` は「次に何を取り直すか」を表す固定キー。このコマンドは登録済みの最新スナップショットを返す。`artifact_path` と `observed_at` を見て、調査に必要な時点のデータならそのファイルを使う。該当する記録がなければ取得し直す。
 
 ## 保存単位
 
-1回のMCP/API取得結果を、再利用上意味のあるdataset単位で保存する。
-
-例:
-
-- `transport_peer_50_financials`
-- `jr_west_related_companies`
-- `jr_west_ureshito_eps_baseline`
-
-`reuse_key` は「次回、何を取り直す前に検索するか」を表す安定キーにする。
-
-例:
-
-```text
-transport/japan-listed/50-financials
-jr_west/group/related-companies
-jr_west/ureshito/eps-baseline
-```
+1回のAPI／MCP取得結果を、次の分析でも一緒に使うデータセット単位で保存する。たとえば、日本の陸運50社の比較は `transport_peer_50_financials`、JR西日本の関連会社は `jr_west_related_companies`（`jr_west/group/related-companies`）、同社のEPS基準値は `jr_west_ureshito_eps_baseline`（`jr_west/ureshito/eps-baseline`）として分ける。
 
 ## 登録
 
-データ本体を先に保存し、その後catalogへ登録する。
+データ本体を先に保存し、取得元・操作またはエンドポイント・取得範囲・取得日時・一次資料URLを添えて登録する。実測値、算定値、仮定は区別して残す。
 
 ```bash
 python scripts/snapshot_store.py register \
@@ -56,17 +30,16 @@ python scripts/snapshot_store.py register \
   --provenance-json '{"tool":"EDINET DB MCP","operation":"company comparison","query_or_scope":"50 active listed land-transport peers; 14 financial fields","retrieved_at":"2026-08-11T11:00:00+09:00","source_urls":["https://disclosure2.edinet-fsa.go.jp/"]}'
 ```
 
-登録処理はartifactのSHA-256とrecord countを機械計算し、`snapshot_id` を決定論的に生成する。
+登録時にSHA-256と件数を数え、`snapshot_id` を生成する。再取得したら、古い行を残して新しい `observed_at` とハッシュの行を加える。
 
-## 再利用
+## 正準ファイル
 
-再取得する前に最新accepted snapshotを解決する。
-
-```bash
-python scripts/snapshot_store.py latest --reuse-key transport/japan-listed/50-financials
-```
-
-返された `artifact_path` と `observed_at` が目的に対して十分新しければ、そのsnapshotを利用する。古い場合のみ外部取得を再実行して新snapshotを追加する。
+| 何を探すか | 場所 |
+| :--- | :--- |
+| 取得元の定義と必須項目 | `data/input_ledger/source_registry.json` |
+| 保存先・取得時点・ハッシュ | `data/input_ledger/snapshot_catalog.ndjson` |
+| データ本体 | `data/**` または `docs/research/data/**` |
+| 登録・検索・監査のCLI | `scripts/snapshot_store.py` |
 
 ## 監査
 
@@ -74,28 +47,8 @@ python scripts/snapshot_store.py latest --reuse-key transport/japan-listed/50-fi
 python scripts/snapshot_store.py audit
 ```
 
-CIでも同じ監査を実行する。以下のいずれかでFAILする。
-
-- artifactが存在しない
-- SHA-256がcatalogと一致しない
-- record countが一致しない
-- sourceがregistryにない / disabled
-- sourceがfail-closedでない
-- sourceごとの必須provenanceが欠けている
-- `snapshot_id` が内容から再計算した値と一致しない
-- 同じ `reuse_key + observed_at` が重複している
+CIも同じコマンドを使う。本体の欠落、ハッシュ・件数の不一致、未登録・無効な取得元、取得元の厳格なエラー処理設定（fail-closed）や必須出典の不足、再計算した `snapshot_id` との不一致、同じ `reuse_key + observed_at` の重複で止まる。
 
 ## ChatGPT / agent運用
 
-外部データを取得して分析に使ったターンでは、再利用価値がある場合は同じ作業線で次まで完了する。
-
-```text
-fetch via API/MCP
-  -> normalize without inventing missing values
-  -> materialize JSON/NDJSON
-  -> register snapshot catalog
-  -> audit
-  -> analysis consumes registered artifact
-```
-
-「MCPで取得済み」だけでは永続成果とみなさない。catalogに登録されたartifact、または別の正準データストアへの永続化が確認できて初めて再利用可能とする。
+再利用する外部データは、取得した作業中に保存・登録・監査し、分析もその保存ファイルを読む。会話に取得結果が残っているだけでは再利用できない。別の正本に保存した場合は、次回そこから参照できることを確認する。
