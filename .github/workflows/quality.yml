@@ -47,10 +47,9 @@ jobs:
         uses: go-task/setup-task@v2
         with:
           version: "3.52.0"
-      - name: Verify lockfiles
+      - name: Check lockfile and install quality dependencies
         run: |
-          bun ci
           uv lock --check
-          uv sync --locked --only-group dev
+          task setup:quality
       - name: Run canonical quality gate
         run: task check
