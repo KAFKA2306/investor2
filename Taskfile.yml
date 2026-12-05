@@ -93,7 +93,7 @@ tasks:
   research:catalog:validate:
     desc: Validate the 2010s paper collection catalog
     cmds:
-      - python3 scripts/validate_paper_catalog.py
+      - uv run --no-project --python 3.12 python scripts/validate_paper_catalog.py
   websearch:sync:
     cmds:
       - bun src/io/websearch.ts
