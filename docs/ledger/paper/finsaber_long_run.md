@@ -1,38 +1,11 @@
-# FINSABER — LLM投資戦略は長期でも市場に勝てるのか
+# FINSABER：短期の勝ちが長期に残るか
 
-**調査日**: 2026-08-24
+[Can LLM-based Financial Investing Strategies Outperform the Market in Long Run?](https://arxiv.org/html/2505.07078v6)（KDD 2026）は、2004〜2024年の当時のS&P 500採用銘柄を、上場廃止銘柄も含め100銘柄以上に広げて検証した。対象のLLM戦略は、短期・少数銘柄で見えた優位性を再現できず、リスク調整後では単純な買い持ちなどを下回った。
 
-**タイトル**: Can LLM-based Financial Investing Strategies Outperform the Market in Long Run?  
-**発表**: KDD 2026  
-**お仕事の目的**: LLM投資戦略の優位性が、短い評価期間や限定銘柄だけでなく長期・広範な市場でも持続するか検証する。  
-**解決したいお悩み**: 数か月や特定regimeの好成績だけで「LLMが市場に勝った」と結論すると、bull/bear biasや期間選択の影響を見落とす。
+## リターンの高さと、取ったリスクを分ける
 
-## エグゼクティブサマリー
+モメンタムで銘柄を選んだ条件では、FinAgentの年率リターンは13.950%で比較中最高だった。一方でシャープレシオは0.104。市場への連動で説明できない超過収益の推定値は+6.571%だったが、統計的に有意ではなかった（p=0.345）。年末になってから上昇・下落・横ばいを分類すると、対象戦略は上昇相場では上げを取り逃し、下落相場では損失が膨らむ傾向があった。この分類は成績の診断に使い、売買時点で先に知っていた情報として扱わない。
 
-本研究はFINSABERという長期・bias-awareな評価枠組みを用い、20年規模・100超symbolのsystematic backtestでLLMベース投資戦略を検証する。報告では、短期評価で見えた優位性の多くが長期・広範な条件では弱まり、LLM戦略はbull marketでは保守的すぎ、bear marketでは攻撃的すぎる傾向を示す。重要な結論は、agent frameworkの複雑さより **regime detectionとrisk control** が長期成績を左右するという点にある。
+## 投資研究での使い方
 
----
-
-## 論文を一緒に読みましょう
-
-**arXiv**: https://arxiv.org/abs/2505.07078
-
-## パラダイムシフト
-
-「一度勝ったか」ではなく、**いつ、どのregimeで、どれだけ再現して勝ったか**を問う。LLM投資のbenchmarkを短期PnLから長期・複数regime・多数銘柄へ拡張する。
-
-## ここがすごい。三つの特長
-
-1. **Long-Horizon Backtesting**: 二十年規模の履歴を使い、短期sample dependencyを減らす。  
-2. **Broad Asset Coverage**: 100超のsymbolへ広げ、特定銘柄への過適合を検出する。  
-3. **Regime-Aware Diagnosis**: 平均returnだけでなく、bull/bear regimeごとの行動biasを分析する。
-
-## Gen 4 への効果
-
-- 新しいagentを追加したら、直近一年だけでなく複数regimeの固定benchmarkを必須にできる。
-- 「複雑なagentほど強い」という仮説を捨て、単純baselineとの長期差分で判断できる。
-- regime別return、beta、drawdown、turnoverを標準reportに追加する根拠になる。
-
-## 実装で守ること
-
-長期historyでもlook-ahead biasがあれば意味がない。各時点で利用可能だったdata/model情報だけを使うPIT条件を固定し、walk-forward OOSとafter-cost performanceで最終判断する。
+同じ銘柄と期間で買い持ち・単純なルールと比べ、取引コスト控除後の成績、最大下落率、売買回転率を相場別に見る。売買時点で入手できた情報を固定し、戦略の調整に使わなかった期間で評価する。著者は事前学習時のデータ混入を調整していないと明記しているので、長期のバックテストだけで実運用の成績とはみなさない。[コードとデータ](https://github.com/waylonli/FINSABER)。
