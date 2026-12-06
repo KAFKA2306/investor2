@@ -1,17 +1,9 @@
-# To Trade or Not to Trade — agentic market-risk model discovery
+# To Trade or Not to Trade：リスク推定を売買判断に使う
 
-**タイトル**: To Trade or Not to Trade: An Agentic Approach to Estimating Market Risk Improves Trading Decisions  
-**公開**: arXiv, 2025  
-**目的**: LLM agentが金融時系列に対するstochastic differential equationを反復的に発見し、そのrisk metricを日次売買判断へ接続する。
+LLMに相場の雰囲気や値動きから直接判断させる代わりに、金融時系列のモデルを作らせる。LLMが確率微分方程式の候補を繰り返し組み立て、得られたモデルでリスクを数値化し、その指標を日々の売買判断に使う。[Emmanoulopoulos ほか、2025年](https://arxiv.org/abs/2507.08584)
 
-## 一次情報
+著者は過去の相場を使うバックテストと、価格・ニュースを人工的に再現するシミュレーションの両方で評価した。モデルを使う戦略は、標準的なLLMエージェントより複数の銘柄でシャープレシオが高かった。AAARTSとの直接比較はinvestor2で行う。
 
-- arXiv: https://arxiv.org/abs/2507.08584
+## investor2で何を比べるか
 
-## 代表能力
-
-論文は、sentiment/trendだけに依存するagentではなく、明示的なmodel-building stepを導入する。発見した確率微分方程式からrisk metricを生成し、traditional backtestとcausally plausibleなmarket simulatorの双方で売買判断を評価する。
-
-## investor2での比較契約
-
-同じ市場・入力・baseline・評価期間・cost/risk semanticsをIssue #51で固定し、model-informed agentとAAARTS側representativeを直接比較する。primary judgementはfuture-OOSのafter-cost risk-adjusted trading performanceとし、risk estimateの妥当性を補助指標にする。直接比較完了までは優越判定を付けない。
+[比較条件（Issue #51）](https://github.com/KAFKA2306/investor2/issues/51)に沿って、市場・入力・比較基準・評価期間・取引費用とリスクの定義をそろえる。**主指標は、開発に使っていない将来期間での、取引費用控除後のリスク調整成績。** リスク推定そのものの妥当性は補助指標とし、優劣は直接比較で判定する。
