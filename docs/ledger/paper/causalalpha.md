@@ -1,24 +1,7 @@
-# CAMEF / CausalAlpha — 因果拡張マルチモーダル金融予測
+# CAMEF / CausalAlpha：経済指標の発表後を予測する
 
-**タイトル**: CAMEF: Causal-Augmented Multi-Modality Event-Driven Financial Forecasting  
-**公開**: 2025  
-**目的**: ニュースと市場情報から因果構造を明示し、イベント駆動の金融予測を改善する。  
+CAMEFは、経済指標の発表文と発表前の5分足から、米国株指数・米国債の発表後の値動きを予測する。学習用には、失業率やGDPなどの数値と評価表現をLLMで書き換えた仮の発表文を使う。発表そのものを取り除くのではなく、内容が違った場合を作る。仮の発表に対する実際の市場反応を観測したわけではない。[原著 v3、§3–4](https://arxiv.org/html/2502.04592v3#S3)（2025年）
 
-## エグゼクティブサマリー
+論文が比べたのは、35・70・140点先までの予測誤差（MSE・MAE）。売買損益は比較していない。[原著 v3、§6](https://arxiv.org/html/2502.04592v3#S6)
 
-CAMEFは、相関だけに依存する金融予測ではなく、イベントと価格変動の間にある因果的な経路を扱うためのフレームワークである。LLMを用いた反実仮想データ拡張と因果学習を組み合わせ、ニュース・イベント・市場状態をより説明可能な形で予測へ接続する。
-
-## 一次情報
-
-- arXiv: https://arxiv.org/abs/2502.04592
-- alphaXiv: https://www.alphaxiv.org/abs/2502.04592?lang=ja
-
-## 比較で見る能力
-
-1. **Causal learning**: イベントと市場反応の因果的な関係を学習する。
-2. **Counterfactual augmentation**: 重要イベントが存在しなかった場合などの反実仮想を生成し、予測学習へ利用する。
-3. **Evidence-grounded forecasting**: 予測だけでなく、根拠となるイベント経路を扱う。
-
-## investor2での比較契約
-
-単純なJ-Quants trading P&Lへ変換して比較しない。論文のforecasting task、split、horizon、primary metricをIssue #51のcontractとして固定し、同一入力・同一評価条件でCAMEF系representativeとAAARTSを直接比較する。直接再現が完了するまでは優越判定を付けない。
+investor2では、[Issue #51](https://github.com/KAFKA2306/investor2/issues/51)で予測対象・データ分割・予測範囲・主指標を固定し、AAARTSと同じ入力・条件で直接比べる。日本株の売買損益とは分け、比較が済むまで優劣を付けない。[日本語の参照ページ（alphaXiv）](https://www.alphaxiv.org/abs/2502.04592?lang=ja)
