@@ -1,9 +1,8 @@
-import { Database } from "bun:sqlite";
-import { mkdirSync, readFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { readFileSync } from "node:fs";
 import yaml from "js-yaml";
 import { ConfigSchema, type DatabaseRegistry } from "../schemas";
 import { cachePaths } from "./cache_paths";
+import { openHttpCache } from "./http";
 import { syncEdinet, syncEdinetXbrl } from "./sync_edinet";
 import { syncJquants } from "./sync_jquants";
 import { syncMacro } from "./sync_macro";
@@ -13,24 +12,15 @@ const config = ConfigSchema.parse(
   yaml.load(readFileSync("config/default.yaml", "utf-8")),
 );
 
-function openCache(path: string): Database {
-  mkdirSync(dirname(path), { recursive: true });
-  const db = new Database(path);
-  db.run(
-    "CREATE TABLE IF NOT EXISTS http_cache (key TEXT PRIMARY KEY, value TEXT NOT NULL, created_at INTEGER NOT NULL)",
-  );
-  return db;
-}
-
 const paths = cachePaths(config.paths.cache);
 const dbs: DatabaseRegistry = {
-  marketsPolymarket: openCache(paths.marketsPolymarket),
-  marketsJquants: openCache(paths.marketsJquants),
-  marketsYahoo: openCache(paths.marketsYahoo),
-  fundamentalJquants: openCache(paths.fundamentalJquants),
-  fundamentalEdinet: openCache(paths.fundamentalEdinet),
-  macroEstat: openCache(paths.macroEstat),
-  macroFred: openCache(paths.macroFred),
+  marketsPolymarket: openHttpCache(paths.marketsPolymarket),
+  marketsJquants: openHttpCache(paths.marketsJquants),
+  marketsYahoo: openHttpCache(paths.marketsYahoo),
+  fundamentalJquants: openHttpCache(paths.fundamentalJquants),
+  fundamentalEdinet: openHttpCache(paths.fundamentalEdinet),
+  macroEstat: openHttpCache(paths.macroEstat),
+  macroFred: openHttpCache(paths.macroFred),
 };
 
 async function main() {

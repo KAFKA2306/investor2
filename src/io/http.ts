@@ -1,4 +1,15 @@
-import type { Database } from "bun:sqlite";
+import { Database } from "bun:sqlite";
+import { mkdirSync } from "node:fs";
+import { dirname } from "node:path";
+
+export function openHttpCache(path: string): Database {
+	mkdirSync(dirname(path), { recursive: true });
+	const db = new Database(path);
+	db.run(
+		"CREATE TABLE IF NOT EXISTS http_cache (key TEXT PRIMARY KEY, value TEXT NOT NULL, created_at INTEGER NOT NULL)",
+	);
+	return db;
+}
 
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 

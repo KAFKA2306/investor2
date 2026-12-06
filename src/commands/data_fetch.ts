@@ -1,8 +1,7 @@
-import { Database } from "bun:sqlite";
-import { mkdirSync, readFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { readFileSync } from "node:fs";
 import yaml from "js-yaml";
 import { cachePaths } from "../io/cache_paths";
+import { openHttpCache } from "../io/http";
 import { ConfigSchema } from "../shared/schema";
 
 const config = ConfigSchema.parse(
@@ -20,16 +19,7 @@ if (!apiKey) {
   throw new Error("JQUANTS_API_KEY is not set");
 }
 
-const dbPath = cachePaths(config.paths.cache).marketsJquants;
-mkdirSync(dirname(dbPath), { recursive: true });
-const db = new Database(dbPath);
-db.run(`
-  CREATE TABLE IF NOT EXISTS http_cache (
-    key TEXT PRIMARY KEY,
-    value TEXT NOT NULL,
-    created_at INTEGER NOT NULL
-  )
-`);
+const db = openHttpCache(cachePaths(config.paths.cache).marketsJquants);
 
 const baseUrl = "https://api.jquants.com/v2";
 const headers = { "x-api-key": apiKey };
