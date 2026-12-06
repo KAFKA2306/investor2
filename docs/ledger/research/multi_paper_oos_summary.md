@@ -1,32 +1,33 @@
-# Official Kenneth French current factor snapshot — 2026-06
+# 米国株ファクター7件の公表後検証：採用条件を満たしたものは0件
 
-## Authority
+2026年6月までのKenneth French公式データで、公表後の成績を同じ条件で測り直した。平均がプラスでも、統計的な強さ・後半の成績・コストを見込んだ成績まで揃ったものはなかった。
 
-Current-use factor evidence is pinned from the official Kenneth R. French Data Library, retrieved on 2026-08-16 and truncated deterministically at the latest verified observation, 2026-06.
+<a id="authority"></a>
 
-- Data Library: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library.html
-- FF3 definition: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/f-f_factors.html
-- FF3 historical archive: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/f-f_factors_archive.html
-- FF5 definition: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/f-f_5_factors_2x3.html
-- FF5 historical archive: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/f-f_5_factors_2x3_archive.html
+## 使用データ
 
-The Data Library states that CRSP Legacy FIZ inputs were discontinued after the December 2024 data release and that US research returns use CRSP CIZ inputs beginning with the January 2025 release. The pinned snapshot therefore records the CIZ regime explicitly and does not treat an unlabeled FIZ/CIZ mixture as reproducible evidence.
+[データライブラリ](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library.html)から2026年8月16日に取得し、観測を2026年6月で区切った。米国株リターンは2024年12月公表分まで旧CRSP形式（FIZ）、2025年1月公表分から新形式（CIZ）。この取得版はCIZ、2020年7月時点を再現するアーカイブはFIZとして分けた。
 
-## Verified data delta
+- FF3：[定義](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/f-f_factors.html)・[履歴](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/f-f_factors_archive.html)
+- FF5：[定義](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/f-f_5_factors_2x3.html)・[履歴](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/f-f_5_factors_2x3_archive.html)
 
-| Dataset | Previous current-use window | Previous rows | Pinned official window | Current rows | Delta |
+<a id="verified-data-delta"></a>
+
+## データの追加分
+
+| データ | 旧期間 | 旧件数 | 公式データの固定期間 | 現件数 | 増分 |
 |---|---|---:|---|---:|---:|
 | FF3 SMB/HML input | 1992-07–2020-02 | 332 | 1992-07–2026-06 | 408 | +76 |
 | FF5 RMW/CMA input | 2015-05–2020-02 | 58 | 2015-05–2026-06 | 134 | +76 |
 | **Total factor-month records** |  | **390** |  | **542** | **+152** |
 
-Canonical integrity is stored in `kenneth_french_current_snapshot_2026-06.json`, including the upstream ZIP SHA-256, extracted CSV SHA-256, normalized-file SHA-256, row count, and first/last observation for each factor family. The machine-readable research result is `official_current_paper_factor_suite.json`.
+元ZIP・展開CSV・正規化ファイルのSHA-256、件数、両端の観測月は `kenneth_french_current_snapshot_2026-06.json`。結果は `official_current_paper_factor_suite.json`。
 
-## Post-publication OOS result
+<a id="post-publication-oos-result"></a>
 
-The locked seven-study suite was rerun through 2026-06 using the pinned official snapshot. None of the seven hypotheses passes the existing confirmation gate.
+## 公表後の成績
 
-| Test | Window | Months | Annual mean | Newey-West t | Verdict |
+| 検証対象 | 期間 | 月数 | 年率平均 | Newey-West t値 | 判定 |
 |---|---|---:|---:|---:|---|
 | Banz 1981 size proxy | 1992-07–2026-06 | 408 | 0.73% | 0.44 | `proxy_not_confirmed` |
 | Fama-French 1992 size proxy | 1992-07–2026-06 | 408 | 0.73% | 0.44 | `proxy_not_confirmed` |
@@ -36,9 +37,11 @@ The locked seven-study suite was rerun through 2026-06 using the pinned official
 | Fama-French 2015 RMW | 2015-05–2026-06 | 134 | 1.73% | 0.68 | `not_confirmed` |
 | Fama-French 2015 CMA | 2015-05–2026-06 | 134 | -0.49% | -0.19 | `not_confirmed` |
 
-The gate remains: Newey-West t >= 1.96, positive lower bound of the moving-block-bootstrap mean interval, positive late-half annual arithmetic mean, and positive full-window annual arithmetic mean after a mechanical 25 bps monthly haircut. The haircut is a sensitivity test, not a realized transaction-cost estimate.
+採用条件は、Newey-West t値1.96以上、移動ブロック・ブートストラップによる平均の区間下限がプラス、後半の年率算術平均がプラス、全期間の年率算術平均が月25bpを差し引いてもプラス。25bpは感度を見るための仮置き。
 
-## Reproduction
+<a id="reproduction"></a>
+
+## 再現する
 
 ```bash
 python scripts/verify_paper_factor_suite.py \
@@ -46,8 +49,10 @@ python scripts/verify_paper_factor_suite.py \
   --json-output /tmp/official-current-paper-factor-suite.json
 ```
 
-The `Research PIT vintage audit` workflow validates the pinned current result and separately reconstructs the July 2020 official historical vintage from archived portfolio legs. Current CIZ data and historical FIZ vintages remain explicitly labeled rather than silently combined.
+`Research PIT vintage audit` はこの結果を確認し、2020年7月時点の公式データは保存済みのポートフォリオ明細から別に再構成する。
 
-## Interpretation boundary
+<a id="interpretation-boundary"></a>
 
-These are factor-return persistence tests. The Banz and Fama-French 1992 rows are implementation proxies, not security-level replications of the original cross-sectional studies. Factor returns are not abnormal returns after a complete risk model. The July 2020 official historical archive audit remains a separate point-in-time vintage check.
+## 何を判断できるか
+
+ここで見ているのは、ファクターのリターンが公表後も続いたか。BanzとFama–French 1992は代用系列であり、元論文の銘柄単位の再現や、完全なリスク調整後の超過リターンとは区別する。
