@@ -1,36 +1,30 @@
 import type { DatabaseRegistry } from "../schemas";
 import { fetchWithCache, sleep } from "./http";
 
-export async function syncEdinet(dbs: DatabaseRegistry) {
-	const apiKey = process.env.EDINET_API_KEY!;
-	const db = dbs.fundamentalEdinet;
-	const dates = Array.from({ length: 1095 }, (_, i) => {
-		const d = new Date();
-		d.setDate(d.getDate() - i);
-		return d.toISOString().split("T")[0];
+function documentListUrls(days: number, apiKey: string | undefined): string[] {
+	return Array.from({ length: days }, (_, offset) => {
+		const date = new Date();
+		date.setDate(date.getDate() - offset);
+		return `https://api.edinet-fsa.go.jp/api/v2/documents.json?date=${date.toISOString().split("T")[0]}&type=2&Subscription-Key=${apiKey}`;
 	});
-	for (const date of dates) {
-		await fetchWithCache(
-			db,
-			`https://api.edinet-fsa.go.jp/api/v2/documents.json?date=${date}&type=2&Subscription-Key=${apiKey}`,
-		);
+}
+
+export async function syncEdinet(dbs: DatabaseRegistry) {
+	const db = dbs.fundamentalEdinet;
+	for (const url of documentListUrls(1095, process.env.EDINET_API_KEY)) {
+		await fetchWithCache(db, url);
 		await sleep(50);
 	}
 }
 
 export async function syncEdinetXbrl(dbs: DatabaseRegistry) {
-	const apiKey = process.env.EDINET_API_KEY!;
+	const apiKey = process.env.EDINET_API_KEY;
 	const db = dbs.fundamentalEdinet;
-	const dates = Array.from({ length: 365 }, (_, i) => {
-		const d = new Date();
-		d.setDate(d.getDate() - i);
-		return d.toISOString().split("T")[0];
-	});
-	for (const date of dates) {
-		const cacheKey = `https://api.edinet-fsa.go.jp/api/v2/documents.json?date=${date}&type=2&Subscription-Key=${apiKey}`;
-		const row = db
-			.query("SELECT value FROM http_cache WHERE key = ?")
-			.get(cacheKey) as { value: string } | undefined;
+	const documentList = db.query<{ value: string }, [string]>(
+		"SELECT value FROM http_cache WHERE key = ?",
+	);
+	for (const url of documentListUrls(365, apiKey)) {
+		const row = documentList.get(url);
 		if (!row) continue;
 		const metadata = JSON.parse(row.value);
 		if (!metadata.results?.length) continue;
