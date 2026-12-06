@@ -1,26 +1,21 @@
-# Research evidence
+# 論文の再現結果
 
-This directory stores reproducible empirical evidence and explicit non-reproduction states for research papers tracked by `investor2`.
+## Warin：深層学習による効率的フロンティアの計算
 
-## Warin arXiv:2101.02044 v4
+[論文 v4](https://arxiv.org/abs/2101.02044v4)（[PDF](https://arxiv.org/pdf/2101.02044v4)）の再現は一部に限られる。4次元の表1では、実行した3条件のうち1条件が事前に決めた基準を満たした。制約付きの表9・10では、対象とした2モデルが基準を満たした。
 
-Primary source:
+| 対象 | 条件 | 結果 |
+| --- | --- | --- |
+| 3.2節・表1 | 4次元、点ごとの直接法、β = 0.05、0.2 | 基準未達（`FAILED`） |
+| 3.2節・表1 | 同じ手法、β = 2.0 | 再現（`REPRODUCED`） |
+| 4.3.1節・表9–10 | 4次元、β = 0.959、モデル1・4 | 再現（`REPRODUCED`） |
+| 表11–14など、条件がそろう4次元の実験 | 実行記録なし | 未実行（`NOT_RUN`） |
+| 元の相関行列やパラメーターが非公開の高次元実験 | 同じ入力を復元できない | 再現不能（`BLOCKED`） |
 
-- https://arxiv.org/abs/2101.02044v4
-- https://arxiv.org/pdf/2101.02044v4
+条件の全件は[実験一覧](../../research/warin_2101_02044_v4_experiment_matrix.json)、表9・10の結果は[実行結果](../../research/runs/warin_2101_02044_v4_table9_beta0959_seed2306/summary.json)を参照。
 
-Canonical machine-readable scope is `warin_2101_02044_v4_experiment_matrix.json`.
+### 何が一致すれば再現か
 
-The current evidence is intentionally **partial**, not a paper-wide reproduction:
+表9・10では、各モデルの乱数シード4件について、合否と制約の状態の分布、採用した再試行と数値結果、学習・実行条件、成果物の構成、モデル単位の判定を照合した。ホスト環境のCPUで再実行すると、未達の再試行で学習パラメーターが大きく変わる場合でも、シードごとの判定の分布と採用結果は維持された。
 
-- Section 3.2 Table 1, dimension 4, direct point-by-point formulation:
-  - beta=0.05: `FAILED`
-  - beta=0.2: `FAILED`
-  - beta=2.0: `REPRODUCED`
-- Section 4.3.1 selected constrained comparison, Tables 9-10, dimension 4, beta=0.959, Models 1 and 4: `REPRODUCED`
-- Tables 11-14 and other sufficiently specified dimension-4 families remain `NOT_RUN` until separately executed.
-- Higher-dimensional cases whose exact random correlation/parameter realization is not published remain `BLOCKED`; they are not recreated with invented parameters and labeled exact reproductions.
-
-Table 9/10 evidence is stored under `runs/warin_2101_02044_v4_table9_beta0959_seed2306/`. Every generated report, training trace, and model state is SHA-256 bound within its own evidence bundle. CI re-executes the four predeclared seeds for each selected model and verifies the seed-level pass/fail and constraint-regime distribution, selected restart, selected numerical outcome, runtime/training contract, artifact structure, and model-level empirical verdict.
-
-The trained parameter arrays and intermediate optimization metrics are retained as immutable evidence for each individual run, but cross-run parameter equality is not the reproduction criterion. The hosted CPU reruns demonstrated that a failed local restart can converge to a materially different parameter state while the predeclared seed-level verdict distribution and selected scientific outcome remain stable. CI therefore requires exact per-bundle hash integrity and evidence structure, then evaluates cross-run reproduction at the predeclared scientific outcome boundary rather than asserting bitwise-identical optimizer trajectories.
+結果・学習経過・モデル状態は実行ごとに保存し、同じ実行の成果物はSHA-256で照合できる。別の実行との比較には、学習経過やパラメーターの完全一致ではなく、事前に決めた結果の基準を使う。
