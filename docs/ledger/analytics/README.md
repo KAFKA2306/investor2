@@ -1,61 +1,33 @@
-# Spark + Iceberg research projection
+# 研究の結果をSparkとIcebergで横断する
 
-This is a disposable analytical projection over investor2's canonical research evidence.
+仮説、取得時点のデータ、未使用期間での成績、比較条件をSQLで横断できます。正本はリポジトリのJSON・NDJSONです。Spark 4.1.3とIceberg 1.12.0で作る分析表は、正本から作り直せる一時的なコピーです。
 
-```text
-canonical JSON / NDJSON
-  -> Python 3.12 canonical snapshot audit
-  ├─ data/input_ledger/snapshot_catalog.ndjson
-  ├─ data/hypothesis_lab/hypotheses/*.json
-  ├─ docs/research/results/**/summary.json
-  └─ data/benchmarks/*.json
-          ↓
-       Spark 4.1.3
-          ↓
-      Iceberg 1.12.0
-          ├─ research.evidence.input_snapshots
-          ├─ research.evidence.hypotheses
-          ├─ research.evidence.oos_results
-          └─ research.evidence.benchmark_contracts
-```
+| 元データ | Icebergの表（`research.evidence`） |
+| --- | --- |
+| [入力スナップショット台帳](../../../data/input_ledger/snapshot_catalog.ndjson) | `input_snapshots` |
+| [仮説](../../../data/hypothesis_lab/hypotheses/) の `*.json` | `hypotheses` |
+| [研究結果](../../research/results/) の `**/summary.json` | `oos_results` |
+| [比較条件](../../../data/benchmarks/) の `*.json` | `benchmark_contracts` |
 
-## Authority boundary
+<a id="authority-boundary"></a>
+## 何を揃えるか
 
-The JSON/NDJSON files above remain canonical. Iceberg is derived state for cross-run analysis only.
+[Dockerの構成](../../../compose.analytics.yaml)では、先にPython 3.12で正本のスナップショットを点検し、成功後だけSparkが読み込みます。欠損・改変・来歴不正、同じ取得時点のキーの重複、未受理のスナップショットがあれば止まります。
 
-The Docker stack uses a small Python 3.12 audit service before the Spark service because the upstream Spark image currently carries an older Python runtime. Spark never bypasses the canonical evidence audit.
+仮説・未使用期間の結果・比較条件は元のJSONとハッシュを、入力スナップショットは来歴のJSONを保持します。連結された旧形式の結果は1件1行に分け、判定の保存位置が違っても同じ列で読めるようにします。作成した表は読み戻し、行とキーの一致、全表のIcebergスナップショット情報を確かめます。
 
-The projection:
-
-- never writes facts back to the canonical ledgers
-- preserves raw JSON and source hashes for hypotheses, OOS results, and benchmark contracts
-- expands legacy concatenated OOS JSON objects into individually identified projection rows
-- normalizes top-level and nested research outcome status into one queryable verdict column
-- preserves snapshot provenance as canonical JSON text
-- runs the canonical snapshot-store audit before projection and fails closed on missing/mutated/provenance-invalid evidence
-- fails closed on duplicate snapshot point-in-time coordinates or non-accepted snapshot status
-- requires exact row/key parity after Iceberg read-back
-- requires Iceberg snapshot metadata for every table
-
-No managed lakehouse, object-storage account, or paid API is required.
-
-## Run
+<a id="run"></a>
+## 手元で再生成する
 
 ```bash
 task analytics:check
 ```
 
-Equivalent Docker command:
+Dockerだけで実行する場合は、次の1行目で生成し、結果を使い終わったら2行目で一時ボリュームを削除します。クラウドのストレージや有料APIは不要です。
 
 ```bash
 docker compose -f compose.analytics.yaml run --rm spark
 docker compose -f compose.analytics.yaml down -v
 ```
 
-The success marker is:
-
-```text
-RESEARCH_PROJECTION_OK
-```
-
-The warehouse is a Docker volume and is intentionally disposable. Rebuild it from canonical repository evidence whenever needed.
+成功時の表示は `RESEARCH_PROJECTION_OK` です。
