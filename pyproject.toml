@@ -24,6 +24,9 @@ dependencies = [
 ]
 
 [dependency-groups]
+analytics = [
+    "dbt-duckdb==1.11.1",
+]
 dev = [
     "prek==0.4.11",
     "pyrefly==1.4.1",

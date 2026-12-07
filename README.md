@@ -81,6 +81,7 @@
 task setup               # locked dependencies + prek
 task check               # canonical non-mutating quality gate
 task analytics:check     # canonical evidence -> Spark -> disposable Iceberg projection
+task analytics:dbt       # canonical research -> deterministic dbt funnel -> disposable DuckDB marts
 task run:newalphasearch  # frozen real-data hypothesis validation
 task dashboard:dev       # local evidence dashboard
 ```

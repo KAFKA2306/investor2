@@ -1,0 +1,148 @@
+version: 2
+
+seeds:
+  - name: guardrail_status_map
+    columns:
+      - name: policy_key
+        data_tests: [not_null, unique]
+      - name: record_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [research_result, hypothesis]
+      - name: guardrail_outcome
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [passed, quarantined]
+      - name: reason_code
+        data_tests: [not_null]
+      - name: registry_state
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [alive, disproved, stale, retired]
+
+models:
+  - name: stg_research_results
+    columns:
+      - name: record_key
+        data_tests: [not_null, unique]
+  - name: stg_hypotheses
+    columns:
+      - name: record_key
+        data_tests: [not_null, unique]
+  - name: int_research_registry
+    columns:
+      - name: record_key
+        data_tests: [not_null, unique]
+  - name: int_guardrail_decisions
+    columns:
+      - name: record_key
+        data_tests: [not_null, unique]
+      - name: guardrail_outcome
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [passed, quarantined]
+      - name: record_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [research_result, hypothesis]
+      - name: registry_state
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [alive, disproved, stale, retired]
+      - name: reason_code
+        data_tests: [not_null]
+  - name: int_llm_triage_queue
+    columns:
+      - name: record_key
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('int_guardrail_decisions')
+                field: record_key
+      - name: status_code
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [CONDITION, USE]
+  - name: mart_funnel_conversion
+    columns:
+      - name: snapshot_key
+        data_tests: [not_null, unique]
+      - name: stage_name
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [canonical_records, guardrail_passed, fresh_alive, llm_triage_queue]
+      - name: token_savings_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [uninstrumented]
+  - name: mart_ppt_unit_economics
+    columns:
+      - name: record_key
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('int_guardrail_decisions')
+                field: record_key
+      - name: cost_measurement_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [uninstrumented]
+      - name: performance_metric_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [heterogeneous_unmapped]
+  - name: mart_knowledge_health
+    columns:
+      - name: snapshot_key
+        data_tests: [not_null, unique]
+      - name: registry_state
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [alive, disproved, stale, retired]
+      - name: record_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [research_result, hypothesis]
+      - name: record_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('int_guardrail_decisions')
+                field: record_key
+  - name: mart_human_daily_digest
+    columns:
+      - name: digest_date
+        data_tests: [not_null, unique]
+      - name: queue_count
+        data_tests: [not_null]
+      - name: quarantine_count
+        data_tests: [not_null]

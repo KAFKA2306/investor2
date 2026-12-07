@@ -1,0 +1,26 @@
+name: investor2_research
+version: "1.0.0"
+config-version: 2
+profile: investor2_research
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  investor2_research:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: incremental
+      +incremental_strategy: merge
+      +unique_key: record_key
+      +on_schema_change: sync_all_columns
+    marts:
+      +materialized: incremental
+      +incremental_strategy: merge
+      +on_schema_change: sync_all_columns
+
+seeds:
+  investor2_research:
+    +quote_columns: false

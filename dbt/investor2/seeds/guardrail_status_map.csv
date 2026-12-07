@@ -1,0 +1,11 @@
+policy_key,record_type,status_code,registry_state,guardrail_outcome,reason_code,ttl_days
+research_result:CONDITION,research_result,CONDITION,alive,passed,active_condition,90
+research_result:USE,research_result,USE,alive,passed,reusable_rule,90
+research_result:REJECT,research_result,REJECT,disproved,passed,negative_knowledge,90
+research_result:RETIRED,research_result,RETIRED,retired,passed,explicitly_retired,90
+research_result:UNVERIFIED,research_result,UNVERIFIED,,quarantined,unverified_evidence,90
+hypothesis:PRE_REGISTERED,hypothesis,PRE_REGISTERED,alive,passed,preregistered_hypothesis,90
+hypothesis:CONDITION,hypothesis,CONDITION,alive,passed,active_condition,90
+hypothesis:USE,hypothesis,USE,alive,passed,reusable_rule,90
+hypothesis:REJECT,hypothesis,REJECT,disproved,passed,negative_knowledge,90
+hypothesis:RETIRED,hypothesis,RETIRED,retired,passed,explicitly_retired,90

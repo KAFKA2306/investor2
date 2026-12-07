@@ -1,0 +1,28 @@
+version: 2
+
+sources:
+  - name: canonical
+    description: Read-only canonical investor2 research artifacts; source files remain authoritative.
+    tables:
+      - name: research_results
+        description: Raw JSON objects from all docs/research/results/**/summary.json files.
+        config:
+          external_location: "read_json_objects('docs/research/results/**/summary.json', format = 'auto')"
+        columns:
+          - name: json
+            data_type: json
+            data_tests: [not_null]
+          - name: filename
+            data_type: varchar
+            data_tests: [not_null]
+      - name: hypotheses
+        description: Registered canonical investment hypotheses.
+        config:
+          external_location: "read_json_objects('data/hypothesis_lab/hypotheses/*.json', format = 'auto')"
+        columns:
+          - name: json
+            data_type: json
+            data_tests: [not_null]
+          - name: filename
+            data_type: varchar
+            data_tests: [not_null]

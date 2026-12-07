@@ -1,0 +1,7 @@
+investor2_research:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: dbt/investor2/target/investor2.duckdb
+      threads: 1
