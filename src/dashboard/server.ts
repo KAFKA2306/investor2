@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { Hono } from "hono";
 import {
+  type CompanyInfo,
   getCompanyCount,
   getCompanyDetail,
   getCompanyList,
@@ -640,78 +641,53 @@ app.get("/api/screener/sectors", async (c) => {
   return c.json(sectors);
 });
 
-// API: Company search
-// API: Company list
+function renderCompanyCards(
+  companies: readonly CompanyInfo[],
+  emptyMessage: string,
+): string {
+  if (companies.length === 0) {
+    return `
+      <div class="alert alert-warning">
+        <span>${emptyMessage}</span>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="grid gap-4">
+      ${companies
+        .map(
+          (comp) => `
+        <div class="card bg-white shadow">
+          <div class="card-body">
+            <h3 class="card-title">${comp.name}</h3>
+            <p class="text-sm text-gray-600">EDINET コード: <code>${comp.edinetCode}</code></p>
+            <p>業種: <strong>${comp.sector || "不明"}</strong> | 市場: <strong>${comp.market || "不明"}</strong></p>
+            <div class="card-actions justify-end">
+              <a href="/edinet/${comp.edinetCode}" class="btn btn-sm btn-primary">詳細</a>
+            </div>
+          </div>
+        </div>
+      `,
+        )
+        .join("")}
+    </div>
+  `;
+}
+
 app.get("/api/company/list", async (c) => {
   const page = parseInt(c.req.query("page") || "0", 10);
   const limit = 20;
-  const offset = page * limit;
-
-  const companies = await getCompanyList(limit, offset);
-
-  if (companies.length === 0) {
-    return c.html(`
-      <div class="alert alert-warning">
-        <span>該当する企業がありません</span>
-      </div>
-    `);
-  }
-
-  return c.html(`
-    <div class="grid gap-4">
-      ${companies
-        .map(
-          (comp) => `
-        <div class="card bg-white shadow">
-          <div class="card-body">
-            <h3 class="card-title">${comp.name}</h3>
-            <p class="text-sm text-gray-600">EDINET コード: <code>${comp.edinetCode}</code></p>
-            <p>業種: <strong>${comp.sector || "不明"}</strong> | 市場: <strong>${comp.market || "不明"}</strong></p>
-            <div class="card-actions justify-end">
-              <a href="/edinet/${comp.edinetCode}" class="btn btn-sm btn-primary">詳細</a>
-            </div>
-          </div>
-        </div>
-      `,
-        )
-        .join("")}
-    </div>
-  `);
+  const companies = await getCompanyList(limit, page * limit);
+  return c.html(renderCompanyCards(companies, "該当する企業がありません"));
 });
 
-// API: Company search
 app.get("/api/company/search", async (c) => {
   const q = c.req.query("q") || "";
   const companies = await searchCompanies(q);
-
-  if (companies.length === 0) {
-    return c.html(`
-      <div class="alert alert-warning">
-        <span>「${q}」に該当する企業がありません</span>
-      </div>
-    `);
-  }
-
-  return c.html(`
-    <div class="grid gap-4">
-      ${companies
-        .map(
-          (comp) => `
-        <div class="card bg-white shadow">
-          <div class="card-body">
-            <h3 class="card-title">${comp.name}</h3>
-            <p class="text-sm text-gray-600">EDINET コード: <code>${comp.edinetCode}</code></p>
-            <p>業種: <strong>${comp.sector || "不明"}</strong> | 市場: <strong>${comp.market || "不明"}</strong></p>
-            <div class="card-actions justify-end">
-              <a href="/edinet/${comp.edinetCode}" class="btn btn-sm btn-primary">詳細</a>
-            </div>
-          </div>
-        </div>
-      `,
-        )
-        .join("")}
-    </div>
-  `);
+  return c.html(
+    renderCompanyCards(companies, `「${q}」に該当する企業がありません`),
+  );
 });
 
 // Page: Company detail
