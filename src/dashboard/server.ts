@@ -766,34 +766,22 @@ app.get("/edinet/:code", async (c) => {
               <h2 class="card-title">企業概要（テキスト情報）</h2>
               <div class="space-y-4">
                 ${
-                  company.overview.businessDescription
-                    ? `
+                  ([
+                    ["事業内容", company.overview.businessDescription],
+                    ["リスク要因", company.overview.risks],
+                    ["事業セグメント", company.overview.products],
+                  ] as const)
+                    .map(([label, value]) =>
+                      value
+                        ? `
                 <div>
-                  <h3 class="font-semibold text-gray-800 mb-2">事業内容</h3>
-                  <p class="text-sm text-gray-700 whitespace-pre-wrap">${String(company.overview.businessDescription).slice(0, 500)}</p>
+                  <h3 class="font-semibold text-gray-800 mb-2">${label}</h3>
+                  <p class="text-sm text-gray-700 whitespace-pre-wrap">${String(value).slice(0, 500)}</p>
                 </div>
                 `
-                    : ""
-                }
-                ${
-                  company.overview.risks
-                    ? `
-                <div>
-                  <h3 class="font-semibold text-gray-800 mb-2">リスク要因</h3>
-                  <p class="text-sm text-gray-700 whitespace-pre-wrap">${String(company.overview.risks).slice(0, 500)}</p>
-                </div>
-                `
-                    : ""
-                }
-                ${
-                  company.overview.products
-                    ? `
-                <div>
-                  <h3 class="font-semibold text-gray-800 mb-2">事業セグメント</h3>
-                  <p class="text-sm text-gray-700 whitespace-pre-wrap">${String(company.overview.products).slice(0, 500)}</p>
-                </div>
-                `
-                    : ""
+                        : "",
+                    )
+                    .join("\n                ")
                 }
               </div>
             </div>
