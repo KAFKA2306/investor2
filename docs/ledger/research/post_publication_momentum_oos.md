@@ -1,66 +1,50 @@
-# Post-publication OOS verification: momentum
+# 公開後もモメンタムは効いたか
 
-## Question
+**1994〜2017年の米国株データでは、持続する優位性を確認できなかった。** 前半12年は年平均+10.11%、後半12年は-0.23%。全期間の年平均は+4.94%だが、95%区間にゼロを含む。
 
-Does a well-known pre-LLM stock-return signal still survive after it became public?
+<a id="question"></a>
+## 何を調べたか
 
-This document applies a fixed, untuned post-publication test to the momentum strategy documented by Narasimhan Jegadeesh and Sheridan Titman in March 1993.
+[JegadeeshとTitmanの1993年3月の論文](https://doi.org/10.1111/j.1540-6261.1993.tb04702.x)で知られるモメンタムを、公開後の別期間で評価した。[Kenneth R. French Data Libraryの月次因子](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/det_mom_factor.html)は、直近1か月を除く過去2〜12か月のリターンで銘柄を分け、上位2ポートフォリオの平均から下位2ポートフォリオの平均を引く。
 
-Primary paper:
+<a id="locked-protocol"></a>
+## 固定した比較条件
 
-- Jegadeesh, N. and Titman, S. (1993), *Returns to Buying Winners and Selling Losers: Implications for Stock Market Efficiency*. https://doi.org/10.1111/j.1540-6261.1993.tb04702.x
+- 公開年の途中を除き、1994年1月〜2017年12月の月次ロングショート収益を使用。中間点で1994〜2005年と2006〜2017年に分け、パラメータを探索せず評価した。
+- 独立同分布を仮定したt値、6ラグのNewey–West t値、12か月ブロックで20,000回再標本化した区間を使った。
 
-Factor definition:
+<a id="results"></a>
+## 結果
 
-- Kenneth R. French Data Library, Monthly Momentum Factor. https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/det_mom_factor.html
-- The factor is the average return of the two high prior-return portfolios minus the average return of the two low prior-return portfolios. The official definition uses prior 2–12 month returns.
-
-## Locked protocol
-
-No parameter search was performed.
-
-- Publication month: March 1993.
-- OOS start: January 1994, excluding the partial publication year.
-- OOS end in the frozen snapshot: December 2017.
-- Full OOS: 1994–2017.
-- Stability split fixed at the midpoint:
-  - early holdout: 1994–2005;
-  - late holdout: 2006–2017.
-- Returns are monthly long-short factor returns.
-- Statistical checks:
-  - IID t-statistic;
-  - Newey-West t-statistic with six lags;
-  - 20,000-repetition moving-block bootstrap with 12-month blocks.
-- Cost sensitivity is a mechanical monthly haircut, not an estimate of realized trading costs.
-
-## Results
-
-| Period | Months | Annual mean | Annual volatility | Sharpe | CAGR | Max drawdown | Newey-West t |
+| 期間 | 月数 | 年平均 | 年率変動率 | シャープ比 | 年複利 | 最大下落率 | Newey–West t |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | 1994–2017 | 288 | 4.94% | 17.32% | 0.29 | 3.40% | -57.42% | 1.33 |
 | 1994–2005 | 144 | 10.11% | 18.29% | 0.55 | 8.74% | -31.31% | 2.29 |
 | 2006–2017 | 144 | -0.23% | 16.22% | -0.01 | -1.68% | -57.42% | -0.04 |
 
-The 95% moving-block bootstrap interval for the full-period annualized arithmetic mean is **-3.00% to 12.01%**. It contains zero.
+全期間の年率換算した算術平均の95%区間は **-3.00%〜+12.01%**。
 
-### Monthly cost sensitivity, full OOS
+<a id="monthly-cost-sensitivity-full-oos"></a>
+### 毎月一定の費用を差し引いた場合
 
-| Monthly haircut | Annual mean | CAGR | Sharpe |
+全期間の月次リターンから仮の費用を引いた感応度。実際の取引費用の推計ではない。
+
+| 月次控除 | 年平均 | 年複利 | シャープ比 |
 |---:|---:|---:|---:|
 | 0 bps | 4.94% | 3.40% | 0.29 |
 | 10 bps | 3.74% | 2.17% | 0.22 |
 | 25 bps | 1.94% | 0.35% | 0.11 |
 | 50 bps | -1.06% | -2.63% | -0.06 |
 
-## Verdict
+<a id="verdict"></a>
+## 採否
 
-**Not confirmed as a robust persistent edge in this frozen post-publication sample.**
+後半の年平均はマイナスで、最大下落率は-57.42%。指定したNewey–Westとブロック・ブートストラップで、全期間の平均がゼロと異なるだけの証拠は得られなかった。前半だけの成績では採用しない。
 
-The early holdout is positive, but the later 2006–2017 holdout has a slightly negative mean and a -57.42% maximum drawdown. The full-period mean is not statistically distinguishable from zero under the specified Newey-West and block-bootstrap checks.
+<a id="reproduction"></a>
+## 再現
 
-This is the intended behavior of the research gate: an old and economically plausible signal is not accepted merely because it survived in an earlier subperiod.
-
-## Reproduction
+入力と[機械可読の結果](../../research/post_publication_momentum_oos.json)はリポジトリに保存済み。以下は当時の再現コマンドで、現行ツリーには2本目が参照するテストファイルがない。
 
 ```bash
 python scripts/verify_post_publication_momentum.py \
@@ -70,21 +54,12 @@ python scripts/verify_post_publication_momentum.py \
 python -m pytest -q tests/test_post_publication_momentum.py
 ```
 
-The machine-readable output is committed at `docs/research/post_publication_momentum_oos.json`.
+<a id="data-provenance"></a>
+## データの出典
 
-## Data provenance
+[取得元のCSV](https://github.com/lukaskoerber/Replication-Shrinking-the-Cross-Section/blob/main/Data/F-F_Momentum_Factor.csv)から1994年1月〜2017年12月を抽出した。取得元のGit blob SHAは `1541a5e303f7d1fdd76247c6a02a8a62130276c7`、このリポジトリのGit blob SHAは `4a8f6bb198d088689db4c94b39db6fa04b7b912c`。
 
-The frozen input contains the January 1994–December 2017 rows extracted from:
+<a id="limitations"></a>
+## 何に使えるか
 
-- Repository snapshot: https://github.com/lukaskoerber/Replication-Shrinking-the-Cross-Section/blob/main/Data/F-F_Momentum_Factor.csv
-- Source Git blob SHA: `1541a5e303f7d1fdd76247c6a02a8a62130276c7`
-- Repository Git blob SHA: `4a8f6bb198d088689db4c94b39db6fa04b7b912c`
-
-The primary factor definition is the Kenneth French Data Library. The current official data library extends beyond this frozen snapshot, so this report must not be represented as a through-2026 result.
-
-## Limitations
-
-- This is a U.S. momentum-factor verification, not an EDINET/J-Quants production strategy.
-- The factor series is a constructed long-short portfolio and does not include strategy-specific borrow, market-impact, tax, or execution costs.
-- It is a post-publication OOS test, but not a security-level reconstruction from raw point-in-time CRSP records.
-- The frozen data ends in December 2017. A production decision requires an independently frozen and audited newer sample.
+米国株の公開済み因子の評価であり、元のCRSPデータから各時点の銘柄を組み直した検証や、EDINET・J-Quantsの本番戦略の評価ではない。借株料・市場への影響・税・執行費は織り込んでいない。公式データには2017年より後もあるが、この結果の対象外。本番採否には別途固定して監査した新しい期間が必要。
