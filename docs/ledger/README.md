@@ -13,7 +13,8 @@ generated:
 文書の正本はこのフォルダに集約する。研究用JSON・CSV・凍結済み証拠は既存の場所に残し、文書と実データを混同しない。
 
 - [投資判断の正準フロー](architecture/canonical-investment-flow.md)
-- [研究の入口](research/README.md)
+- [投資仮説を調べる](research/hypothesis-lab.md)
+- [論文の再現結果を読む](research/README.md)
 - [論文の比較](paper/benchmark_comparison.md)
 - [データの来歴と再利用](specs/external_snapshot_store.md)
 - [外部データソース](data-sources/market-universe.md)
