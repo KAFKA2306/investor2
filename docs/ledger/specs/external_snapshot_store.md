@@ -8,7 +8,9 @@
 python scripts/snapshot_store.py latest --reuse-key transport/japan-listed/50-financials
 ```
 
-`reuse_key` は「次に何を取り直すか」を表す固定キー。このコマンドは登録済みの最新スナップショットを返す。`artifact_path` と `observed_at` を見て、調査に必要な時点のデータならそのファイルを使う。該当する記録がなければ取得し直す。
+`reuse_key` は同じ取得範囲を探すための固定キー。`latest` はそのキーの最新の登録を返すので、現在の調査では `artifact_path` と `observed_at` が目的に合うものを使い、なければ取得し直す。
+
+過去の判断を再現するなら、台帳から判断時点までの `observed_at` を選ぶ。その時点の記録がなければ未観測とし、現在取得したデータで埋めない。
 
 ## 保存単位
 
