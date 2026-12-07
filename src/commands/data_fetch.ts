@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import yaml from "js-yaml";
 import { cachePaths } from "../io/cache_paths";
-import { openHttpCache } from "../io/http";
+import { openHttpCache, readHttpCache, writeHttpCache } from "../io/http";
 import { ConfigSchema } from "../shared/schema";
 
 const config = ConfigSchema.parse(
@@ -32,23 +32,18 @@ const from = new Date(now.getTime() - 730 * 24 * 60 * 60 * 1000)
 
 const url = `${baseUrl}/equities/bars/daily?code=${symbol}&from=${from}&to=${to}`;
 
-const cached = db
-  .query("SELECT value FROM http_cache WHERE key = ?")
-  .get(url) as { value: string } | undefined;
+const cached = readHttpCache(db, url);
 
 let data: { data?: unknown[] };
-if (cached) {
-  data = JSON.parse(cached.value);
+if (cached !== undefined) {
+  data = JSON.parse(cached);
 } else {
   const response = await fetch(url, { headers });
   if (!response.ok) {
     throw new Error(`HTTP ${response.status}: ${url}`);
   }
   data = (await response.json()) as { data?: unknown[] };
-  db.run(
-    "INSERT OR REPLACE INTO http_cache (key, value, created_at) VALUES (?, ?, ?)",
-    [url, JSON.stringify(data), Date.now()],
-  );
+  writeHttpCache(db, url, JSON.stringify(data));
 }
 
 const records = Array.isArray(data.data) ? data.data.length : 0;

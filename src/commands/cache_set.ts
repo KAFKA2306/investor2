@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import yaml from "js-yaml";
 import { cachePaths } from "../io/cache_paths";
-import { openHttpCache } from "../io/http";
+import { openHttpCache, writeHttpCache } from "../io/http";
 import { ConfigSchema } from "../shared/schema";
 
 const config = ConfigSchema.parse(
@@ -21,11 +21,7 @@ const ttl = ttlArg ? Number.parseInt(ttlArg, 10) : undefined;
 
 const db = openHttpCache(cachePaths(config.paths.cache).marketsJquants);
 
-const now = Date.now();
-db.run(
-  "INSERT OR REPLACE INTO http_cache (key, value, created_at) VALUES (?, ?, ?)",
-  [key, value, now],
-);
+const now = writeHttpCache(db, key, value);
 
 const output: Record<string, unknown> = {
   key,
