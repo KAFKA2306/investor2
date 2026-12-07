@@ -1,17 +1,12 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import yaml from "js-yaml";
 import {
 	type CompanyDetail,
 	type CompanyGovernance,
 	type CompanyInfo,
-	ConfigSchema,
 	type FinancialData,
 } from "../schemas";
-
-const config = ConfigSchema.parse(
-	yaml.load(readFileSync("config/default.yaml", "utf-8")),
-);
+import { config } from "../shared/config";
 
 const EDINET_DIR = config.paths.edinet;
 const JQUANTS_DIR = config.paths.data;

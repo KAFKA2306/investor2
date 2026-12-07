@@ -1,7 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { Hono } from "hono";
-import yaml from "js-yaml";
 import {
   getCompanyCount,
   getCompanyDetail,
@@ -13,12 +12,9 @@ import {
   type CacheStatistics,
   parseCacheStatisticsProcessResult,
 } from "../shared/cache_statistics";
-import { ConfigSchema } from "../shared/schema";
+import { config } from "../shared/config";
 
 const app = new Hono();
-const config = ConfigSchema.parse(
-  yaml.load(readFileSync("config/default.yaml", "utf-8")),
-);
 const CACHE_ROOT_DIR = resolve(config.paths.data, "..");
 
 let cachedStats: CacheStatistics | null = null;

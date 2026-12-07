@@ -1,15 +1,11 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
-import yaml from "js-yaml";
 import {
   type CacheStatistics,
   CacheStatisticsSchema,
 } from "../shared/cache_statistics";
-import { ConfigSchema } from "../shared/schema";
+import { config } from "../shared/config";
 
-const config = ConfigSchema.parse(
-  yaml.load(readFileSync("config/default.yaml", "utf-8")),
-);
 const CACHE_ROOT_DIR = resolve(config.paths.data, "..");
 const GiB = 1024 ** 3;
 const SQLITE_FILES = [

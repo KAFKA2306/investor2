@@ -1,9 +1,8 @@
 import { Database } from "bun:sqlite";
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
-import yaml from "js-yaml";
-import { ConfigSchema } from "../schemas";
 import { cachePaths } from "./cache_paths";
+import { config } from "../shared/config";
 
 interface TavilyResponse {
   results: Array<{
@@ -15,10 +14,6 @@ interface TavilyResponse {
   }>;
   query: string;
 }
-
-const config = ConfigSchema.parse(
-  yaml.load(readFileSync("config/default.yaml", "utf-8")),
-);
 
 async function initWebSearchDb(dbPath: string): Promise<Database> {
   mkdirSync(dirname(dbPath), { recursive: true });

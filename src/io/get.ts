@@ -1,16 +1,11 @@
-import { readFileSync } from "node:fs";
-import yaml from "js-yaml";
-import { ConfigSchema, type DatabaseRegistry } from "../schemas";
+import { type DatabaseRegistry } from "../schemas";
 import { cachePaths } from "./cache_paths";
 import { openHttpCache } from "./http";
 import { syncEdinet, syncEdinetXbrl } from "./sync_edinet";
 import { syncJquants } from "./sync_jquants";
 import { syncMacro } from "./sync_macro";
 import { syncPolymarket } from "./sync_polymarket";
-
-const config = ConfigSchema.parse(
-  yaml.load(readFileSync("config/default.yaml", "utf-8")),
-);
+import { config } from "../shared/config";
 
 const paths = cachePaths(config.paths.cache);
 const dbs: DatabaseRegistry = {

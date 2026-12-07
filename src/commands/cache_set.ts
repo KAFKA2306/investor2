@@ -1,12 +1,6 @@
-import { readFileSync } from "node:fs";
-import yaml from "js-yaml";
 import { cachePaths } from "../io/cache_paths";
 import { openHttpCache, writeHttpCache } from "../io/http";
-import { ConfigSchema } from "../shared/schema";
-
-const config = ConfigSchema.parse(
-  yaml.load(readFileSync("config/default.yaml", "utf-8")),
-);
+import { config } from "../shared/config";
 
 const key = Bun.argv[2];
 const value = Bun.argv[3];

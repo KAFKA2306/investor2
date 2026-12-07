@@ -1,11 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import yaml from "js-yaml";
-import { ConfigSchema } from "../shared/schema";
+import { config } from "../shared/config";
 
-const config = ConfigSchema.parse(
-	yaml.load(readFileSync("config/default.yaml", "utf-8")),
-);
 const JQUANTS_DIR = config.paths.data;
 
 interface StockRecord {

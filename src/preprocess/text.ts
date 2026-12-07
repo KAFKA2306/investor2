@@ -1,14 +1,9 @@
 import { Database } from "bun:sqlite";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import AdmZip from "adm-zip";
-import yaml from "js-yaml";
 import { parseStringPromise } from "xml2js";
-import { ConfigSchema } from "../shared/schema";
-
-const config = ConfigSchema.parse(
-	yaml.load(readFileSync("config/default.yaml", "utf-8")),
-);
+import { config } from "../shared/config";
 
 const EDINET_DB_PATH = config.paths.cacheFundamentalEdinet;
 const OUTPUT_PATH = resolve(config.paths.edinet, "edinet_xbrl_text_map.json");
