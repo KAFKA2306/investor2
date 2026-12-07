@@ -65,52 +65,34 @@ def _media_type(path: Path) -> str:
     return mimetypes.guess_type(path.name)[0] or "application/octet-stream"
 
 
-def _section_for(relative_path: PurePosixPath) -> str:
-    parts = relative_path.parts
-    if len(parts) >= 3 and parts[0] == "docs" and parts[1] == "ledger":
-        return _section_for(PurePosixPath("docs", *parts[2:]))
-    root = parts[0]
-    if root == "data":
-        return "data"
-    if root == "generated":
-        return "generated"
-    if root == "api":
-        return "api"
+def _classification_for(relative_path: PurePosixPath) -> tuple[str, str]:
+    root, *parts = relative_path.parts
+    if root in {"api", "data", "generated"}:
+        module = "/".join(relative_path.parts[:3]) if root == "api" and len(parts) >= 2 else (
+            parts[0] if root != "api" and parts else root
+        )
+        return root, module
     if root != "docs":
         raise ValueError(f"unsupported Pages content root: {relative_path}")
 
-    if len(parts) == 1:
-        return "contracts"
-    doc_area = parts[1]
-    if doc_area == "research" and len(parts) >= 3 and parts[2] == "results":
-        return "results"
-    if doc_area in _RESEARCH_DOC_DIRS:
-        return "research"
-    if doc_area in _CONTRACT_DOC_DIRS or len(parts) == 2:
-        return "contracts"
+    while len(parts) >= 2 and parts[0] == "ledger":
+        parts = parts[1:]
+    if not parts:
+        return "contracts", "repository"
+
+    area, *tail = parts
+    if area == "research":
+        if tail and tail[0] == "results":
+            return "results", tail[1] if len(tail) >= 3 else "research-results"
+        return "research", f"research/{tail[0]}" if len(tail) >= 2 else "research"
+    if area in _RESEARCH_DOC_DIRS:
+        return "research", area
+    if area in _CONTRACT_DOC_DIRS or not tail:
+        return "contracts", area if tail else "repository"
     raise ValueError(
-        f"unclassified docs artifact: {relative_path}; place it under research/paper/ark-big-ideas, "
+        f"unclassified docs artifact: {PurePosixPath('docs', *parts)}; place it under research/paper/ark-big-ideas, "
         "research/results, adr/architecture/specs/data-sources, or a documented root-level contract"
     )
-
-
-def _module_for(relative_path: PurePosixPath, section: str) -> str:
-    parts = relative_path.parts
-    if len(parts) >= 3 and parts[0] == "docs" and parts[1] == "ledger":
-        return _module_for(PurePosixPath("docs", *parts[2:]), section)
-    if section == "results":
-        return parts[3] if len(parts) >= 5 else "research-results"
-    if section == "research":
-        if parts[1] == "research":
-            return f"research/{parts[2]}" if len(parts) >= 4 else "research"
-        return parts[1]
-    if section == "contracts":
-        return parts[1] if len(parts) >= 3 else "repository"
-    if section == "api" and len(parts) >= 3:
-        return "/".join(parts[:3])
-    if section in {"data", "generated"} and len(parts) >= 2:
-        return parts[1]
-    return section
 
 
 def _artifact_id(relative_path: str) -> str:
@@ -148,7 +130,7 @@ def discover_artifacts(
             relative = path.relative_to(source_root)
             relative_posix = relative.as_posix()
             relative_pure = PurePosixPath(relative_posix)
-            section = _section_for(relative_pure)
+            section, module = _classification_for(relative_pure)
             size = path.stat().st_size
             local_url: str | None = None
 
@@ -169,7 +151,7 @@ def discover_artifacts(
                     "name": path.name,
                     "section": section,
                     "category": relative.parts[0],
-                    "module": _module_for(relative_pure, section),
+                    "module": module,
                     "extension": path.suffix.lower(),
                     "media_type": _media_type(path),
                     "viewer": _viewer_for(path, browser_renderable=local_url is not None),
