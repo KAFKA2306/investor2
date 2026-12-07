@@ -183,18 +183,11 @@ export const evaluateCandidate = (
 				? "unknown"
 				: "fail";
 
-	const marginValues = [
-		candidate.metrics.per,
-		candidate.metrics.fcf_yield,
-		candidate.metrics.net_cash_ratio,
-	];
-	const margin = marginValues.some((value) => value === null)
-		? "unknown"
-		: (candidate.metrics.per ?? Number.POSITIVE_INFINITY) <= 10 &&
-			(candidate.metrics.fcf_yield ?? Number.NEGATIVE_INFINITY) >= 0.03 &&
-			(candidate.metrics.net_cash_ratio ?? Number.NEGATIVE_INFINITY) >= 0
-			? "pass"
-			: "fail";
+	const { per, fcf_yield, net_cash_ratio } = candidate.metrics;
+	let margin: z.infer<typeof GateStatusSchema> = "unknown";
+	if (per !== null && fcf_yield !== null && net_cash_ratio !== null) {
+		margin = per <= 10 && fcf_yield >= 0.03 && net_cash_ratio >= 0 ? "pass" : "fail";
+	}
 
 	return {
 		underlying_reality: fundamentals,
