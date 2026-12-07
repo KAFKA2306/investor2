@@ -35,35 +35,39 @@ function getDirectorySize(dirPath: string): number {
   return totalSize;
 }
 
-function getMarketDataStats(): CacheStatistics["marketData"] {
-  const jquantsDir = config.paths.data;
-  const stockListPath = resolve(jquantsDir, "raw_stock_list.csv");
-  const priceCsvPath = resolve(jquantsDir, "raw_stock_price.csv");
-  const finCsvPath = resolve(jquantsDir, "raw_stock_fin.csv");
-
-  const listData = readFileSync(stockListPath, "utf-8");
-  const stocks = Math.max(0, listData.split("\n").length - 2);
-
-  const priceData = readFileSync(priceCsvPath, "utf-8");
-  const lines = priceData.split("\n");
-  const priceRecords = Math.max(0, lines.length - 2);
-  let dateRange: { start: string; end: string } | null = null;
-  if (lines.length > 2) {
-    const firstLine = lines[1]?.split(",")[1] || "";
-    const lastLine = lines[lines.length - 2]?.split(",")[1] || "";
-    if (firstLine && lastLine) {
-      dateRange = { start: firstLine, end: lastLine };
-    }
+function csvRecordCount(csv: string): number {
+  let newlines = 0;
+  for (let at = csv.indexOf("\n"); at !== -1; at = csv.indexOf("\n", at + 1)) {
+    newlines += 1;
   }
+  return Math.max(0, newlines - 1);
+}
 
-  const finData = readFileSync(finCsvPath, "utf-8");
-  const finRecords = Math.max(0, finData.split("\n").length - 2);
+function getMarketDataStats(): CacheStatistics["marketData"] {
+  const stockListPath = resolve(config.paths.data, "raw_stock_list.csv");
+  const priceCsvPath = resolve(config.paths.data, "raw_stock_price.csv");
+  const finCsvPath = resolve(config.paths.data, "raw_stock_fin.csv");
 
-  const sizeBytes =
-    [priceCsvPath, finCsvPath, stockListPath].reduce(
-      (size, path) => size + statSync(path).size,
-      0,
-    );
+  const stocks = csvRecordCount(readFileSync(stockListPath, "utf-8"));
+  const prices = readFileSync(priceCsvPath, "utf-8");
+  const priceRecords = csvRecordCount(prices);
+  let dateRange: CacheStatistics["marketData"]["dateRange"] = null;
+  if (priceRecords > 0) {
+    const firstBreak = prices.indexOf("\n");
+    const lastBreak = prices.lastIndexOf("\n");
+    const start = prices
+      .slice(firstBreak + 1, prices.indexOf("\n", firstBreak + 1))
+      .split(",")[1];
+    const end = prices
+      .slice(prices.lastIndexOf("\n", lastBreak - 1) + 1, lastBreak)
+      .split(",")[1];
+    if (start && end) dateRange = { start, end };
+  }
+  const finRecords = csvRecordCount(readFileSync(finCsvPath, "utf-8"));
+  const sizeBytes = [priceCsvPath, finCsvPath, stockListPath].reduce(
+    (size, path) => size + statSync(path).size,
+    0,
+  );
 
   return {
     stocks,
