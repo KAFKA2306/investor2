@@ -1,55 +1,36 @@
-# Sandisk Investor Day 2026 / EDINET半導体50社 projection note
+# Sandiskの長期計画と国内半導体50社の比較データ
 
-観測時刻: 2026-08-14T10:07:00+09:00  
-正準入力Issue: https://github.com/KAFKA2306/semiconductor-earnings-model/issues/106  
-consumer contract: https://github.com/KAFKA2306/investor2/issues/19
+**Sandiskの会社計画と、キオクシアを含む国内企業の実績を分けて読む。** 国内50社の財務は半導体リポジトリで取得・保存し、investor2はそのデータを投資分析に使う。観測時点は2026年8月14日 10:07 JST。
 
-## 入力境界
+<a id="sandisk一次情報で固定する仮説入力"></a>
 
-EDINET DBの取得主体は `KAFKA2306/semiconductor-earnings-model` とし、`investor2` はprojection-onlyを維持する。今回の50社横断データは中央repoで取得・materializeし、本repoではその証拠束を投資分析入力として参照する。独立したEDINET取得経路は追加しない。
+## Sandiskの会社計画とHBFの仕様
 
-中央データ:
-https://github.com/KAFKA2306/semiconductor-earnings-model/blob/data/sandisk-investor-day-edinet50-20260814/data/financial_analysis/sandisk-investor-day-2026-edinet-semiconductor-50.json
+[2026年8月13日のInvestor Day](https://investor.sandisk.com/news-releases/news-release-details/sandisk-details-growth-strategy-and-long-term-financial-model)で、SandiskはFY2028〜FY2030の長期モデルを発表した。売上成長はビット数量の伸びに沿って10%台半ば〜後半、非GAAP粗利益率は約80%、非GAAP営業利益率は約75%、調整後FCF率は約50%。事業への投資後に残る余剰現金の100%を株主に還元する方針。新しい取引契約（NBM）は8顧客と締結し、FY2027のビット出荷の約50%、FY2028の約3分の2に相当する見通し。[FY2026第4四半期決算の実績](https://investor.sandisk.com/news-releases/news-release-details/sandisk-reports-fiscal-fourth-quarter-2026-financial-results)とは別に扱う。
 
-中央レポート:
-https://github.com/KAFKA2306/semiconductor-earnings-model/blob/data/sandisk-investor-day-edinet50-20260814/docs/reports/semiconductor/2026-08-14-sandisk-investor-day-edinet50.md
+[SK hynixの2026年8月4日発表](https://news.skhynix.com/en/hbf-at-fms-2026/)では、HBFの初の標準仕様として最大512 GB、最大3.0 TB/s、UCIeを示した。GoogleとTenstorrentも標準化に参加。
 
-## 再現条件
+<a id="kioxia-anchor"></a>
 
-- EDINET DB MCP `screen_companies`
-- `business_tags=[semiconductor]`
-- `revenue > 0`
-- delisted除外
-- revenue降順
-- limit 50
-- 最新FYの11指標を `compare_companies` で取得
-- 欠損はnull保持
+## キオクシアのFY2026実績（E35948）
 
-候補は51社、上位50社は2026-08-12版ユニバースと一致する。51位のQDレーザ（E35542）はlimit外。
+| 項目 | 値 |
+| --- | ---: |
+| 売上高（円） | 2,337,628,000,000 |
+| 営業利益（円） | 870,369,000,000 |
+| 純利益（円） | 554,490,000,000 |
+| 営業CF（円） | 616,540,000,000 |
+| 設備投資（円） | 283,700,000,000 |
+| ROE（比率） | 0.519 |
+| 自己資本比率 | 0.379 |
+| EPS（円） | 1,024.07 |
+| DPS | null |
 
-## KIOXIA anchor
+<a id="入力境界"></a>
+<a id="再現条件"></a>
 
-キオクシアホールディングス（E35948）のEDINET DB MCP最新FY2026値:
+## 国内50社の選び方と出典
 
-- revenue: 2,337,628,000,000 JPY
-- operating income: 870,369,000,000 JPY
-- net income: 554,490,000,000 JPY
-- operating CF: 616,540,000,000 JPY
-- capex: 283,700,000,000 JPY
-- ROE: 0.519
-- equity ratio: 0.379
-- EPS: 1,024.07 JPY
-- DPS: null
+EDINET DB MCPの `screen_companies` で `business_tags=[semiconductor]`、`revenue > 0`、上場廃止を除外。売上高順の上位50社について、`compare_companies` で最新通期の11指標を取得し、欠損は `null` のまま保持した。対象51社のうち、上位50社は2026年8月12日版と一致。51位のQDレーザ（E35542）は集計外。
 
-## Sandisk一次情報で固定する仮説入力
-
-Sandiskの2026-08-13公式発表はFY2028-FY2030について、売上成長を `mid-to-high teens, consistent with bit growth`、非GAAP粗利益率約80%、営業利益率約75%、調整後FCF率約50%、事業投資後の超過キャッシュ100%還元とした。NBMは8顧客、FY2027 bit shipments約50%、FY2028約3分の2をカバーする見通し。
-
-HBFの最初の標準仕様公開日はSK hynix公式で2026-08-04。最大512GB、最大3.0TB/s、UCIe、Google/Tenstorrent参加が一次情報で確認できる。
-
-一次URL:
-- https://investor.sandisk.com/news-releases/news-release-details/sandisk-details-growth-strategy-and-long-term-financial-model
-- https://investor.sandisk.com/news-releases/news-release-details/sandisk-reports-fiscal-fourth-quarter-2026-financial-results
-- https://news.skhynix.com/en/hbf-at-fms-2026/
-
-株価・同日騰落率はこの証拠束には含めない。発行体IR/EDINET財務と市場観測を混在させないためである。
+[元データ](https://github.com/KAFKA2306/semiconductor-earnings-model/blob/data/sandisk-investor-day-edinet50-20260814/data/financial_analysis/sandisk-investor-day-2026-edinet-semiconductor-50.json)・[元レポート](https://github.com/KAFKA2306/semiconductor-earnings-model/blob/data/sandisk-investor-day-edinet50-20260814/docs/reports/semiconductor/2026-08-14-sandisk-investor-day-edinet50.md)・[取得の記録](https://github.com/KAFKA2306/semiconductor-earnings-model/issues/106)・[利用側の契約](https://github.com/KAFKA2306/investor2/issues/19)。株価と同日の騰落率はこの比較の対象外。
