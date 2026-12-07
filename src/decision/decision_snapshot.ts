@@ -5,6 +5,16 @@ const TimestampSchema = z.string().min(1).refine(
 	"must be a parseable ISO-8601 timestamp",
 );
 
+export const DecisionGateStatusSchema = z.enum(["pass", "fail", "unknown"]);
+
+export function decisionGates<T extends z.ZodType>(gate: T) {
+	return z.strictObject({
+		underlying_reality: gate,
+		price_pressure_mechanism: gate,
+		weak_case_margin: gate,
+	});
+}
+
 export const DecisionEvidenceRefSchema = z
 	.object({
 		assertion_type: z.enum([
@@ -22,7 +32,7 @@ export const DecisionEvidenceRefSchema = z
 
 export const DecisionGateSchema = z
 	.object({
-		status: z.enum(["pass", "fail", "unknown"]),
+		status: DecisionGateStatusSchema,
 		claim: z.string().min(1),
 		evidence: z.array(DecisionEvidenceRefSchema).min(1),
 		falsifiers: z.array(z.string().min(1)).min(1),
@@ -47,13 +57,7 @@ export const DecisionSnapshotSchema = z
 		analysis_target: DecisionTargetSchema,
 		execution_target: DecisionTargetSchema.optional(),
 		proposed_action: z.enum(["buy", "add", "abstain"]),
-		gates: z
-			.object({
-				underlying_reality: DecisionGateSchema,
-				price_pressure_mechanism: DecisionGateSchema,
-				weak_case_margin: DecisionGateSchema,
-			})
-			.strict(),
+		gates: decisionGates(DecisionGateSchema),
 		assumptions: z.array(z.string().min(1)).default([]),
 		provenance: z
 			.object({
@@ -74,10 +78,7 @@ export const DecisionSnapshotSchema = z
 			});
 		}
 
-		const gateEntries = Object.entries(snapshot.gates) as Array<
-			[keyof typeof snapshot.gates, z.infer<typeof DecisionGateSchema>]
-		>;
-		for (const [gateName, gate] of gateEntries) {
+		for (const [gateName, gate] of Object.entries(snapshot.gates)) {
 			for (const [index, evidence] of gate.evidence.entries()) {
 				if (Date.parse(evidence.available_at) > cutoff) {
 					ctx.addIssue({
@@ -108,13 +109,7 @@ export const DecisionReviewSchema = z
 		original_snapshot_commit: z.string().min(7),
 		reviewed_at: TimestampSchema,
 		outcome_evidence: z.array(DecisionEvidenceRefSchema).min(1),
-		gate_reassessment: z
-			.object({
-				underlying_reality: ReviewAssessmentSchema,
-				price_pressure_mechanism: ReviewAssessmentSchema,
-				weak_case_margin: ReviewAssessmentSchema,
-			})
-			.strict(),
+		gate_reassessment: decisionGates(ReviewAssessmentSchema),
 		errors_or_missed_conditions: z.array(z.string().min(1)).default([]),
 		learning: z.string().min(1),
 	})

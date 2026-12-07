@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { decisionGates, DecisionGateStatusSchema } from "../decision/decision_snapshot";
 
 const IsoTimestampSchema = z.string().min(1).refine(
 	(value) => Number.isFinite(Date.parse(value)),
@@ -33,13 +34,7 @@ export const HypothesisSpecSchema = z
 			})
 			.strict(),
 		falsifiers: z.array(z.string().min(1)).min(1),
-		decision_gate_mapping: z
-			.object({
-				underlying_reality: z.array(z.string().min(1)).min(1),
-				price_pressure_mechanism: z.array(z.string().min(1)).min(1),
-				weak_case_margin: z.array(z.string().min(1)).min(1),
-			})
-			.strict(),
+		decision_gate_mapping: decisionGates(z.array(z.string().min(1)).min(1)),
 	})
 	.strict();
 
@@ -85,11 +80,9 @@ const EvidenceRefSchema = z
 	})
 	.strict();
 
-const GateStatusSchema = z.enum(["pass", "fail", "unknown"]);
-
 const GateAssessmentSchema = z
 	.object({
-		status: GateStatusSchema,
+		status: DecisionGateStatusSchema,
 		reasons: z.array(z.string().min(1)).min(1),
 		evidence: z.array(EvidenceRefSchema),
 	})
@@ -137,13 +130,7 @@ export const CandidateDeepDiveSchema = z
 				.strict(),
 		),
 		negative_fundamental_events: z.array(z.string().min(1)),
-		gate_assessment: z
-			.object({
-				underlying_reality: GateAssessmentSchema,
-				price_pressure_mechanism: GateAssessmentSchema,
-				weak_case_margin: GateAssessmentSchema,
-			})
-			.strict(),
+		gate_assessment: decisionGates(GateAssessmentSchema),
 		research_status: z.enum([
 			"candidate",
 			"eligible_for_decision_snapshot",
@@ -184,7 +171,7 @@ export const evaluateCandidate = (
 				: "fail";
 
 	const { per, fcf_yield, net_cash_ratio } = candidate.metrics;
-	let margin: z.infer<typeof GateStatusSchema> = "unknown";
+	let margin: z.infer<typeof DecisionGateStatusSchema> = "unknown";
 	if (per !== null && fcf_yield !== null && net_cash_ratio !== null) {
 		margin = per <= 10 && fcf_yield >= 0.03 && net_cash_ratio >= 0 ? "pass" : "fail";
 	}
