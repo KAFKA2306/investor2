@@ -1,26 +1,18 @@
 # 日本企業・開示・ニュース・市場価格の取得境界
 
-## 目的
-
-日本株を `業種 → 企業 → 開示 / ニュース候補 / 市場観測` で横断するための索引層を作る。人手のNotion分類を正本にはせず、取得元・取得時刻・原本hashまで逆引きできる機械可読データを正本にする。
+日本株を「業種 → 企業 → 開示・ニュース候補・市場観測」の順に探せる索引。企業の同定にはEDINETコードを使い、取得元・取得時刻・原本のハッシュをたどれるデータを正本とする。
 
 ## 一次情報と発見層
 
-| データ | 正準経路 | 役割 |
+| 知りたいこと | 取得先 | 扱い |
 | --- | --- | --- |
-| 企業・証券・業種 | 金融庁 EDINETコードリスト | issuer/security master |
-| 日本企業の法定開示 | EDINET API v2 | primary evidence |
-| ニュース候補 | GDELT 2.0 GKG bulk files | discovery only |
-| 米国法定開示 | SEC EDGAR | primary evidence（別repo） |
-| 市場価格候補 | Alpha Vantage | provider verification後に採否決定 |
+| 企業・証券・業種の対応 | 金融庁の[EDINETコードリスト](https://disclosure2dl.edinet-fsa.go.jp/searchdocument/codelist/Edinetcode.zip) | 企業・証券の基準データ |
+| 日本企業が法定開示した事実 | [EDINET API v2](https://disclosure2dl.edinet-fsa.go.jp/guide/static/disclosure/download/ESE140206.pdf)（仕様書 Version 2、2026年6月） | 一次資料 |
+| 米国企業が法定開示した事実 | SEC EDGAR | 一次資料（別リポジトリ） |
+| 関連ニュースの手がかり | [GDELT 2.0 GKG](https://www.gdeltproject.org/data.html) | 企業との対応は `candidate`。投資判断にはEDINET・TDnet・SEC・企業IR等まで遡る |
+| 市場価格の候補 | Alpha Vantage | 提供元の利用条件と対象銘柄を確認してから採用 |
 
-EDINETコードリストの固定URLは、EDINET API仕様書 Version 2 (2026年6月) が明示する `https://disclosure2dl.edinet-fsa.go.jp/searchdocument/codelist/Edinetcode.zip` を使用する。
-
-EDINET API v2の書類一覧は `GET /api/v2/documents.json?date=YYYY-MM-DD&type=2&Subscription-Key=...`、書類取得は `GET /api/v2/documents/{docID}?type=1&Subscription-Key=...` を使用する。API keyは環境変数 `EDINET_API_KEY` だけから読む。対象書類は仕様書の書類種別コードを優先して識別する。`parentDocID` は訂正前書類や変更報告書の基となる書類などの関係を保持するため、そのまま `parent_doc_id` として保存する。
-
-GDELTはGKG bulk fileをニュース候補の発見に使う。GDELTだけで企業事実を確定しない。mappingは `candidate` とし、投資判断へ利用する場合はEDINET、TDnet、SEC、企業IR等へ遡る。GDELTの公開datasetと、リンク先ニュース記事本文の権利を同一視しない。
-
-Alpha Vantageは通常free tierとverified open-source / educational project向け条件が異なるため、`ALPHA_VANTAGE_API_KEY`を用いた実測とprovider側のqualification evidenceが揃うまでsource registry上で無効にする。日本株symbolのsuffixは推測しない。検証時はproviderで確認済みの `--symbol-template` を明示的に渡す。
+GDELTのデータ利用と、リンク先の報道記事本文の利用は別の権利として扱う。[GDELTの利用条件](https://www.gdeltproject.org/about.html)
 
 ## 実行
 
@@ -34,22 +26,15 @@ ALPHA_VANTAGE_API_KEY=... python scripts/verify_alpha_vantage.py \
   --symbol-template '{security_code}'
 ```
 
-`--symbol-template` の例はprovider表記を意味しない。実際の検証ではprovider一次情報または回答で確認したtemplateだけを指定する。
+EDINETの書類一覧は `GET /api/v2/documents.json?date=YYYY-MM-DD&type=2&Subscription-Key=...`、原本は `GET /api/v2/documents/{docID}?type=1&Subscription-Key=...`。キーは環境変数 `EDINET_API_KEY` から読み、書類種別は仕様書のコードで判定する。訂正や変更のつながりは `parentDocID` を `parent_doc_id` として保存する。
 
-## fail-close
+Alpha Vantageは通常の無料枠と、対象として認められたOSS・教育プロジェクトで条件が異なる。`ALPHA_VANTAGE_API_KEY` で取得できることと、提供元が利用を認める根拠が揃うまで、登録上は無効とする。日本株の銘柄記号は、提供元で確認した書式だけを `--symbol-template` に指定する。上の `'{security_code}'` は引数の例。[利用条件の確認先](https://www.alphavantage.co/support/) · [API仕様](https://www.alphavantage.co/documentation/)
 
-- EDINET masterが空、required column欠損、security/EDINET code重複なら停止
-- EDINET API key欠損なら取得しない
-- 既知docIDは再取得しない
-- EDINETの429は成功扱いせず、十分な時間を空けて再試行する運用にする
-- GDELTの曖昧mappingをverifiedへ昇格しない
-- Alpha Vantageのquota response、unsupported symbol、provider informationを成功として数えない
-- provider利用条件が未確認なら公開正本へ昇格しない
+<a id="fail-close"></a>
 
-## 一次参照
+## 取得を止める・採用を見送る条件
 
-- EDINET API仕様書 Version 2 (2026-06): https://disclosure2dl.edinet-fsa.go.jp/guide/static/disclosure/download/ESE140206.pdf
-- GDELT data: https://www.gdeltproject.org/data.html
-- GDELT terms: https://www.gdeltproject.org/about.html
-- Alpha Vantage support: https://www.alphavantage.co/support/
-- Alpha Vantage documentation: https://www.alphavantage.co/documentation/
+- EDINETコードリストが空、必須列が欠ける、証券コード・EDINETコードが重複する場合は停止する。
+- EDINET APIキーがなければ取得を止める。取得済みの書類IDは飛ばし、429なら時間を置いて再試行する。
+- GDELTと企業の対応が曖昧なら `candidate` のまま保持する。
+- Alpha Vantageの利用上限・非対応銘柄・提供元からの案内は、価格の取得成功に数えない。利用条件が確認できるまで公開正本への採用を保留する。
