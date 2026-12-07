@@ -1,87 +1,50 @@
-# Canonical investment flow
+<a id="canonical-investment-flow"></a>
+# 投資判断を、判断当時の証拠から追う
 
-Issue #31 の Ratchet 契約として、投資判断へ到達する正準線を次の1本に固定する。
+結果を知る前に仮説・評価条件・判断材料を固定する。結果が出たら元の記録を変えず、レビューを足す。これで「当時の情報で何を判断できたか」を再現できる。[Issue #31](https://github.com/KAFKA2306/investor2/issues/31)
 
-```text
-primary / version-pinned external evidence
-  -> data/input_ledger (accepted / rejected / audit)
-  -> data/hypothesis_lab (pre-registered hypothesis + frozen MCP capture + deep dive)
-  -> point-in-time datasets + frozen manifests
-  -> hypothesis evaluation / OOS / ablation
-  -> reproducible evidence artifacts
-  -> public Evidence & Evolution Dashboard
-  -> data/decision_ledger/snapshots (immutable pre-decision state)
-  -> human investment decision
-  -> data/decision_ledger/reviews (post-outcome learning; original snapshot unchanged)
-```
+<a id="source-of-truth"></a>
+## 各工程の正本
 
-## Source of truth
+| 工程 | 保存先と記録 |
+| --- | --- |
+| 一次資料・版を固定した外部データを受け入れる | `data/input_ledger/`：採否、監査結果、来歴 |
+| 仮説を登録し、調べる | `data/hypothesis_lab/`：`hypotheses/` は事前登録、`captures/` は時点を固定した取得結果、`deep_dives/` は絞り込み後の実体・価格圧力・イベントの証拠 |
+| 当時のデータで仮説を評価する | `data/benchmarks/*_frozen_split.json` と対応するマニフェスト。未使用期間での評価（OOS）・要素を外した比較・再現可能な証拠は既存の hypothesis / run / evidence の定義に従う |
+| 研究結果を読む | `docs/` と公開の Evidence & Evolution Dashboard。監査済みの証拠から再生成する |
+| 判断材料を固定し、後で振り返る | `data/decision_ledger/snapshots/` は判断前、`data/decision_ledger/reviews/` は結果判明後 |
 
-- 外部入力の採否・provenance: `data/input_ledger/`
-- 仮説生成と実MCP探索: `data/hypothesis_lab/`
-  - `hypotheses/`: 結果を見る前に固定した machine-readable hypothesis
-  - `captures/`: MCP tool / params / information cutoff / result の時点固定
-  - `deep_dives/`: screening後の実体・価格圧力・event証拠
-- 凍結評価条件: `data/benchmarks/*_frozen_split.json` と対応する manifest
-- 研究判断: hypothesis / run / evidence の既存 domain contract
-- 人間判断直前の正準記録: `data/decision_ledger/snapshots/`
-- 結果判明後の学習: `data/decision_ledger/reviews/`
-- 公開投影: `docs/` / Pages。公開物は正準入力ではなく、監査済み研究証拠から再生成できる projection とする。
+公開用に同じ事実の正本を増やさない。取得できない値や未検証の値は、入力台帳の採否・監査または `unknown` で扱う。
 
-同じ事実を Pages 用、研究用、検証用で独立した正準値として重複保持しない。取得不能・未検証の値は推測補完せず、accepted/rejected/audit または `unknown` の境界で扱う。
+<a id="hypothesis-generation-rule"></a>
+## 仮説と反証条件を先に決める
 
-## Hypothesis generation rule
+観察や過去の判断から、測れる仮説を立てる。広く数値で絞り込み、想定した仕組みを裏づける証拠を調べて、候補に残すか決める。閾値・必要な特徴量・反証条件は結果を見る前に `hypothesis_id` に結びつける。結果を見て条件を変えるなら新しい版を作る。
 
-自然言語の投資アイデアをそのままalpha候補にしない。
+MCPで取得した記録には、ツール名・引数・取得時刻・利用可能な情報の締切を付け、可能なら元のEDINET文書IDや出典URLに結ぶ。外部の定期研究が出した無関係な提案、固定の `Rank(CLOSE)`、模擬バックテストは正本の探索に混ぜない。[Hypothesis Lab](../research/hypothesis-lab.md)
 
-```text
-observation / past decision
-  -> measurable hypothesis + falsifiers
-  -> broad quantitative screen
-  -> follow-up evidence required by mechanism
-  -> candidate / reject
-```
+<a id="human-decision-rule"></a>
+## 買い・買い増しの判断材料を固定する
 
-閾値、必要feature、反証条件は結果を見る前に `hypothesis_id` として固定する。結果確認後に条件を変更する場合は同じhypothesisを書き換えず、新versionを作る。
+1. `underlying_reality`：事業の実体は悪化したか。
+2. `price_pressure_mechanism`：実体悪化以外に、観測できる売り圧力はあるか。売りフローだけから追証や強制清算を推測しない。
+3. `weak_case_margin`：弱気の前提でも研究を続ける余地はあるか。
 
-MCPは取得手段でありsource of truthそのものではない。MCP responseはtool名・params・取得時刻・information cutoffとともにcaptureし、可能な箇所では元のEDINET document ID / source URLまで辿れる形にする。
+未観測・未証明は `unknown`。3項目すべてが `pass` のときだけ Decision Snapshot の候補にする。注文の判断は本人が行う。
 
-実践契約は [Hypothesis Lab](../research/hypothesis-lab.md) を参照する。
+<a id="three-kpis"></a>
+## 研究基盤の成果を測る
 
-## Human decision rule
+- **更新成功率（update success）**：正本への入力更新のうち監査が `PASS` になった割合。
+- **鮮度（freshness）**：判断に使う正本のデータ時点と公開物の生成時刻。
+- **判断に使える証拠（usable evidence outputs）**：固定した未使用期間、出典、再現条件を満たす成果物の数。
 
-研究証拠が良好でも、人間の意思決定を後から書き換えられる状態では証拠チェーンが途切れる。
-
-entry / add を検討するときは、次の3ゲートを別々に記録する。
-
-1. `underlying_reality` — 実体は本当に壊れたのか
-2. `price_pressure_mechanism` — 価格圧力を実体悪化だけで説明すべきか。観測可能な別の売り手フローはあるか
-3. `weak_case_margin` — 弱気ケースでも研究を続ける余地があるか
-
-3つすべて `pass` のときだけ Decision Snapshot 候補にする。欠損・未証明は `unknown` とし fail-close する。これは自動売買許可ではない。
-
-snapshotは結果を見る前に固定し、結果判明後は元snapshotを編集せずreviewを追加する。
-
-## Three KPIs
-
-Issue #31 の主要KPIは次の3つだけとする。実測値が存在しない場合は数値を捏造せず未計測として扱う。
-
-1. **update success** — 正準入力更新が audit PASS まで到達した割合。
-2. **freshness** — 投資判断に使用する正準入力・公開projectionの data-as-of / generated-at の鮮度。
-3. **usable evidence outputs** — frozen OOS・provenance・再現条件を満たし、判断に利用可能な evidence artifact 数。
-
-## Non-goals
-
-- workflow数、chart数、datasetコピー数を成果KPIにしない。
-- 新しい抽象層を、実利用経路が1つしかない段階で追加しない。
-- 外部の定期研究workflowから無関係な提案を自動commitして正準研究線へ混ぜない。
-- 固定 `Rank(CLOSE)` や synthetic backtest stub を正準alpha探索として扱わない。
-- seller-flow evidenceからmargin call / forced liquidationを推測補完しない。
-- Decision Snapshotから自動で注文を発行しない。
+<a id="non-goals"></a>
+測れないものは未計測とする。ワークフロー・図・コピーの数は成果に数えず、利用経路が一つなら新しい抽象層を増やさない。
 
 ## 実行する検証
 
 - 開発時：`task check`。Bunの判断系テストと、外部入力・Pages生成の重点Pythonテストを実行する。
 - 入力台帳：`python scripts/audit_input_ledger.py` と `python scripts/snapshot_store.py audit`。改ざん、出典ID重複、schema不一致、未固定revisionは `tests/test_snapshot_store.py` の反例で検査する。
 - 仮説・判断の実行入口：`bun src/commands/hypothesis_lab_run.ts`。
-- 公開結果：`.github/workflows/pages.yml` と `.github/workflows/live-pages-smoke.yml`。CI合格だけで公開サイトの操作成功とみなさない。
+- 公開結果：`.github/workflows/pages.yml` と `.github/workflows/live-pages-smoke.yml`。CIと公開サイトの操作結果をそれぞれ確認する。
