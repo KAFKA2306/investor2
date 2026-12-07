@@ -396,33 +396,24 @@ export const projectDecisionScorecard = (
     }
   }
 
-  const resolved = actual.filter((entry) => entry.review !== undefined);
-  const totalWeight = resolved.reduce(
-    (sum, entry) => sum + entry.plan.aggregate.weight,
-    0,
-  );
-  const weightedDelta =
-    totalWeight === 0
-      ? null
-      : resolved.reduce(
-          (sum, entry) =>
-            sum +
-            (entry.review?.outcome.delta ?? 0) * entry.plan.aggregate.weight,
-          0,
-        ) / totalWeight;
-  const weightedDownside =
-    totalWeight === 0
-      ? null
-      : resolved.reduce(
-          (sum, entry) =>
-            sum +
-            (entry.review?.outcome.downside ?? 0) * entry.plan.aggregate.weight,
-          0,
-        ) / totalWeight;
+  let resolvedCount = 0;
+  let totalWeight = 0;
+  let deltaSum = 0;
+  let downsideSum = 0;
+  for (const { plan, review } of actual) {
+    if (!review) continue;
+    const { weight } = plan.aggregate;
+    resolvedCount += 1;
+    totalWeight += weight;
+    deltaSum += review.outcome.delta * weight;
+    downsideSum += review.outcome.downside * weight;
+  }
+  const weightedDelta = totalWeight === 0 ? null : deltaSum / totalWeight;
+  const weightedDownside = totalWeight === 0 ? null : downsideSum / totalWeight;
 
   let verdict: DecisionScorecard["verdict"] = "INSUFFICIENT_EVIDENCE";
   if (
-    resolved.length >= policyOwner.aggregate.minimum_resolved_decisions &&
+    resolvedCount >= policyOwner.aggregate.minimum_resolved_decisions &&
     weightedDelta !== null
   ) {
     if (weightedDelta >= policyOwner.aggregate.positive_value_threshold) {
@@ -440,8 +431,8 @@ export const projectDecisionScorecard = (
     metric_layer: "investment_outcome",
     actual_decision_count: actual.length,
     synthetic_excluded_count: syntheticExcluded,
-    resolved_count: resolved.length,
-    unresolved_count: actual.length - resolved.length,
+    resolved_count: resolvedCount,
+    unresolved_count: actual.length - resolvedCount,
     action_distribution: actionDistribution,
     proposal_distribution: proposalDistribution,
     weighted_delta: weightedDelta,
