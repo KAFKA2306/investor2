@@ -28,19 +28,17 @@ function formatBytes(bytes) {
   return `${value >= 10 || unit === "B" ? value.toFixed(0) : value.toFixed(1)} ${unit}`;
 }
 
+/**
+ * @param {HTMLSelectElement} select
+ * @param {string[]} values
+ * @param {(value: string) => string} labelFor
+ */
 function resetSelect(select, values, labelFor = (value) => value) {
   const previous = select.value;
-  select.replaceChildren();
-  const all = document.createElement("option");
-  all.value = "";
-  all.textContent = "All";
-  select.append(all);
-  for (const value of values) {
-    const option = document.createElement("option");
-    option.value = value;
-    option.textContent = labelFor(value);
-    select.append(option);
-  }
+  select.replaceChildren(
+    new Option("All", ""),
+    ...values.map((value) => new Option(labelFor(value), value)),
+  );
   if (values.includes(previous)) select.value = previous;
 }
 
