@@ -1,35 +1,30 @@
-# Issue #161 — Phase A evidence outputs
+<a id="issue-161--phase-a-evidence-outputs"></a>
 
-The pre-launch execution produces two immutable evidence classes.
+# Issue #161｜取引時間延長の開始前に残す検証資料
 
-## Market input
+開始前に固定するのは、**株価の入力データ**と**その入力を使った検証結果**。この結果は延長開始前の基準になる。23/5取引の効果は、公式な開始と21:00〜04:00の実データの収録を両方確認するまで `PENDING_FUTURE_DATA` とする。
 
-Exact U.S. universe:
+<a id="market-input"></a>
 
-- SPY
-- QQQ
-- IWM
-- DIA
-- MU
-- COST
+## 入力：米国6銘柄の日足
 
-Frozen daily-bar window: `2000-01-01..2026-08-22` exclusive.
+対象は SPY、QQQ、IWM、DIA、MU、COST。期間は `2000-01-01..2026-08-22`（終端を含まない）。
 
-The central authenticated publisher materializes this snapshot in the private Hugging Face Storage Bucket outside Git. `manifest.json` is the completion marker and records provider semantics, exact ticker list, source revision, storage contract, byte sizes, and SHA-256 for every object.
+取得担当がGit外の非公開Hugging Face Storage Bucketに保存する。取得元のデータ定義、銘柄、出典の版、保存仕様、各ファイルのバイト数とSHA-256を記した `manifest.json` が保存完了の印。
 
-The analysis path must not consume the publisher's local build directory. It first performs a fresh readback from the `hf://buckets/...` cache prefix, verifies the manifest and every declared object hash, and only then runs the research code. Yahoo/yfinance is therefore a cache-fill source, not the repeated analysis input.
+分析のたびに `hf://buckets/...` から読み戻し、マニフェストと全ファイルのハッシュを照合してから実行する。Yahoo/yfinanceを呼ぶのは保存データを作るとき。取得担当のローカル出力は分析の入力にしない。
 
-## Analysis outputs
+<a id="analysis-outputs"></a>
 
-The analysis path consumes only the verified HF cache readback and emits:
+## 出力：開始前の基準と期間外検証
 
-1. the descriptive adjusted `SessionTilt_126` baseline;
-2. strict historical OOS evaluation with training through 2024-12-31 and test from 2025-01-01 through 2026-08-21;
-3. 0/1/5 bp-per-side cost sensitivity;
-4. direct OOS IC and MSE comparison against intercept and lagged-session-spread baselines;
-5. equal-weight strategy return, Sharpe, max drawdown, beta/correlation to SPY, and turnover assumption;
-6. article-claim classification and Yahoo-adjusted MU/COST analogs.
+| 検証 | 保存する結果 |
+| --- | --- |
+| 基準値 | 調整済み価格による `SessionTilt_126` の記述統計 |
+| 期間外検証 | 学習は2024-12-31まで、テストは2025-01-01〜2026-08-21 |
+| 費用感応度 | 片道0、1、5 bp |
+| 単純な予測との比較 | 切片だけの予測と1期前のセッション間リターン差を基準に、期間外のICとMSEを直接比較 |
+| 戦略成績 | 等ウェイトの収益、シャープ比、最大下落率、SPYに対するベータと相関、売買回転率の前提 |
+| 記事との照合 | 記事の主張を分類し、Yahooの調整済み価格でMU・COSTの対応例を示す |
 
-The result JSON is itself persisted to an immutable HF path keyed by the source manifest SHA-256 and the exact investor2 analysis revision. Local runner files are ephemeral and are not canonical evidence.
-
-The pre-launch result is not the final 23/5 intervention verdict. Post-launch evidence remains `PENDING_FUTURE_DATA` until both official go-live and observed 21:00–04:00 market-data coverage are verified.
+結果のJSONもHFに保存する。入力マニフェストのSHA-256とinvestor2の分析コミットで保存先を決め、同じ組み合わせの結果を上書きしない。実行環境に残るファイルは一時物として扱う。
