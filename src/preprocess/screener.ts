@@ -33,35 +33,26 @@ interface StockListRow {
 }
 
 interface FinRow {
-	localCode: string;
 	eps: number;
 	bps: number;
 	shares: number;
 	netSales: number;
 	operatingProfit: number;
-	ordinaryProfit: number;
 	profit: number;
 	equity: number;
 	totalAssets: number;
 	periodEnd: string;
-	docType: string;
 	disclosedDate: string;
 }
 
 // Module-level cache
 let screenerCache: StockRecord[] | null = null;
 
-function parseFloat_(val: string | undefined): number {
-	if (!val || val === "－" || val === "") return NaN;
-	const parsed = parseFloat(val);
-	return Number.isNaN(parsed) ? NaN : parsed;
-}
+const parseFloat_ = (value: string | undefined): number =>
+	Number.parseFloat(value ?? "");
 
-function parseInt_(val: string | undefined): number {
-	if (!val || val === "－" || val === "") return NaN;
-	const parsed = parseInt(val, 10);
-	return Number.isNaN(parsed) ? NaN : parsed;
-}
+const parseInt_ = (value: string | undefined): number =>
+	Number.parseInt(value ?? "", 10);
 
 function parseCSVLine(line: string): string[] {
 	const result: string[] = [];
@@ -120,9 +111,6 @@ function loadFinData(): Map<string, FinRow> {
 	const lines = content.split("\n");
 	const map = new Map<string, FinRow>();
 
-	// Track latest DisclosedDate per LocalCode to pick the most recent full-year statement
-	const latestDisclosedDate = new Map<string, string>();
-
 	for (let i = 1; i < lines.length; i++) {
 		const line = lines[i]?.trim();
 		if (!line) continue;
@@ -138,35 +126,29 @@ function loadFinData(): Map<string, FinRow> {
 		if (!docType.includes("FYFinancialStatements")) continue;
 
 		// Keep only latest DisclosedDate per localCode
-		const prevDate = latestDisclosedDate.get(localCode);
+		const prevDate = map.get(localCode)?.disclosedDate;
 		if (prevDate && prevDate >= disclosedDate) continue;
-
-		latestDisclosedDate.set(localCode, disclosedDate);
 
 		const eps = parseFloat_(parts[13]);
 		const bps = parseFloat_(parts[4]);
 		const shares = parseInt_(parts[29]); // NumberOfIssuedAndOutstandingSharesAtTheEndOfFiscalYearIncludingTreasuryStock
 		const netSales = parseInt_(parts[28]); // NetSales
 		const operatingProfit = parseInt_(parts[31]);
-		const ordinaryProfit = parseInt_(parts[32]);
 		const profit = parseInt_(parts[33]);
 		const equity = parseInt_(parts[14]);
 		const totalAssets = parseInt_(parts[40]);
 		const periodEnd = parts[10]?.trim(); // CurrentPeriodEndDate
 
 		map.set(localCode, {
-			localCode,
 			eps,
 			bps,
 			shares,
 			netSales,
 			operatingProfit,
-			ordinaryProfit,
 			profit,
 			equity,
 			totalAssets,
 			periodEnd,
-			docType,
 			disclosedDate,
 		});
 	}
