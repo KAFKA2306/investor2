@@ -1,64 +1,24 @@
-# arXiv finance metadata cache
+# arXiv金融論文のメタデータ
 
-## Purpose
+**論文の候補集合を年ごとに保存し、選定・実装・実証は同じ版から始める。** 検索を毎回やり直すと候補が変わり、何をもとに選んだか再現できなくなる。候補集合は論文の重要度ランキングでも、戦略が有効だという証拠でもない。
 
-ChatGPT / agents should not re-discover a paper universe from ephemeral web searches every time a request such as “implement and validate major 2021 finance papers on arXiv” arrives. `investor2` therefore materializes the discovery universe first, then performs curation, implementation, and empirical validation against that fixed input.
+## 取得する範囲
 
-## Canonical split
+取得先は [arXiv API](https://export.arxiv.org/api/query)。`submittedDate` でUTCの暦年を固定し、1回の取得は最大2,000件、連続する呼び出しは3秒以上空ける。[APIの仕様](https://info.arxiv.org/help/api/user-manual.html)
 
-### GitHub: control plane and small canonical inputs
+対象は[arXivのQuantitative Finance分類](https://arxiv.org/category_taxonomy)の8区分（`q-fin.CP`、`q-fin.GN`、`q-fin.MF`、`q-fin.PM`、`q-fin.PR`、`q-fin.RM`、`q-fin.ST`、`q-fin.TR`）。`q-fin.EC` は `econ.GN` の別名なので、経済学の論文を探す場合は候補集合を別にする。
 
-Keep the following in this repository:
+arXiv ID、題名、著者、要旨、公開・更新日時、分類、リンク、公表されている場合はDOIと掲載誌情報を保存する。[arXiv API利用規約](https://info.arxiv.org/help/api/tou.html)では書誌メタデータをCC0で扱える。論文本文とソースには各投稿のライセンスが適用されるため、PDFは既定で複製せずリンクを残す。
 
-- normalized arXiv descriptive metadata by year;
-- exact arXiv query, retrieval timestamp, and source URLs;
-- snapshot catalog entry and SHA-256;
-- paper-selection manifests and reasons for inclusion/exclusion;
-- implementation code, test fixtures, validation protocol, and compact results;
-- pointers plus immutable revisions/hashes for any externally stored bulk dataset.
+## 保存先
 
-This makes the Pages UI, CI, and ChatGPT/GitHub connector consume the same versioned evidence.
-
-### Hugging Face: optional bulk data plane
-
-Use a Hugging Face Dataset repository only when an input is both materially too large for this Git repository and legally redistributable. GitHub remains authoritative for the manifest: dataset repo ID, revision/commit, file hash, schema, license/provenance, and the validation run that consumed it.
-
-Do not move small paper metadata to Hugging Face merely to introduce another dependency.
-
-### Google Drive
-
-Drive is not a canonical machine-validation store for this pipeline. It may be used as a human working area or private backup, but a validation run must resolve its inputs through the repository snapshot ledger or a revision-pinned external dataset store.
-
-## arXiv acquisition contract
-
-Canonical source: `https://export.arxiv.org/api/query`.
-
-The fetcher uses the eight Quantitative Finance categories that arXiv defines directly:
-
-- `q-fin.CP` Computational Finance
-- `q-fin.GN` General Finance
-- `q-fin.MF` Mathematical Finance
-- `q-fin.PM` Portfolio Management
-- `q-fin.PR` Pricing of Securities
-- `q-fin.RM` Risk Management
-- `q-fin.ST` Statistical Finance
-- `q-fin.TR` Trading and Market Microstructure
-
-`q-fin.EC` is deliberately excluded because arXiv defines it as an alias for `econ.GN`; economic-paper discovery can be a separate universe rather than silently broadening a finance request.
-
-The API query fixes `submittedDate` to a UTC calendar year. Pagination is limited to at most 2,000 records per call and consecutive calls are separated by at least three seconds. Parsed records retain the arXiv ID, title, authors, abstract, published/updated timestamps, categories, DOI/journal reference when supplied, and arXiv links.
-
-## Copyright boundary
-
-Only descriptive metadata is cached by this pipeline. arXiv's API terms permit retrieval, storage, transformation, and sharing of descriptive metadata under CC0, while e-print PDFs/source remain subject to the submission's copyright/license. The repository therefore stores links to paper content instead of mirroring PDFs by default.
-
-Primary references:
-
-- https://info.arxiv.org/help/api/user-manual.html
-- https://info.arxiv.org/help/api/tou.html
-- https://arxiv.org/category_taxonomy
+- **GitHub**：年別メタデータ、取得クエリ・取得日時・出典URL、スナップショット台帳とSHA-256、採否と理由、実装・テスト用データ・検証手順・結果の要約。Pages、CI、ChatGPTのGitHub接続が同じ版を読む。
+- **Hugging Face Dataset**：Gitに置くには大きく、再配布できるデータだけ。GitHubの台帳にデータセットID、固定リビジョン、ファイルハッシュ、スキーマ、ライセンス・出典、使った実行を残す。
+- **Google Drive**：人の作業用・非公開バックアップ用。検証の入力はスナップショット台帳か、版を固定した外部データから取る。
 
 ## Run
+
+2021年分を取得して登録する。
 
 ```bash
 python scripts/fetch_arxiv_finance_metadata.py \
@@ -70,13 +30,13 @@ python tests/test_fetch_arxiv_finance_metadata.py
 python scripts/snapshot_store.py audit
 ```
 
-The resulting snapshot is resolved later with:
+保存した同じ範囲を探す。
 
 ```bash
 python scripts/snapshot_store.py latest \
   --reuse-key arxiv/q-fin/2021/metadata
 ```
 
-## From metadata to a validated claim
+## 選定から実証へ
 
-The metadata snapshot is a discovery universe, not a “major paper” ranking and not evidence that a strategy works. A paper is promoted to implementation only after a separate selection manifest records the criterion used (for example reproducible public code/data, citation/venue evidence, or direct relevance to an investor2 claim). Validation then follows the existing repository rules: frozen trial set, separated selection/final test, point-in-time inputs, trading frictions where relevant, and explicit PASS/FAIL/UNKNOWN evidence.
+実装する論文は、公開コード・データによる再現性、引用・掲載先、投資仮説との直接の関係など、採用基準を選定記録に残してから決める。[2021年分の選定仕様](arxiv_qfin_selection_gate.md)の一次選定はメタデータだけで行う。実証では試行集合を固定し、選定と最終テストを分け、当時入手できた入力だけを使う。売買を伴う場合は摩擦コストを含め、結果は `PASS`、`FAIL`、`UNKNOWN` を区別する。
