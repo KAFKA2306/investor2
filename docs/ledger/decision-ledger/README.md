@@ -1,53 +1,45 @@
-# Decision ledger
+<a id="decision-ledger"></a>
+# 投資判断の台帳
 
-`data/decision_ledger/` は、研究証拠から人間の投資判断へ進む直前の状態を凍結する正準pathです。
+結果を知る前に、投資判断に使った根拠を固定します。結果が出たら、当時の記録を残したまま振り返りを追記します。未使用期間で研究を検証していても、最後の判断が自由文だけでは後知恵と区別できません。
 
-## Why
+<a id="why"></a>
+<a id="structure"></a>
+## 判断前と結果判明後
 
-結果を知った後に、過去の判断理由を都合よく書き換えないためです。研究のOOS・再現性が強くても、最後の人間判断が自由文だけなら hindsight bias を監査できません。
+| 記録 | 保存先 |
+| --- | --- |
+| Decision Snapshot（判断前） | `data/decision_ledger/snapshots/` |
+| Decision Review（結果判明後） | `data/decision_ledger/reviews/` |
 
-## Structure
+訂正は新しい `decision_id` のSnapshotに記録し、元のSnapshotとGit履歴を残します。Reviewからは `decision_id` と `original_snapshot_commit` で当時の記録を参照します。
 
-```text
-data/decision_ledger/
-  snapshots/   # 結果を見る前に固定する immutable Decision Snapshot
-  reviews/     # 結果判明後に別レコードとして追加する Decision Review
-```
+<a id="entry--add-gate"></a>
+## 買い・買い増しを検討できる条件
 
-`snapshots/` の既存ファイルを結果判明後に編集しません。訂正が必要なら新しい `decision_id` のsnapshotを作り、元snapshotをGit履歴ごと残します。`reviews/` は `decision_id` と `original_snapshot_commit` を参照します。
+[判定仕様](../../../src/decision/decision_snapshot.ts)では、次の3項目を別々に評価します。
 
-## Entry / add gate
+| 項目 | 問い |
+| --- | --- |
+| `underlying_reality` | 事業の実体は悪化したか |
+| `price_pressure_mechanism` | 実体悪化以外に、観測できる売り圧力はあるか |
+| `weak_case_margin` | 弱気の前提でも投資を検討する余地はあるか |
 
-`src/decision/decision_snapshot.ts` の契約では、次の3ゲートを独立に記録します。
+判定は `pass / fail / unknown`。3項目すべてが `pass` で `eligible_for_human_review=true` になります。材料が欠けた項目は通過扱いにせず、売買の判断と執行は本人が行います。
 
-1. `underlying_reality` — 実体は本当に壊れたのか
-2. `price_pressure_mechanism` — 下落は実体悪化だけで説明できるのか
-3. `weak_case_margin` — 自分が間違う弱気ケースでも余地が残るか
+<a id="point-in-time-rule"></a>
+## その時点で使えた情報を残す
 
-各ゲートは `pass / fail / unknown`。3つすべて `pass` のときだけ `eligible_for_human_review=true` です。`unknown` と欠損は通過扱いにしません。
+証拠は `information_cutoff` までに入手可能だったものに限ります。観測事実・計算値・モデル推計・予測・前提・仮説を分け、各項目に主張・証拠・反証条件・不明点を記録します。研究コミットと証拠ファイルを参照し、分析対象（`analysis_target`）と売買対象（`execution_target`）は必要に応じて分けます。
 
-これは売買シグナルではありません。自動執行も行いません。人間が entry / add を検討する前に、最低限の反証可能性と時点整合性を満たしたかを確認するための gate です。
-
-## Point-in-time rule
-
-- `information_cutoff` より後に利用可能になった証拠はsnapshotに使えません。
-- `analysis_target` と `execution_target` は分けて記録できます。
-- observed fact / calculated value / model estimate / forecast / assumption / hypothesis を区別します。
-- 各ゲートには claim、evidence、falsifiers、unknowns を残します。
-- snapshotは研究commitとevidence artifactを参照します。
-
-## Validate
+<a id="validate"></a>
+## 記録を検証する
 
 ```bash
 bun src/commands/decision_check.ts data/decision_ledger/snapshots/<decision>.json
 ```
 
-構造不正・未来情報混入は終了コード1、`buy` / `add` なのに3ゲートが揃わない場合は終了コード2でfail-closeします。
+形式不正や締切後の情報があれば終了コード1、`buy` / `add` で3項目が揃わなければ終了コード2です。
 
-## Privacy
-
-数量、口座残高、証券口座ID、APIキーなどはこの契約に不要です。公開リポジトリへ秘密情報を保存しません。
-
-背景となった実例と抽象化は次の記事にあります。
-
-- https://github.com/KAFKA2306/articles/blob/main/articles/why-i-could-buy-the-crash.md
+<a id="privacy"></a>
+公開台帳には、数量・口座残高・口座ID・APIキーを入れません。[設計の出発点となった実例](https://github.com/KAFKA2306/articles/blob/main/articles/why-i-could-buy-the-crash.md)
