@@ -82,7 +82,7 @@ function createArtifactCard(item) {
   button.className = "artifact-card";
   button.setAttribute("role", "listitem");
   button.setAttribute("aria-current", String(item.path === state.selectedPath));
-  button.addEventListener("click", () => selectArtifact(item.path));
+  button.addEventListener("click", () => selectArtifact(item));
 
   const path = document.createElement("span");
   path.className = "artifact-path";
@@ -288,9 +288,8 @@ async function renderArtifact(item) {
   target.append(pre);
 }
 
-async function selectArtifact(path) {
-  const item = state.artifacts.find((artifact) => artifact.path === path);
-  if (!item) return;
+async function selectArtifact(item) {
+  const { path } = item;
   state.selectedPath = path;
   renderCatalog();
 
@@ -375,22 +374,15 @@ async function init() {
     applyFilters();
   });
 
-  applyFilters();
   const requestedPath = new URLSearchParams(window.location.search).get("path");
-  if (
-    requestedPath &&
-    state.artifacts.some((item) => item.path === requestedPath)
-  ) {
-    const requested = state.artifacts.find(
-      (item) => item.path === requestedPath,
-    );
+  const requested = state.artifacts.find((item) => item.path === requestedPath);
+  if (requested) {
     $("section-filter").value = requested.section;
     refreshModuleFilter();
-    applyFilters();
-    await selectArtifact(requestedPath);
-  } else if (state.filtered.length > 0) {
-    await selectArtifact(state.filtered[0].path);
   }
+  applyFilters();
+  const initial = requested ?? state.filtered[0];
+  if (initial) await selectArtifact(initial);
 }
 
 init().catch((error) => {
