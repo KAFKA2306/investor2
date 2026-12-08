@@ -168,49 +168,38 @@ function parseDelimited(text, delimiter) {
   return rows;
 }
 
+/** @param {string[][]} rows @param {HTMLElement} target */
 function renderTable(rows, target) {
   const maxRows = 200;
   const maxColumns = 40;
-  const visible = rows.slice(0, maxRows);
+  const [header, ...body] = rows.slice(0, maxRows);
   const wrap = document.createElement("div");
   wrap.className = "table-wrap";
-  const table = document.createElement("table");
+  const table = wrap.appendChild(document.createElement("table"));
 
-  if (visible.length) {
-    const thead = document.createElement("thead");
-    const headerRow = document.createElement("tr");
-    for (const value of visible[0].slice(0, maxColumns)) {
-      const th = document.createElement("th");
-      th.textContent = value;
-      headerRow.append(th);
+  if (header) {
+    const headerRow = table.createTHead().insertRow();
+    for (const value of header.slice(0, maxColumns)) {
+      headerRow.appendChild(document.createElement("th")).textContent = value;
     }
-    thead.append(headerRow);
-    table.append(thead);
-
-    const tbody = document.createElement("tbody");
-    for (const values of visible.slice(1)) {
-      const tr = document.createElement("tr");
+    const tbody = table.createTBody();
+    for (const values of body) {
+      const row = tbody.insertRow();
       for (const value of values.slice(0, maxColumns)) {
-        const td = document.createElement("td");
-        // Evidence tables keep the provider URL usable without interpreting HTML.
+        const cell = row.insertCell();
         if (/^https?:\/\/[^\s]+$/.test(value)) {
-          const link = document.createElement("a");
+          const link = cell.appendChild(document.createElement("a"));
           link.href = value;
           link.textContent = value;
           link.target = "_blank";
           link.rel = "noopener noreferrer";
-          td.append(link);
         } else {
-          td.textContent = value;
+          cell.textContent = value;
         }
-        tr.append(td);
       }
-      tbody.append(tr);
     }
-    table.append(tbody);
   }
 
-  wrap.append(table);
   target.append(wrap);
   if (
     rows.length > maxRows ||
@@ -260,13 +249,6 @@ async function renderArtifact(item) {
     throw new Error(`HTTP ${response.status} while loading ${item.path}`);
   const text = await response.text();
 
-  if (item.viewer === "json") {
-    const pre = document.createElement("pre");
-    pre.textContent = JSON.stringify(JSON.parse(text), null, 2);
-    target.append(pre);
-    return;
-  }
-
   if (item.viewer === "table") {
     renderTable(
       parseDelimited(text, item.extension === ".tsv" ? "\t" : ","),
@@ -276,7 +258,8 @@ async function renderArtifact(item) {
   }
 
   const pre = document.createElement("pre");
-  pre.textContent = text;
+  pre.textContent =
+    item.viewer === "json" ? JSON.stringify(JSON.parse(text), null, 2) : text;
   target.append(pre);
 }
 
