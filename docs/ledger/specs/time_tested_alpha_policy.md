@@ -1,101 +1,53 @@
-# Time-tested alpha selection policy
+<a id="time-tested-alpha-selection-policy"></a>
+# 投資仮説を採用する基準
 
-## Decision
+<a id="decision"></a>
 
-AAARTS prioritizes hypotheses that have survived independent time and implementation tests over hypotheses selected mainly because they are recent, complex, or novel.
+AAARTSは、元の研究と異なる期間・実装でも成り立つ仮説を優先する。新しさや複雑さより、**公表後も、費用を引いても、効果が残るか**を見る。
 
-The default research sequence is:
+既存の仮説を、判断当時に得られた入力で再現する。次に、評価用に取っておいた期間、公表後の期間、別の市場または相場環境の順に調べる。取引費用・流動性・運用可能額を考慮した後で、LLMを加える価値と仮説の採否を決める。
 
-```text
-Established hypothesis
-  -> point-in-time reproduction
-  -> chronological OOS test
-  -> post-publication test
-  -> cross-market or cross-regime test
-  -> cost, liquidity, and capacity test
-  -> constrained LLM augmentation
-  -> final selection or rejection
-```
+<a id="evidence-basis"></a>
 
-## Evidence basis
+## なぜ公表後の成績を見るか
 
-Published predictors commonly weaken outside their original samples and after publication.
+- [McLean・Pontiff](https://doi.org/10.1111/jofi.12365)が調べた97の予測変数では、元の研究期間と比べて、期間外のリターンが26%、公表後が58%低かった。
+- [Hou・Xue・Zhang](https://doi.org/10.1093/rfs/hhy131)は、NYSE銘柄で区分の境界を決め、時価総額加重で超小型株の影響を抑えた。452のアノマリーのうち65%が通常の基準を、82%が多重検定を考慮した基準を満たさなかった。
 
-- McLean and Pontiff report that returns for 97 published predictors were 26% lower out of sample and 58% lower after publication. https://doi.org/10.1111/jofi.12365
-- Hou, Xue, and Zhang report that 65% of 452 anomalies failed a conventional replication hurdle after mitigating microcaps with NYSE breakpoints and value-weighted returns; 82% failed under their multiple-testing hurdle. https://doi.org/10.1093/rfs/hhy131
+<a id="required-candidate-record"></a>
 
-These findings do not mean that old research is automatically valid. They mean that publication recency and the original in-sample result are weak selection criteria.
+## 候補ごとに何を残すか
 
-## Required candidate record
+| 項目 | 保存する内容 |
+| --- | --- |
+| 出どころ | 論文・実務家の資料・内部仮説の別、公表日、元の市場・銘柄範囲・期間 |
+| 仮説とシグナル | 効果の仕組み（リスク、行動、取引摩擦、情報の遅れ、会計）、計算式・ラグ・重み・組み替えルール |
+| 時点と再現 | 各入力を判断時点で入手できたか（PIT）、元の期間の再現結果と相違点 |
+| 独立した成績 | 保留していた期間、公表後、別の市場・相場環境・データでの結果 |
+| 実際に取引できるか | 売買回転率、スプレッド、スリッページ、借株、流動性、運用可能額 |
+| 効果が残る条件 | 既知因子や業種への依存、近いパラメーターや別の妥当な定義での結果 |
+| LLMと採否 | LLMが担った抽出・正規化・実装・絞り込み・拡張の範囲、採用・保留・不採用と理由 |
 
-Every alpha candidate must record:
+<a id="hard-gate"></a>
 
-| Field | Required content |
-|---|---|
-| Source | Paper, practitioner source, or internal hypothesis |
-| Publication date | Date the hypothesis became publicly available |
-| Original sample | Market, universe, and start/end dates |
-| Mechanism | Risk, behavioral, friction, information-delay, or accounting mechanism |
-| Signal definition | Exact formula, lag, weighting, and rebalance rule |
-| PIT status | Whether each input existed at the decision timestamp |
-| Reproduction | Original-sample reproduction and deviations |
-| Chronological OOS | Untouched period selected before evaluation |
-| Post-publication | Result after public dissemination |
-| External replication | Other market, regime, or dataset |
-| Trading realism | Turnover, spread, slippage, borrow, liquidity, and capacity |
-| Factor exposure | Dependence on known factors and industries |
-| Robustness | Nearby parameters and alternate defensible definitions |
-| LLM contribution | Extraction, normalization, implementation, filtering, or extension |
-| Verdict | Accept, quarantine, or reject with reason |
+## 採用に必要な期間外の結果
 
-## Hard gate
+評価まで使っていない期間の結果（OOS）を機械可読に残す。入力のIDまたはハッシュ、期間の境界、固定したシグナルの定義、標本数、リターン・リスク・ドローダウン・統計の結果、費用の仮定、棄却条件、再現用のコマンドまたはテストを揃える。説明、分類精度、新規性、元の期間のバックテストは別の成果として扱う。
 
-A candidate cannot be promoted without a machine-readable OOS artifact containing:
+<a id="llm-boundary"></a>
 
-- frozen input identifiers or hashes;
-- the exact split dates;
-- the locked signal definition;
-- sample counts;
-- return, risk, drawdown, and statistical results;
-- cost assumptions;
-- the rejection criterion; and
-- a reproducible command or test.
+## LLMの寄与は同じ期間で比べる
 
-Narrative claims, classification accuracy, novelty scores, and an in-sample backtest do not satisfy this gate.
+LLMは開示の抽出、用語の正規化、再現可能な実装、文章と財務の整合確認に使える。仮説にLLMを加えた場合は、元の仮説と同じ未使用期間で比べ、追加した部分の効果を測る。
 
-## LLM boundary
+<a id="scoring"></a>
 
-LLMs may reduce the cost of applying an existing hypothesis to modern data. They may extract disclosures, normalize terminology, generate reproducible code, and test narrative-to-financial consistency.
+## 次に調べる候補を選ぶ
 
-LLMs must not turn an unsupported narrative into accepted alpha. Every LLM-derived extension must be evaluated against the unaugmented baseline on the same untouched OOS split.
+研究の優先順位には、期間外・公表後・別市場での成績、時点の正しさ、費用控除後の成績、運用可能額、既知因子からの独立性、パラメーターの安定性、仕組みの明確さ、実装の単純さを使える。新規性は記録だけに使う。
 
-## Scoring
+<a id="empirical-reference-implementation"></a>
 
-Research priority may use:
+## 実例：モメンタムを見送った理由
 
-```text
-survival_score =
-    chronological_oos
-  + post_publication_survival
-  + cross_market_replication
-  + point_in_time_integrity
-  + after_cost_viability
-  + capacity
-  + factor_orthogonality
-  + parameter_stability
-  + mechanism_clarity
-  + implementation_simplicity
-```
-
-Novelty is metadata only. It receives no positive score.
-
-## Empirical reference implementation
-
-The repository includes a frozen post-publication momentum test:
-
-- Report: `docs/ledger/research/post_publication_momentum_oos.md`
-- Result: `docs/research/post_publication_momentum_oos.json`
-- Script: `scripts/verify_post_publication_momentum.py`
-- Test: `tests/test_post_publication_momentum.py`
-
-The result is deliberately negative in the later holdout. That is evidence that the falsification gate is operating as intended.
+[米国株の公表後検証](../research/post_publication_momentum_oos.md)では、前半の年率算術平均は+10.11%、後半は−0.23%。前半の成績だけで採用しない例。入力・再現方法は同レポート、数値は[結果JSON](../../research/post_publication_momentum_oos.json)にある。
