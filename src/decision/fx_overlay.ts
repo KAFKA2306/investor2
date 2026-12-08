@@ -369,35 +369,22 @@ export const optimizeIncrementalUsdExposure = (
         average(base) * 252 - config.riskAversion * sampleVariance(base) * 252,
     });
   }
-  if (bounds.max > 0) {
-    const lower = Math.max(0, bounds.min);
-    const upper = bounds.max;
-    const leg = training.map((row) => overlayUnitReturn(row, "long"));
+  const legs = [
+    { side: "long", sign: 1, min: bounds.min, max: bounds.max },
+    { side: "short", sign: -1, min: -bounds.max, max: -bounds.min },
+  ] as const;
+  for (const { side, sign, min, max } of legs) {
+    if (!(max > 0)) continue;
+    const leg = training.map((row) => overlayUnitReturn(row, side));
     const magnitude = bestMagnitude(
       base,
       leg,
-      lower,
-      upper,
+      Math.max(0, min),
+      max,
       config.riskAversion,
     );
     candidates.push({
-      exposure: magnitude,
-      score: utility(base, leg, magnitude, config.riskAversion),
-    });
-  }
-  if (bounds.min < 0) {
-    const lower = Math.max(0, -bounds.max);
-    const upper = -bounds.min;
-    const leg = training.map((row) => overlayUnitReturn(row, "short"));
-    const magnitude = bestMagnitude(
-      base,
-      leg,
-      lower,
-      upper,
-      config.riskAversion,
-    );
-    candidates.push({
-      exposure: -magnitude,
+      exposure: sign * magnitude,
       score: utility(base, leg, magnitude, config.riskAversion),
     });
   }
