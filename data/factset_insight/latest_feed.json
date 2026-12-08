@@ -2,14 +2,6 @@
   "article_count": 10,
   "articles": [
     {
-      "article_id": "https://insight.factset.com/podcast-sp-500-q3-earnings-update-1",
-      "article_url": "https://insight.factset.com/podcast-sp-500-q3-earnings-update-1",
-      "author": "insight@factset.com (FactSet Insight)",
-      "guid": "https://insight.factset.com/podcast-sp-500-q3-earnings-update-1",
-      "published_at": "2026-11-26T19:23:11Z",
-      "title": "Podcast: S&P 500 Q3 Earnings Update"
-    },
-    {
       "article_id": "https://insight.factset.com/pjm-finds-diminishing-respite-as-shoulder-season-prices-reach-record-highs",
       "article_url": "https://insight.factset.com/pjm-finds-diminishing-respite-as-shoulder-season-prices-reach-record-highs",
       "author": "Zachary Koverman",
@@ -80,6 +72,14 @@
       "guid": "https://insight.factset.com/are-industry-analysts-overestimating-sp-500-eps-for-2027",
       "published_at": "2026-12-04T17:53:20Z",
       "title": "Are Industry Analysts Overestimating S&P 500 EPS For 2027?"
+    },
+    {
+      "article_id": "https://insight.factset.com/analysts-continue-to-increase-eps-estimates-for-sp-500-companies-for-q4",
+      "article_url": "https://insight.factset.com/analysts-continue-to-increase-eps-estimates-for-sp-500-companies-for-q4",
+      "author": "media_request@factset.com (John Butters)",
+      "guid": "https://insight.factset.com/analysts-continue-to-increase-eps-estimates-for-sp-500-companies-for-q4",
+      "published_at": "2026-12-07T16:59:59Z",
+      "title": "Analysts Continue to Increase EPS Estimates for S&P 500 Companies for Q4"
     }
   ],
   "feed_title": "FactSet Insight",
