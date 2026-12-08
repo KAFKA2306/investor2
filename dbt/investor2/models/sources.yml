@@ -26,3 +26,12 @@ sources:
           - name: filename
             data_type: varchar
             data_tests: [not_null]
+      - name: advent_calendar_feeds
+        description: Current public Qiita Advent Calendar Atom feed snapshots; article content stays unvalidated.
+        config:
+          external_location: "read_json_objects('data/research/advent_calendar/*.json', format = 'auto')"
+        columns:
+          - name: json
+            data_type: json
+          - name: filename
+            data_type: varchar

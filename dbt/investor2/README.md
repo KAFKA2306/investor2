@@ -15,3 +15,9 @@ Research result statuses `CONDITION` and `USE` map to `alive`; `REJECT` is retai
 The registry and guardrail stages use keyed incremental merges over the canonical input set; daily marts persist snapshots by date. Run `task analytics:dbt` daily for funnel and knowledge-state deltas. The first run has no prior snapshot, so transition deltas remain null.
 
 There is no comparable return/risk metric or per-record LLM token, API, or compute-cost telemetry across these heterogeneous artifacts. Those mart fields are explicitly null and tagged `uninstrumented` or `heterogeneous_unmapped`; `tokens_avoided` remains null while deterministic record reduction is reported. All screening is DuckDB SQL; no LLM is called.
+
+## Qiita Advent Calendar article inventory
+
+The analytics:advent-calendar task retrieves the public Qiita Atom feed (default 2026/market-api) and refreshes mart_advent_calendar_articles with every published calendar entry. It preserves the article URL, title, author, feed excerpt, source timestamps, feed scope, and hashes. Qiita marks externally hosted posts as External article; the task does not fetch or copy full article bodies.
+
+This catalogue is separate from the validated-research and hypothesis tables. It records what was published but does not treat article claims as evidence, create signals, or change investment policy. The sync and DuckDB model run use no LLM or model API tokens.

@@ -62,6 +62,18 @@ tasks:
       - uv sync --locked --python 3.12 --only-group analytics --no-install-project
       - uv run --python 3.12 --only-group analytics --no-sync dbt build --project-dir dbt/investor2 --profiles-dir dbt/investor2
 
+  analytics:advent-calendar:
+    desc: Sync a public Qiita Advent Calendar feed into the local article catalogue without an LLM
+    env:
+      UV_PROJECT_ENVIRONMENT: .venv/dbt
+    vars:
+      YEAR: '{{.YEAR | default "2026"}}'
+      SLUG: '{{.SLUG | default "market-api"}}'
+    cmds:
+      - uv sync --locked --python 3.12 --only-group analytics --no-install-project
+      - uv run --python 3.12 --only-group analytics --no-sync python scripts/sync_advent_calendar.py --year "{{.YEAR}}" --slug "{{.SLUG}}"
+      - uv run --python 3.12 --only-group analytics --no-sync dbt run --project-dir dbt/investor2 --profiles-dir dbt/investor2 --select stg_advent_calendar_articles mart_advent_calendar_articles
+
   dashboard:dev:
     cmds:
       - bun --hot src/dashboard/server.ts
