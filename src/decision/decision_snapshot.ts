@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const TimestampSchema = z.string().min(1).refine(
+export const TimestampSchema = z.string().min(1).refine(
 	(value) => Number.isFinite(Date.parse(value)),
 	"must be a parseable ISO-8601 timestamp",
 );

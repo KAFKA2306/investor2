@@ -4,15 +4,8 @@ import {
   DecisionReviewSchema,
   type DecisionSnapshot,
   DecisionSnapshotSchema,
+  TimestampSchema,
 } from "./decision_snapshot";
-
-const TimestampSchema = z
-  .string()
-  .min(1)
-  .refine(
-    (value) => Number.isFinite(Date.parse(value)),
-    "must be a parseable ISO-8601 timestamp",
-  );
 
 const CommitShaSchema = z
   .string()
@@ -24,6 +17,22 @@ export const DecisionSnapshotRefSchema = z
     commit: CommitShaSchema,
   })
   .strict();
+
+function requireMatchingSnapshot(
+  record: {
+    decision_id: string;
+    snapshot_ref: z.infer<typeof DecisionSnapshotRefSchema>;
+  },
+  ctx: z.RefinementCtx,
+): void {
+  if (record.snapshot_ref.decision_id !== record.decision_id) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["snapshot_ref", "decision_id"],
+      message: "snapshot reference must point to the same decision_id",
+    });
+  }
+}
 
 export const HumanDecisionRecordSchema = z
   .object({
@@ -39,15 +48,7 @@ export const HumanDecisionRecordSchema = z
     outcome_evaluation_plan_ref: z.string().min(1),
   })
   .strict()
-  .superRefine((record, ctx) => {
-    if (record.snapshot_ref.decision_id !== record.decision_id) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["snapshot_ref", "decision_id"],
-        message: "snapshot reference must point to the same decision_id",
-      });
-    }
-  });
+  .superRefine(requireMatchingSnapshot);
 
 export type HumanDecisionRecord = z.infer<typeof HumanDecisionRecordSchema>;
 
@@ -105,15 +106,7 @@ export const OutcomeEvaluationPlanSchema = z
     aggregate: AggregatePolicySchema,
   })
   .strict()
-  .superRefine((plan, ctx) => {
-    if (plan.snapshot_ref.decision_id !== plan.decision_id) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["snapshot_ref", "decision_id"],
-        message: "snapshot reference must point to the same decision_id",
-      });
-    }
-  });
+  .superRefine(requireMatchingSnapshot);
 
 export type OutcomeEvaluationPlan = z.infer<typeof OutcomeEvaluationPlanSchema>;
 
