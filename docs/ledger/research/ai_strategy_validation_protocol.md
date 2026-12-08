@@ -1,93 +1,44 @@
-# AI Strategy Validation Protocol
+<a id="ai-strategy-validation-protocol"></a>
+# AIで見つけた投資戦略の採用基準
 
-## Purpose
+過去の最高成績を選ぶのではなく、当時の情報と実際に取引できた銘柄だけで、費用控除後も優位性が残るかを判断する。採用には、必須条件をすべて裏づける機械可読の成果物をGitに残す。
 
-This protocol governs AI-assisted discovery and validation of trading rules in
-`KAFKA2306/investor2`. The objective is not to maximize the best historical
-Sharpe ratio. The objective is to prevent false promotion caused by data
-snooping, time leakage, stale universes, non-tradable securities, and incomplete
-cost models.
+<a id="claim-states"></a>
+## 判定の読み方
 
-A result is promoted only when every material gate is supported by a committed,
-machine-readable artifact. Missing evidence fails closed.
+| 状態 | 意味 |
+| --- | --- |
+| `CONFIRMED` | 統計・時点・銘柄集合・取引可否・費用の条件をすべて通過 |
+| `NOT_CONFIRMED` | 必須条件を満たさないか、採用する根拠が不足。逆の仮説が成立したとは限らない |
+| `UNVERIFIED` | 外部の主張、または元のデータ・コード・結果が不足。再現前に失敗扱いしない |
+| `NOT_RUN` | 条件は定義済みで、まだ実行していない |
 
-## Claim states
+<a id="locked-research-flow"></a>
+## 何を固定し、何を測るか
 
-| State | Meaning |
-|---|---|
-| `CONFIRMED` | Every locked statistical, temporal, universe, execution, and cost gate passed. |
-| `NOT_CONFIRMED` | A required gate failed or the evidence is insufficient for promotion. |
-| `UNVERIFIED` | The claim is external or lacks the original data/code/result artifact. |
-| `NOT_RUN` | The gate is defined but has not been executed. |
+1. **結果を見る前に仮説と試行範囲を決める。** 経済的な仕組み、シグナル時刻、保有期間、売買方向、銘柄集合、パラメータ候補、試す派生案を記録する。棄却・手直し・AI生成の案も試行数に入れる。
+2. **最終評価は未使用の後続期間で行う。** 学習、プロンプト調整、パラメータ選択、デバッグより後を使い、結果を見たあとで境界を動かさない。構成銘柄、上場・上場廃止、企業行動、値幅制限、分類にはシグナル当時の情報を使う。
+3. **取引できた銘柄で計算する。** 買い・売りとも当時の執行可否で絞る。空売りには日付ごとの空売り可否、貸株の利用可否、借株料が必要。
+4. **偶然の当たりと期間依存を見分ける。** 新しい予測指標はNewey–Westの `t >= 3.0`。テクニカルルールの一群はWhiteのReality CheckやHansenのSPAなどで探索全体の偏りを調べる。系列の依存を残す移動ブロック・ブートストラップを使い、既存の因子検証は12か月ブロック・20,000回。未使用期間の後半でも平均がプラスであることを求める。
+5. **費用を引いて採否を決める。** 一次選別は月25bp控除。採用時は戦略ごとの回転率、スプレッド、市場への影響、税、借株料も見積もる。棄却・未検証の結果も根拠一覧に残し、同じ仮説を繰り返さない。
 
-`NOT_CONFIRMED` does not mean that the opposite proposition is universally true.
-`UNVERIFIED` is not converted to `FAIL` without a reproduction.
+<a id="current-repository-evidence"></a>
+## 既存の検証で何が言えたか
 
-## Locked research flow
-
-1. **Register the hypothesis before final testing.** Record the economic
-   mechanism, signal timestamp, holding period, direction, universe, parameter
-   grid, and all variants that will be tried.
-2. **Freeze the complete search family.** Trial count includes failed,
-   discarded, AI-generated, and manually adjusted variants. Deleting weak trials
-   from the ledger is prohibited.
-3. **Separate selection and test time.** The final test period must be later
-   than all training, prompt iteration, parameter selection, and debugging
-   periods. Boundaries cannot move after the results are seen.
-4. **Use point-in-time market data.** Constituents, listings, delistings,
-   corporate actions, price limits, and security classifications are evaluated
-   as known at the signal date.
-5. **Apply eligibility before calculating returns.** Long and short legs include
-   only securities executable at the signal date. A short trade additionally
-   requires date-indexed shortability, borrow availability, and borrow cost.
-6. **Adjust for multiple testing.** New return predictors use a research hurdle
-   of Newey–West `t >= 3.0`. A family of technical rules also requires a
-   family-wise data-snooping test such as White's Reality Check or Hansen's SPA.
-7. **Preserve serial dependence.** Confidence intervals use a moving-block
-   bootstrap. The current factor suite uses 12-month blocks and 20,000
-   repetitions.
-8. **Require temporal stability.** The late part of the frozen OOS period must
-   retain a positive mean. A positive full-period average cannot hide a negative
-   late regime.
-9. **Charge implementation costs.** The early screen applies a mechanical
-   25-basis-point monthly haircut. Promotion additionally requires
-   strategy-specific turnover, spread, market-impact, tax, and borrow-cost
-   estimates.
-10. **Publish negative artifacts.** Failed and unverified claims remain in the
-    evidence registry to prevent repeated rediscovery.
-
-## Current repository evidence
-
-The public dashboard regenerates its manifest from:
+この仕様が参照する公開ダッシュボードの結果は、モメンタム1件と論文由来の因子7件の計8件。採用は0件。観測の終点は因子が2020年2月、モメンタムが2017年12月で、2026年7月までの東証のチャートパターンを調べた結果ではない。対応するマニフェストの入力は次の4点。
 
 - `docs/research/post_publication_momentum_oos.json`
 - `docs/research/paper_factor_registry.json`
 - `scripts/verify_paper_factor_suite.py`
 - `docs/research/2010s_paper_validation_repeated.json`
 
-The current manifest contains eight hypotheses: one momentum test and seven
-paper–factor tests. None is promoted. The latest factor data ends in February
-2020, and the momentum result ends in December 2017. These results therefore do
-not constitute a through-July-2026 test of Tokyo Stock Exchange chart patterns.
+東証20年分の検証と空売り側の偽陽性をめぐるX上の議論は `UNVERIFIED`。当時の銘柄集合、ルール、全試行、空売り可否、取引、固定した未使用期間の結果が揃っていない。
 
-The X discussion about twenty years of TSE data and the short-side false
-positive is stored as `UNVERIFIED`. The original point-in-time universe, exact
-rules, complete trial ledger, shortability history, trades, and frozen OOS
-artifact are not present in this repository.
+<a id="method-sources"></a>
+## 方法の出典
 
-## Method sources
-
-- Sullivan, Timmermann, and White, “Data-Snooping, Technical Trading Rule
-  Performance, and the Bootstrap,” *The Journal of Finance* 54(5), 1999.
-  DOI: `10.1111/0022-1082.00163`.
-- Harvey, Liu, and Zhu, “… and the Cross-Section of Expected Returns,”
-  *The Review of Financial Studies* 29(1), 2016. DOI:
-  `10.1093/rfs/hhv059`.
-- Hansen, “A Test for Superior Predictive Ability,” *Journal of Business &
-  Economic Statistics* 23(4), 2005. DOI:
-  `10.1198/073500105000000063`.
-- Bailey, Borwein, López de Prado, and Zhu, “The Probability of Backtest
-  Overfitting,” *The Journal of Computational Finance*. DOI:
-  `10.21314/JCF.2016.322`.
-- Japan Exchange Group, “Short Selling Restrictions,” for current TSE
-  short-sale classification and price-restriction rules.
+- Sullivan・Timmermann・White（1999年）：[テクニカルルールとデータの使い回し](https://doi.org/10.1111/0022-1082.00163)
+- Harvey・Liu・Zhu（2016年）：[期待リターンの因子と多重検定](https://doi.org/10.1093/rfs/hhv059)
+- Hansen（2005年）：[SPA検定](https://doi.org/10.1198/073500105000000063)
+- Bailey・Borwein・López de Prado・Zhu：[バックテストの過適合確率](https://doi.org/10.21314/JCF.2016.322)
+- 日本取引所グループ：[空売りの区分と価格規制](https://www.jpx.co.jp/english/equities/trading/regulations/02.html)
