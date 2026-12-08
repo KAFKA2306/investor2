@@ -10,7 +10,7 @@ import mimetypes
 import shutil
 from collections import Counter
 from pathlib import Path, PurePosixPath
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import quote
 
 CONTENT_ROOTS = ("docs", "data", "generated", "api")
@@ -18,38 +18,22 @@ SECTION_ORDER = ("results", "research", "contracts", "data", "generated", "api")
 FRONTEND_FILES = ("index.html", "app.js", "styles.css")
 DEFAULT_COPY_MAX_BYTES = 5_000_000
 
-_TEXT_SUFFIXES = {
-    ".md",
-    ".txt",
-    ".log",
-    ".yaml",
-    ".yml",
-    ".toml",
-    ".xml",
-    ".sql",
+type Viewer = Literal["download", "html", "image", "json", "pdf", "table", "text"]
+_SUFFIXES_BY_VIEWER: dict[Viewer, tuple[str, ...]] = {
+    "text": (".md", ".txt", ".log", ".yaml", ".yml", ".toml", ".xml", ".sql"),
+    "image": (".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".avif"),
+    "table": (".csv", ".tsv"),
+    "html": (".html", ".htm"),
+    "json": (".json",),
+    "pdf": (".pdf",),
 }
-_IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".avif"}
+_VIEWER_FOR_SUFFIX = {suffix: viewer for viewer, suffixes in _SUFFIXES_BY_VIEWER.items() for suffix in suffixes}
 _RESEARCH_DOC_DIRS = {"research", "paper", "ark-big-ideas", "analytics"}
 _CONTRACT_DOC_DIRS = {"adr", "architecture", "specs", "data-sources", "decision-ledger"}
 
 
-def _viewer_for(path: Path, *, browser_renderable: bool) -> str:
-    if not browser_renderable:
-        return "download"
-    suffix = path.suffix.lower()
-    if suffix == ".json":
-        return "json"
-    if suffix in {".csv", ".tsv"}:
-        return "table"
-    if suffix in _IMAGE_SUFFIXES:
-        return "image"
-    if suffix in {".html", ".htm"}:
-        return "html"
-    if suffix == ".pdf":
-        return "pdf"
-    if suffix in _TEXT_SUFFIXES:
-        return "text"
-    return "download"
+def _viewer_for(path: Path, *, browser_renderable: bool) -> Viewer:
+    return _VIEWER_FOR_SUFFIX.get(path.suffix.lower(), "download") if browser_renderable else "download"
 
 
 def _media_type(path: Path) -> str:
