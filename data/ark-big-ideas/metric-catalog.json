@@ -18,7 +18,7 @@
       "adapter": "ai_infrastructure_capex",
       "repository": "KAFKA2306/semiconductor-earnings-model",
       "ref": "main",
-      "raw_url": "https://raw.githubusercontent.com/KAFKA2306/semiconductor-earnings-model/main/api/v1/ai-infrastructure/index.json"
+      "raw_url": "https://kafka2306.github.io/semiconductor-earnings-model/api/v1/ai-infrastructure/index.json"
     },
     {
       "feed_id": "ai-consumer-metrics",

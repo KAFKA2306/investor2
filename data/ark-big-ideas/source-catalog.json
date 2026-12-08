@@ -24,8 +24,8 @@
       "current_repo": "KAFKA2306/semiconductor-earnings-model",
       "status": "ready",
       "check_live": true,
-      "canonical_url": "https://github.com/KAFKA2306/semiconductor-earnings-model/blob/main/api/v1/ai-infrastructure/index.json",
-      "raw_url": "https://raw.githubusercontent.com/KAFKA2306/semiconductor-earnings-model/main/api/v1/ai-infrastructure/index.json",
+      "canonical_url": "https://github.com/KAFKA2306/semiconductor-earnings-model/blob/main/dbt/models/marts/mart_ai_infrastructure_observations.sql",
+      "raw_url": "https://kafka2306.github.io/semiconductor-earnings-model/api/v1/ai-infrastructure/index.json",
       "issue_url": "https://github.com/KAFKA2306/semiconductor-earnings-model/issues/132"
     },
     {

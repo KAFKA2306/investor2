@@ -96,8 +96,15 @@ def validate_catalogs(
             raise ValueError(f"feed repository drift: {feed['feed_id']}")
         raw_url = str(feed["raw_url"])
         prefix = "https://raw.githubusercontent.com/KAFKA2306/"
-        if not raw_url.startswith(prefix):
-            raise ValueError(f"feed must use KAFKA2306 raw GitHub JSON: {feed['feed_id']}")
+        # The semiconductor dbt output is deployed to Pages, not tracked on main.
+        published_semiconductor_feed = (
+            feed["repository"] == "KAFKA2306/semiconductor-earnings-model"
+            and feed["feed_id"] == "ai-infrastructure-capex"
+            and raw_url == source["raw_url"]
+            and raw_url == "https://kafka2306.github.io/semiconductor-earnings-model/api/v1/ai-infrastructure/index.json"
+        )
+        if not (raw_url.startswith(prefix) or published_semiconductor_feed):
+            raise ValueError(f"feed must use its canonical KAFKA2306 JSON: {feed['feed_id']}")
     return source_map, feeds
 
 
