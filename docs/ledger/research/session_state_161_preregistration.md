@@ -1,58 +1,48 @@
-# Issue #161 — session-state research protocol
+# 寄り付き前後の値動きで翌日の値動きを読めるか
 
-Status: pre-launch protocol recorded before inspection of post-23/5 U.S. exchange outcomes.
+[Issue #161](https://github.com/KAFKA2306/investor2/issues/161)の事前登録。米国株の23/5取引導入前の日足で、**前日までの時間帯別リターンが、翌日の夜間と日中の強弱を予測できるか**を調べる。始値までのリターンが過去に大きかっただけでは採用しない。
 
-## Decision
+<a id="decision"></a>
+<a id="frozen-pre-launch-decision-rule"></a>
 
-Decide whether session decomposition is useful in investor2 as a point-in-time price-driver / participant-regime state variable. The final decision is `USE`, `CONDITION`, or `REJECT`; a historical close-to-open premium alone is not sufficient evidence.
+## 採否を決める
 
-## Design rule: no research defaults in code
+調整済み価格のSessionTilt 126日版を次の四条件で判定する。23/5取引導入後の効果は別の研究として扱う。
 
-The reusable implementation must not encode a preferred market, universe, date range, estimator horizon, warm-up, annualization factor, or corporate-action convention.
+| 条件 | 合格ライン |
+| --- | --- |
+| `predictive_pass` | 未使用期間（OOS）で予測値と実績の相関（IC）が正。OLSの平均二乗誤差は、学習期平均だけの予測と前日の時間帯差を使う予測の両方より小さい |
+| `breadth_pass` | 6銘柄中4銘柄以上でOOSのICが正 |
+| `primary_cost_pass` | 片道1 bp控除後、均等配分の符号戦略の年率算術リターンとSharpeがどちらも正 |
+| `five_bps_pass` | 片道5 bpでも同じ二指標が正 |
 
-Every run supplies these values explicitly:
+4条件すべてを満たせば `USE`。満たさなくても、予測条件に合格するか、ICが正かつ1 bp控除後の経済性が正なら `CONDITION`。それ以外は `REJECT`。
 
-- one or more immutable market snapshot roots;
-- market region(s);
-- ticker universe;
-- inclusive start and end dates;
-- corporate-action mode: `adjusted` or `raw`;
-- SessionTilt EWMA half-life;
-- SessionTilt minimum observations;
-- annualization trading-day factor;
-- output path.
+<a id="design-rule-no-research-defaults-in-code"></a>
+<a id="issue-161-pre-launch-experiment-specification"></a>
+<a id="data-contract"></a>
 
-The emitted result records the exact values. Reproducibility comes from the saved experiment specification and source manifests, not from hidden CLI defaults.
+## 入力を固定する
 
-## Issue #161 pre-launch experiment specification
+実行ごとに、固定済みスナップショットの置き場（複数可）、市場・地域、銘柄、開始日・終了日（両端を含む）、価格調整方式、EWMAの半減期と最小観測数、年率換算の取引日数、出力先を指定する。結果に指定値と出典マニフェストを残す。
 
-The values below describe this experiment only. They are not reusable implementation defaults.
+| 今回の米国株実験 | 指定 |
+| --- | --- |
+| 情報の締切 | 2026-08-21（着手前に終了した通常取引日） |
+| 入力期間 | `2000-01-01..2026-08-22`、終了日は含まない |
+| 銘柄 | 指数等の代理：`SPY`・`QQQ`・`IWM`・`DIA`。記事の事例：`MU`・`COST` |
+| SessionTilt | 半減期126観測、最小126有効観測。感度：半減期63・252観測 |
+| 価格と年率 | 主分析は調整済み、未調整は別の感度分析。年率換算は252取引日 |
 
-- cutoff: 2026-08-21, the last completed U.S. regular session before this work started;
-- broad/size proxies: `SPY`, `QQQ`, `IWM`, `DIA`;
-- article case studies: `MU`, `COST`;
-- primary SessionTilt half-life: 126 observations;
-- primary warm-up: 126 valid observations;
-- sensitivity half-lives: 63 and 252 observations;
-- descriptive annualization factor: 252 trading days;
-- primary corporate-action convention: adjusted;
-- raw-price results: separately labelled robustness variant.
+分析は保存済み入力を読み、途中で取得先へ問い合わせない。提供元・地域・対象期間・格納先・来歴はマニフェストを使う。`--market-snapshot-dir` を複数渡しても欠落や `Ticker/Date` の重複があれば止める。指定の6銘柄は欠けたら止め、別地域・別提供元のキャッシュや今の指数採用銘柄で置き換えない。条件を変えたら別の実験として記録する。
 
-Changing any of these values creates a different experiment specification and must be visible in the output.
+<a id="corporate-action-modes"></a>
 
-## Data contract
-
-Research code consumes materialized immutable snapshots and does not fetch a provider inside the analysis path. Snapshot provider, region, date coverage, storage prefix, and provenance come from the snapshot manifest rather than from assumptions in the session-state code.
-
-Repeated `--market-snapshot-dir` inputs may compose multiple immutable shards. Requested coverage must be gap-free; duplicate `Ticker/Date` rows fail closed rather than selecting an implicit winner.
-
-A cache collected from one region or provider must not be silently substituted for another. Historical point-in-time index membership must not be inferred from a present-day collected universe.
-
-For the pre-launch U.S. block, the immutable source window is `2000-01-01..2026-08-22` exclusive and the universe is the exact six-symbol list above. The explicit-universe builder must fail if any requested symbol is absent. This avoids silently replacing the preregistered universe with whatever a provider screener happens to return later.
-
-## Corporate-action modes
+## 日足を夜間と日中に分ける
 
 ### adjusted
+
+`AdjClose` が必要。始値と終値に同じ調整係数を適用する。
 
 ```text
 AdjustmentFactor_t = AdjClose_t / Close_t
@@ -60,9 +50,9 @@ AdjustedOpen_t     = Open_t * AdjustmentFactor_t
 AdjustedClose_t    = AdjClose_t
 ```
 
-This mode requires `AdjClose`.
-
 ### raw
+
+`AdjClose` は不要。株式分割などで生じる不連続を残し、調整済みの結果と区別する。
 
 ```text
 AdjustmentFactor_t = 1
@@ -70,11 +60,9 @@ AdjustedOpen_t     = Open_t
 AdjustedClose_t    = Close_t
 ```
 
-This mode does not require `AdjClose` and intentionally preserves raw-price discontinuities for robustness analysis.
+<a id="return-definitions"></a>
 
-## Return definitions
-
-For asset `i` and trading day `t`:
+銘柄 `i`・取引日 `t` の夜間（前日終値→当日始値）、日中（始値→終値）、終値間のリターン：
 
 ```text
 r_ON(i,t) = AdjustedOpen(i,t) / AdjustedClose(i,t-1) - 1
@@ -82,17 +70,19 @@ r_ID(i,t) = AdjustedClose(i,t) / AdjustedOpen(i,t) - 1
 r_CC(i,t) = AdjustedClose(i,t) / AdjustedClose(i,t-1) - 1
 ```
 
-Log components must satisfy, up to floating-point tolerance:
+対数リターンは浮動小数点の誤差を除き、次を満たす。
 
 ```text
 log_r_ON + log_r_ID = log_r_CC
 ```
 
-Daily provider bars are not assumed to be auction-only official prices. Auction, quote-mid, VWAP, or explicit extended-session variants require separately materialized inputs.
+日足の始値・終値をオークションだけの価格とはみなさない。オークション、気配の中央値、VWAP、時間外取引を使う場合は別の入力を固定する。
 
-## SessionTilt family
+<a id="sessiontilt-family"></a>
 
-For explicitly supplied half-life `h` and warm-up `m`:
+## 当日までの時間帯差を指標にする
+
+半減期 `h` と最小観測数 `m` を指定し、翌日のデータを使わずに計算する。
 
 ```text
 spread(i,t) = r_ON(i,t) - r_ID(i,t)
@@ -101,13 +91,11 @@ den(i,t)    = EWMA_STD(log_r_CC, half-life=h, adjust=False, min_periods=m)
 SessionTilt_h(i,t) = num(i,t) / den(i,t)
 ```
 
-Both numerator and denominator use only data available through `t`.
+分母の推定法はinvestor2の定義。記事の `sigma(r_CC)` だけでは同じ推定器と確定できない。
 
-The denominator is an investor2 operationalization. The source article writes `sigma(r_CC)` without fully fixing its estimator, so exact article replication is not claimed from this formula alone.
+<a id="frozen-historical-oos-test"></a>
 
-## Frozen historical OOS test
-
-The primary daily-bar predictive task is fixed before the U.S. snapshot is materialized:
+## 翌日を予測し、費用を引く
 
 ```text
 feature available: close(t)
@@ -118,63 +106,35 @@ primary feature:   adjusted SessionTilt_126
 simple baselines:  training-mean/intercept and lagged session spread
 ```
 
-No 2025–2026 target is used to fit the linear predictive coefficients. The fixed sign strategy uses `sign(SessionTilt_t)` for the next overnight leg and the opposite sign for the following regular-session leg.
+2025〜2026年の評価対象は回帰の学習に使わない。符号戦略は `sign(SessionTilt_t)` の方向で翌日の夜間、その逆方向で同日の日中を取る。取引のあった1銘柄・1日あたり片道4回分の想定取引額で費用を計算する。片道1 bpを主分析、0・5 bpを感度分析とする。運用可能額は `NOT_TESTED_DAILY_BARS`。
 
-Execution-cost reporting uses a conservative four one-way notional changes per active asset-day. Primary cost is 1 bp per side; 0 bp and 5 bp per side are mandatory sensitivity points. Capacity is `NOT_TESTED_DAILY_BARS`; therefore these results cannot by themselves support a capacity or institutional-tradability claim.
+<a id="annualization"></a>
 
-### Frozen pre-launch decision rule
+## 年率換算
 
-For the primary adjusted 126-day test:
-
-- `predictive_pass`: OOS SessionTilt information coefficient is positive and SessionTilt OLS MSE is lower than both the intercept-only and lagged-session-spread baselines;
-- `breadth_pass`: at least 4 of 6 tickers have positive OOS SessionTilt information coefficient;
-- `primary_cost_pass`: equal-weight sign-strategy annualized arithmetic return and Sharpe are both positive after 1 bp/side costs;
-- `five_bps_pass`: the same two metrics remain positive after 5 bp/side costs.
-
-Decision:
-
-- `USE` only if all four tests pass;
-- `CONDITION` if predictive evidence passes, or if positive IC coexists with positive 1 bp economics, but the full robustness contract does not pass;
-- `REJECT` otherwise.
-
-This decision is explicitly scoped to the **pre-launch daily-bar SessionTilt representation**. It is not the final 23/5 intervention verdict because post-2026-12-06 treatment data do not yet exist.
-
-## Annualization
-
-For explicitly supplied annualization factor `D`:
+年率換算に使う取引日数 `D` は実行時に指定する。
 
 ```text
 annualized arithmetic component = mean(daily component) * D
 annualized log-compound component = exp(mean(log component) * D) - 1
 ```
 
-No descriptive component is interpreted as a tradable strategy without explicit costs and execution assumptions.
+時間帯別の記述統計と、費用・執行を含む戦略の成績は分ける。
 
-## Article claim audit
+<a id="article-claim-audit"></a>
 
-Article-reported numbers are targets to independently reproduce, not repository facts. A claim is `REPRODUCED` only when symbol set, dates, data convention, and estimator are sufficiently specified and the independent result matches within the published precision. Otherwise use `NOT_REPRODUCIBLE_FROM_PUBLISHED_SPEC` rather than guessing missing choices.
+## 記事と再現結果を区別する
 
-The U.S. 10-stock median, Japan pair-correlation, and U.S.-Japan lead-lag examples remain `NOT_REPRODUCIBLE_FROM_PUBLISHED_SPEC` unless their missing universe/provider/estimator contracts become available. MU and COST receive a separately labelled Yahoo-adjusted analog from the materialized six-symbol snapshot, but that analog does not upgrade the article claim to `REPRODUCED`.
+銘柄、期間、データの定義、推定法が揃い、掲載精度で一致した場合だけ `REPRODUCED`。米国10銘柄の中央値、日本株のペア相関、日米の先行・遅行は、未指定の銘柄・取得元・推定法が判明するまで `NOT_REPRODUCIBLE_FROM_PUBLISHED_SPEC`。MUとCOSTのYahoo調整済み価格による近似は別に示す。
 
-## Evidence tests
+<a id="evidence-tests"></a>
+<a id="acceptance-criteria-for-predictive-use"></a>
+<a id="capability-delta"></a>
 
-Before predictive use, establish:
+## 結果を使える条件
 
-1. adjusted and raw return decomposition behave as specified;
-2. log-return identity passes;
-3. future observations do not change prior SessionTilt values;
-4. arbitrary half-life and warm-up inputs are honored;
-5. arbitrary annualization factors are honored;
-6. missing required columns, symbols, partitions, or date coverage fail closed;
-7. composed immutable shards are gap-free and non-overlapping;
-8. the output records every runtime parameter and source manifest;
-9. numerical results come from materialized evidence, not a live fetch inside analysis;
-10. strict-test targets are one trading day after the feature timestamp and are never used to fit the predictive coefficients.
+調整済み・未調整の分解、対数恒等式、先の観測を追加しても過去の指標が変わらないことを確認する。指定した半減期・最小観測数・年率係数を使い、列・銘柄・分割・期間の不足や重複で止まること、指定値と出典を保存すること、学習に評価対象を使わず1取引日先を予測することを確かめる。
 
-## Acceptance criteria for predictive use
+後続研究では、逐次更新または未使用期間の評価で、モメンタム・ボラティリティ・単純な時間帯別指標と比較する。売買戦略は、費用控除後リターン・損益、Sharpe、最大下落、ベータ・相関、回転率・エクスポージャー、ベンチマークとの差、試した運用規模を示す。
 
-A session feature is not accepted because it is descriptively large. Later phases compare it with simpler momentum, volatility, and session baselines under walk-forward/OOS evaluation. Any traded strategy reports after-cost return/P&L, Sharpe, maximum drawdown, beta/correlation, turnover/exposure, benchmark comparison, and tested capital scale.
-
-## Capability delta
-
-One generic session-state implementation can evaluate different regions, symbols, horizons, adjustment modes, warm-ups, and annualization conventions without source changes. Experiment-specific choices remain explicit evidence, not hidden defaults.
+市場・銘柄・期間・価格調整・指標の期間を変える場合も、同じ実装に別の実験仕様を渡す。
