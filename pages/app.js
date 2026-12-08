@@ -134,6 +134,7 @@ function renderCatalog() {
   }
 }
 
+/** @param {string} text @param {string} delimiter @returns {string[][]} */
 function parseDelimited(text, delimiter) {
   const rows = [];
   let row = [];
@@ -142,37 +143,28 @@ function parseDelimited(text, delimiter) {
 
   for (let i = 0; i < text.length; i += 1) {
     const char = text[i];
-    if (quoted) {
-      if (char === '"') {
-        if (text[i + 1] === '"') {
-          cell += '"';
-          i += 1;
-        } else {
-          quoted = false;
-        }
+    if (char === '"') {
+      if (quoted && text[i + 1] === '"') {
+        cell += '"';
+        i += 1;
       } else {
-        cell += char;
+        quoted = !quoted;
       }
-    } else if (char === '"') {
-      quoted = true;
-    } else if (char === delimiter) {
-      row.push(cell);
+    } else if (!quoted && (char === delimiter || char === "\n")) {
+      const endOfRow = char !== delimiter;
+      row.push(endOfRow ? cell.replace(/\r$/, "") : cell);
       cell = "";
-    } else if (char === "\n") {
-      row.push(cell.replace(/\r$/, ""));
-      rows.push(row);
-      row = [];
-      cell = "";
+      if (endOfRow) {
+        rows.push(row);
+        row = [];
+      }
     } else {
       cell += char;
     }
   }
   if (quoted)
     throw new Error("unterminated quoted field in delimited artifact");
-  if (cell.length || row.length) {
-    row.push(cell.replace(/\r$/, ""));
-    rows.push(row);
-  }
+  if (cell.length || row.length) rows.push([...row, cell.replace(/\r$/, "")]);
   return rows;
 }
 
