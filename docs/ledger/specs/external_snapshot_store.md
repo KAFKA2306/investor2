@@ -1,6 +1,6 @@
 # 外部データのスナップショット
 
-同じ調査を再開するときは、APIやMCPを呼び直す前に保存済みのデータを探す。取得結果をJSONまたはNDJSONで残し、取得条件とSHA-256を台帳に登録しておけば、後から同じ入力で分析できる。
+同じ調査を再開するときは、APIやMCPを呼び直す前に台帳を開く。取得元とハッシュが残っていれば、保存したJSON・NDJSONから同じ入力を再現できる。
 
 ## 再利用
 
@@ -8,9 +8,9 @@
 python scripts/snapshot_store.py latest --reuse-key transport/japan-listed/50-financials
 ```
 
-`reuse_key` は同じ取得範囲を探すための固定キー。`latest` はそのキーの最新の登録を返すので、現在の調査では `artifact_path` と `observed_at` が目的に合うものを使い、なければ取得し直す。
+`reuse_key` は取得範囲を識別する固定キー。今の調査では、`latest` が返す `observed_at` を見て、目的に合えば `artifact_path` のファイルを読む。使える記録がなければ取得し直す。
 
-過去の判断を再現するなら、台帳から判断時点までの `observed_at` を選ぶ。その時点の記録がなければ未観測とし、現在取得したデータで埋めない。
+**過去の判断を再現する場合は、最新ではなく当時の記録を選ぶ。** `latest` は判断時点で絞れないので、[台帳](../../../data/input_ledger/snapshot_catalog.ndjson)から当時までに観測した入力を選ぶ。当時の記録がなければ未観測とする。
 
 ## 保存単位
 
@@ -18,7 +18,7 @@ python scripts/snapshot_store.py latest --reuse-key transport/japan-listed/50-fi
 
 ## 登録
 
-データ本体を先に保存し、取得元・操作またはエンドポイント・取得範囲・取得日時・一次資料URLを添えて登録する。実測値、算定値、仮定は区別して残す。
+取得した作業中にデータ本体を保存し、取得元・操作またはエンドポイント・取得範囲・取得日時・一次資料URLを添えて登録する。実測値、算定値、仮定は分ける。登録後の監査と再利用は、同じ保存ファイルを使う。
 
 ```bash
 python scripts/snapshot_store.py register \
@@ -50,7 +50,3 @@ python scripts/snapshot_store.py audit
 ```
 
 CIも同じコマンドを使う。本体の欠落、ハッシュ・件数の不一致、未登録・無効な取得元、取得元の厳格なエラー処理設定（fail-closed）や必須出典の不足、再計算した `snapshot_id` との不一致、同じ `reuse_key + observed_at` の重複で止まる。
-
-## ChatGPT / agent運用
-
-再利用する外部データは、取得した作業中に保存・登録・監査し、分析もその保存ファイルを読む。会話に取得結果が残っているだけでは再利用できない。別の正本に保存した場合は、次回そこから参照できることを確認する。
