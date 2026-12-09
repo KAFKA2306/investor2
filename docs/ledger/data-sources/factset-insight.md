@@ -1,10 +1,12 @@
 # FactSet Insight RSS
 
-## Purpose
+<a id="purpose"></a>
 
-FactSet Insight のpublisher-authored researchを、定常時にLLMを起動せず、新着記事だけを投資判断用の日本語要約へ送る。
+## 新着記事だけを日本語で読む
 
-RSS metadataは外部証拠の発見・記事identity・公開時刻の正本として扱う。記事本文と要約は別レイヤーであり、RSS metadataと混同しない。
+FactSet Insightの新着だけを日本語で要約し、[Issue #242](https://github.com/KAFKA2306/investor2/issues/242)に届ける。
+
+RSSで記事を識別し、公開時刻を記録する。本文の取得と要約は新着時だけ。
 
 ## Source
 
@@ -73,7 +75,7 @@ NEW_ARTICLE\t{"article_id":"...","article_url":"...","author":"...","guid":"..."
 
 `[SILENT]` の場合、Ollamaのinstall/pull・記事本文取得・LLM推論は実行しない。
 
-`NEW_ARTICLE` がある時だけ、workflowはrepo内で既に検証済みのlocal-only Ollama (`qwen3:1.7b`) を起動し、`scripts/factset_insight_delivery.py` を実行する。
+`NEW_ARTICLE` があるときだけ、[ワークフローの `LOCAL_MODEL`](../../../.github/workflows/factset-insight.yml) をローカルのOllamaで起動し、`scripts/factset_insight_delivery.py` を実行する。
 
 ```text
 NEW_ARTICLE
@@ -97,7 +99,7 @@ NEW_ARTICLE
 3. 本文HTMLはsize上限付きで一時取得し、Gitへ保存しない。
 4. `<article>`、次に `<main>`、最後にbody相当textの順で本文候補を抽出する。
 5. 抽出本文が不足する場合はfail closedとし、通知もackもしない。
-6. `qwen3:1.7b` に本文とtitleを渡し、JSON Schemaで日本語3〜5文を要求する。
+6. モデルに本文と題名を渡し、JSON Schemaで日本語3〜5文を要求する。
 7. 数値、比較条件、一時要因、会計上の特殊要因を優先し、本文にない因果・数値・投資推奨を生成させない。
 8. 公開時刻をJSTへ変換し、元のUTC timestampも通知へ残す。
 9. 原文URLを必ず通知へ残す。
