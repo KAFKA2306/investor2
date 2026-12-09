@@ -11,7 +11,7 @@
 | 一次資料・版を固定した外部データを受け入れる | `data/input_ledger/`：採否、監査結果、来歴 |
 | 仮説を登録し、調べる | `data/hypothesis_lab/`：`hypotheses/` は事前登録、`captures/` は時点を固定した取得結果、`deep_dives/` は絞り込み後の実体・価格圧力・イベントの証拠 |
 | 当時のデータで仮説を評価する | `data/benchmarks/*_frozen_split.json` と対応するマニフェスト。未使用期間での評価（OOS）・要素を外した比較・再現可能な証拠は既存の hypothesis / run / evidence の定義に従う |
-| 研究結果を読む | `docs/` と公開の Evidence & Evolution Dashboard。監査済みの証拠から再生成する |
+| 研究結果を読む | `docs/` と公開の [Evidence & Evolution Dashboard](https://kafka2306.github.io/investor2/)。監査済みの証拠から再生成する |
 | 判断材料を固定し、後で振り返る | `data/decision_ledger/snapshots/` は判断前、`data/decision_ledger/reviews/` は結果判明後 |
 
 公開用に同じ事実の正本を増やさない。取得できない値や未検証の値は、入力台帳の採否・監査または `unknown` で扱う。
@@ -26,11 +26,7 @@ MCPで取得した記録には、ツール名・引数・取得時刻・利用�
 <a id="human-decision-rule"></a>
 ## 買い・買い増しの判断材料を固定する
 
-1. `underlying_reality`：事業の実体は悪化したか。
-2. `price_pressure_mechanism`：実体悪化以外に、観測できる売り圧力はあるか。売りフローだけから追証や強制清算を推測しない。
-3. `weak_case_margin`：弱気の前提でも研究を続ける余地はあるか。
-
-未観測・未証明は `unknown`。3項目すべてが `pass` のときだけ Decision Snapshot の候補にする。注文の判断は本人が行う。
+事業の実体、観測できる売り圧力、弱気の前提でも検討を続ける余地の3項目を判定する。売りフローだけでは追証や強制清算と判定しない。未観測・未証明は `unknown`。すべて `pass` の場合だけ [判断前の記録（Decision Snapshot）](../decision-ledger/README.md#entry--add-gate) の候補とし、注文は本人が判断する。
 
 <a id="three-kpis"></a>
 ## 研究基盤の成果を測る
