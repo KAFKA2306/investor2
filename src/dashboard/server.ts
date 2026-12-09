@@ -595,33 +595,19 @@ app.get("/api/screener", async (c) => {
 });
 
 function renderPagination(page: number, totalPages: number): string {
-  const buttons = [];
-  const hxAttrs =
-    'hx-include="#search-input,#sector-select,#market-select" hx-swap="innerHTML"';
-  if (page > 1) {
-    buttons.push(
-      `<button hx-get="/api/screener?page=${page - 1}" hx-target="#results" ${hxAttrs} class="btn btn-sm">← 前</button>`,
-    );
-  }
+  const buttons: string[] = [];
+  const button = (target: number, label: string | number, suffix = "") =>
+    `<button hx-get="/api/screener?page=${target}" hx-target="#results" hx-include="#search-input,#sector-select,#market-select" hx-swap="innerHTML" class="btn btn-sm${suffix}">${label}</button>`;
 
-  for (
-    let i = Math.max(1, page - 2);
-    i <= Math.min(totalPages, page + 2);
-    i++
-  ) {
-    buttons.push(
-      `<button hx-get="/api/screener?page=${i}" hx-target="#results" ${hxAttrs} class="btn btn-sm ${i === page ? "btn-primary" : ""}">${i}</button>`,
-    );
+  if (page > 1) buttons.push(button(page - 1, "← 前"));
+  for (let i = Math.max(1, page - 2); i <= Math.min(totalPages, page + 2); i++) {
+    buttons.push(button(i, i, i === page ? " btn-primary" : " "));
   }
-
-  if (page < totalPages) {
-    buttons.push(
-      `<button hx-get="/api/screener?page=${page + 1}" hx-target="#results" ${hxAttrs} class="btn btn-sm">次 →</button>`,
-    );
-  }
+  if (page < totalPages) buttons.push(button(page + 1, "次 →"));
 
   return `<div class="flex justify-center gap-2 mt-4">${buttons.join("")}</div>`;
 }
+
 
 // API: Get all sectors
 app.get("/api/screener/sectors", async (c) => {
