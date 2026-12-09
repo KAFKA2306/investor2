@@ -37,8 +37,7 @@ COMPARISON_FIELDS = (
     "target_date_reached",
 )
 
-CSV_FIELDS = (
-    "theme",
+FORECAST_FIELDS = (
     "forecast_id",
     "ark_claim_paraphrase",
     "baseline_value",
@@ -48,6 +47,11 @@ CSV_FIELDS = (
     "target_unit",
     "target_period",
     "scope",
+)
+
+CSV_FIELDS = (
+    "theme",
+    *FORECAST_FIELDS,
     "comparison_status",
     "comparison_reason",
     *COMPARISON_FIELDS,
@@ -59,24 +63,14 @@ CSV_FIELDS = (
 def comparison_forecast(forecast: dict[str, object]) -> dict[str, object]:
     comparison = forecast["comparison"]
     assert isinstance(comparison, dict)
-    row = {
-        "forecast_id": forecast["forecast_id"],
-        "ark_claim_paraphrase": forecast["ark_claim_paraphrase"],
-        "baseline_value": forecast["baseline_value"],
-        "baseline_unit": forecast["baseline_unit"],
-        "baseline_period": forecast["baseline_period"],
-        "target_value": forecast["target_value"],
-        "target_unit": forecast["target_unit"],
-        "target_period": forecast["target_period"],
-        "scope": forecast["scope"],
+    return {
+        **{field: forecast[field] for field in FORECAST_FIELDS},
         "comparison_status": comparison["status"],
         "comparison_reason": comparison["reason"],
         "source_url": forecast["source_url"],
         "source_page": forecast["source_page"],
+        **{field: comparison.get(field) for field in COMPARISON_FIELDS},
     }
-    for field in COMPARISON_FIELDS:
-        row[field] = comparison.get(field)
-    return row
 
 
 def build(catalog: dict[str, object]) -> dict[str, object]:
