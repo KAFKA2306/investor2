@@ -56,10 +56,10 @@
       "logical_repo": "multiomics",
       "projection": {
         "adapter": "ai_consumer_metrics",
-        "artifact_path": "data/ark-big-ideas/snapshots/multiomics-metrics/8d53f35d7d8385dad29738c39a179ed71b3863498b1252f96d4c89a6da80c5c5.json",
+        "artifact_path": "data/ark-big-ideas/snapshots/multiomics-metrics/eb980d805d57517116659d6ba41a173a313a0a6e9cd38786dc68cb0eca45712d.json",
         "feed_id": "multiomics-metrics",
-        "mirror_sha256": "8d53f35d7d8385dad29738c39a179ed71b3863498b1252f96d4c89a6da80c5c5",
-        "mirror_snapshot_id": "c1d5a8c1fe159a9c6813",
+        "mirror_sha256": "eb980d805d57517116659d6ba41a173a313a0a6e9cd38786dc68cb0eca45712d",
+        "mirror_snapshot_id": "adbf464d167efaa0e26f",
         "row_count": 159
       },
       "status": "ready",
@@ -164,10 +164,10 @@
       "logical_repo": "tokenized-assets",
       "projection": {
         "adapter": "tokenized_assets_issuer",
-        "artifact_path": "data/ark-big-ideas/snapshots/tokenized-assets-issuer/9ad0aba56971e656de027aec8f0cd1ce31c6dbda7297b804894542a5c24d3720.json",
+        "artifact_path": "data/ark-big-ideas/snapshots/tokenized-assets-issuer/4b43d2db92a2e06e7ce303a4b50d16cc9b1de3e4b85d3f5e696cf0c498549a4f.json",
         "feed_id": "tokenized-assets-issuer",
-        "mirror_sha256": "9ad0aba56971e656de027aec8f0cd1ce31c6dbda7297b804894542a5c24d3720",
-        "mirror_snapshot_id": "069b0f9410e74c1f3901",
+        "mirror_sha256": "4b43d2db92a2e06e7ce303a4b50d16cc9b1de3e4b85d3f5e696cf0c498549a4f",
+        "mirror_snapshot_id": "341d7391185c48f87346",
         "row_count": 16
       },
       "status": "ready",

@@ -75,7 +75,7 @@
       "live_check": "ok",
       "logical_repo": "multiomics",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/multiomics/main/api/v1/multiomics/index.json",
-      "sha256": "4c491dd18fc22003725acc2fae4dae486f365436a77b58a9e618f8c74e4449d2",
+      "sha256": "435465b3d308cccfa5cc4594db89e0b3c044d9492b9e71691d9125287c6be73e",
       "status": "ready",
       "theme": "Multiomics",
       "top_level_keys": [
@@ -212,7 +212,7 @@
       "live_check": "ok",
       "logical_repo": "tokenized-assets",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/fx/main/api/v1/tokenized-assets/issuer.json",
-      "sha256": "9ad0aba56971e656de027aec8f0cd1ce31c6dbda7297b804894542a5c24d3720",
+      "sha256": "4b43d2db92a2e06e7ce303a4b50d16cc9b1de3e4b85d3f5e696cf0c498549a4f",
       "status": "ready",
       "theme": "Tokenized Assets",
       "top_level_keys": [
@@ -288,7 +288,7 @@
       "live_check": "ok",
       "logical_repo": "space-launches",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/trahist/main/api/v1/space-launches/launches.json",
-      "sha256": "239657f5414b65869a66783bc605a57d937b93b7581ec0d72e411f5dadd85b79",
+      "sha256": "ae2a8e555f44569f7a79c59d7213ffb1fd0bd4eeda0bee911c64da5cbf4672ad",
       "status": "ready",
       "theme": "Reusable Rockets",
       "top_level_keys": [
