@@ -253,6 +253,11 @@ def audit_catalog(
     }
 
 
+def find_latest_snapshot(reuse_key: str, catalog: Path) -> dict[str, Any] | None:
+    matches = (entry for entry in _iter_ndjson(catalog) if entry.get("reuse_key") == reuse_key)
+    return max(matches, key=lambda entry: parse_observed_at(entry["observed_at"]), default=None)
+
+
 def latest_snapshot(
     *,
     reuse_key: str,
@@ -260,8 +265,7 @@ def latest_snapshot(
     catalog_path: Path | None = None,
 ) -> dict[str, Any]:
     catalog = catalog_path or (root / "data/input_ledger/snapshot_catalog.ndjson")
-    matches = (entry for entry in _iter_ndjson(catalog) if entry.get("reuse_key") == reuse_key)
-    latest = max(matches, key=lambda entry: parse_observed_at(entry["observed_at"]), default=None)
+    latest = find_latest_snapshot(reuse_key, catalog)
     if latest is None:
         raise LookupError(f"no accepted snapshot for reuse_key: {reuse_key}")
     return latest

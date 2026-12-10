@@ -608,21 +608,15 @@ def materialize_snapshot(
             "registered": False,
         }
 
-    entries = snapshot_store.load_ndjson(snapshot_catalog)
-    prior = [entry for entry in entries if entry.get("reuse_key") == reuse_key]
-    if prior:
-        latest = max(
-            prior,
-            key=lambda entry: snapshot_store.parse_observed_at(entry["observed_at"]),
-        )
-        if latest["artifact_sha256"] == digest:
-            return {
-                "snapshot_id": latest["snapshot_id"],
-                "artifact_path": latest["artifact_path"],
-                "artifact_sha256": digest,
-                "registered": True,
-                "reused": True,
-            }
+    latest = snapshot_store.find_latest_snapshot(reuse_key, snapshot_catalog)
+    if latest is not None and latest["artifact_sha256"] == digest:
+        return {
+            "snapshot_id": latest["snapshot_id"],
+            "artifact_path": latest["artifact_path"],
+            "artifact_sha256": digest,
+            "registered": True,
+            "reused": True,
+        }
 
     registry = snapshot_store.load_registry()
     entry = snapshot_store.build_entry(
