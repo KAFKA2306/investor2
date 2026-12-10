@@ -90,16 +90,12 @@ def parse_edinet_code_zip(
         csv_names = [name for name in archive.namelist() if name.lower().endswith(".csv")]
         if len(csv_names) != 1:
             raise ValueError(f"expected exactly one CSV in EDINET archive, got {csv_names}")
-        text = _decode_csv(archive.read(csv_names[0]))
+        rows = csv.reader(io.StringIO(_decode_csv(archive.read(csv_names[0]))))
 
-    rows = list(csv.reader(io.StringIO(text)))
-    header_index = next(
-        (i for i, row in enumerate(rows) if "ＥＤＩＮＥＴコード" in row or "EDINETコード" in row),
-        None,
-    )
-    if header_index is None:
+    header = next((row for row in rows if "ＥＤＩＮＥＴコード" in row or "EDINETコード" in row), None)
+    if header is None:
         raise ValueError("EDINET code-list header not found")
-    headers = [h.strip() for h in rows[header_index]]
+    headers = [h.strip() for h in header]
     aliases = {
         "edinet_code": ("ＥＤＩＮＥＴコード", "EDINETコード"),
         "submitter_type": ("提出者種別",),
@@ -121,7 +117,7 @@ def parse_edinet_code_zip(
 
     source_hash = sha256_bytes(payload)
     issuers: list[dict[str, Any]] = []
-    for raw in rows[header_index + 1 :]:
+    for raw in rows:
         if not raw or not any(cell.strip() for cell in raw):
             continue
         source_security_code = _csv_value(raw, index, "edinet_security_code")
