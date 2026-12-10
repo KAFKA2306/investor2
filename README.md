@@ -63,7 +63,7 @@
 ```bash
 task setup              # 固定された依存関係と prek を導入
 task check              # ファイルを変更せずに確認
-task analytics:check    # ローカルの分析用テーブルを再生成
+task analytics:check    # 分析表を再生成できるか検証（終了時に削除）
 task run:newalphasearch # 固定した実データで仮説を検証
 task dashboard:dev      # ローカルでダッシュボードを開く
 ```
@@ -72,7 +72,7 @@ task dashboard:dev      # ローカルでダッシュボードを開く
 
 ### Spark / Iceberg analytical projection
 
-外部データの保存版・仮説・未使用期間の評価結果・ベンチマーク条件をまとめて比べたいときは、`task analytics:check` を使う。Apache Spark が正本の JSON/NDJSON から Iceberg の `research.evidence.*` を再生成する。分析用のテーブルから正本へは書き戻さない。[分析テーブルの仕様](docs/ledger/analytics/README.md)
+保存版・仮説・未使用期間の成績・比較条件をSQLで比べるなら、[分析表を残す手順](docs/ledger/analytics/README.md#run)を使う。`task analytics:check` は再生成の検証用で、終了時に分析表を削除する。Spark が JSON/NDJSON から Iceberg の `research.evidence.*` を生成し、正本へは書き戻さない。
 
 ## 採用を判断する条件
 
