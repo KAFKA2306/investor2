@@ -35,13 +35,15 @@
 <a id="validate"></a>
 ## 判断前の記録を検証する
 
+手元にSnapshotがある場合は、`<decision>` を `.json` を除いたファイル名に置き換えます。
+
 ```bash
 bun src/commands/decision_check.ts data/decision_ledger/snapshots/<decision>.json
 ```
 
 このコマンドが読むのは、指定した判断前の記録（Snapshot）1件です。形式不正や締切後の情報があれば終了コード1、`buy` / `add` で3項目が揃わなければ終了コード2です。本人の判断の記録、結果の追記、集計の更新、注文は行いません。
 
-本人の判断から振り返り・集計までを確認する場合は、[台帳の仕様にある検証手順](../specs/decision_ledger.md#確認する)を使います。
+Snapshotが手元にない場合や、本人の判断から振り返り・集計までを確認したい場合は、[実データなしで動かせるテスト](../specs/decision_ledger.md#確認する)を使います。
 
 <a id="privacy"></a>
 公開台帳には、数量・口座残高・口座ID・APIキーを入れません。[設計の出発点となった実例](https://github.com/KAFKA2306/articles/blob/main/articles/why-i-could-buy-the-crash.md)
