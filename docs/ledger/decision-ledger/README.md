@@ -33,13 +33,15 @@
 証拠は `information_cutoff` までに入手可能だったものに限ります。観測事実・計算値・モデル推計・予測・前提・仮説を分け、各項目に主張・証拠・反証条件・不明点を記録します。研究コミットと証拠ファイルを参照し、分析対象（`analysis_target`）と売買対象（`execution_target`）は必要に応じて分けます。
 
 <a id="validate"></a>
-## 記録を検証する
+## 判断前の記録を検証する
 
 ```bash
 bun src/commands/decision_check.ts data/decision_ledger/snapshots/<decision>.json
 ```
 
-形式不正や締切後の情報があれば終了コード1、`buy` / `add` で3項目が揃わなければ終了コード2です。
+このコマンドが読むのは、指定した判断前の記録（Snapshot）1件です。形式不正や締切後の情報があれば終了コード1、`buy` / `add` で3項目が揃わなければ終了コード2です。本人の判断の記録、結果の追記、集計の更新、注文は行いません。
+
+本人の判断から振り返り・集計までを確認する場合は、[台帳の仕様にある検証手順](../specs/decision_ledger.md#確認する)を使います。
 
 <a id="privacy"></a>
 公開台帳には、数量・口座残高・口座ID・APIキーを入れません。[設計の出発点となった実例](https://github.com/KAFKA2306/articles/blob/main/articles/why-i-could-buy-the-crash.md)
