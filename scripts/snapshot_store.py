@@ -111,6 +111,17 @@ def make_snapshot_id(dataset_id: str, reuse_key: str, observed_at: str, artifact
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:20]
 
 
+def _source_config(registry: dict[str, Any], source: str, *, disabled_message: str) -> dict[str, Any]:
+    if source not in registry["sources"]:
+        raise AssertionError(f"unregistered source: {source}")
+    source_cfg = registry["sources"][source]
+    if not source_cfg.get("enabled"):
+        raise AssertionError(f"{disabled_message}: {source}")
+    if source_cfg.get("failure_mode") != "fail-closed":
+        raise AssertionError(f"source must fail closed: {source}")
+    return source_cfg
+
+
 def build_entry(
     *,
     root: Path,
@@ -124,13 +135,7 @@ def build_entry(
     schema_version: str,
     provenance: dict[str, Any],
 ) -> dict[str, Any]:
-    if source not in registry["sources"]:
-        raise AssertionError(f"unregistered source: {source}")
-    source_cfg = registry["sources"][source]
-    if not source_cfg.get("enabled"):
-        raise AssertionError(f"disabled source: {source}")
-    if source_cfg.get("failure_mode") != "fail-closed":
-        raise AssertionError(f"source must fail closed: {source}")
+    source_cfg = _source_config(registry, source, disabled_message="disabled source")
     if source_kind not in SOURCE_KINDS:
         raise AssertionError(f"unsupported source_kind: {source_kind}")
     parse_observed_at(observed_at)
@@ -182,14 +187,7 @@ def audit_entry(entry: dict[str, Any], *, root: Path, registry: dict[str, Any]) 
         raise AssertionError(f"unsupported source_kind: {entry['source_kind']}")
     parse_observed_at(entry["observed_at"])
 
-    source = entry["source"]
-    if source not in registry["sources"]:
-        raise AssertionError(f"unregistered source: {source}")
-    source_cfg = registry["sources"][source]
-    if not source_cfg.get("enabled"):
-        raise AssertionError(f"disabled source accepted: {source}")
-    if source_cfg.get("failure_mode") != "fail-closed":
-        raise AssertionError(f"source must fail closed: {source}")
+    source_cfg = _source_config(registry, entry["source"], disabled_message="disabled source accepted")
     validate_provenance(entry["provenance"], source_cfg)
 
     artifact = resolve_artifact(root, entry["artifact_path"])
