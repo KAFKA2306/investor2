@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+from collections.abc import Iterator
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
@@ -33,10 +34,16 @@ def parse_observed_at(value: str) -> datetime:
     return parsed.astimezone(UTC)
 
 
+def _iter_ndjson(path: Path) -> Iterator[dict[str, Any]]:
+    if path.exists():
+        with path.open(encoding="utf-8") as handle:
+            for line in handle:
+                if line.strip():
+                    yield json.loads(line)
+
+
 def load_ndjson(path: Path) -> list[dict[str, Any]]:
-    if not path.exists():
-        return []
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return list(_iter_ndjson(path))
 
 
 def load_registry(path: Path = DEFAULT_REGISTRY) -> dict[str, Any]:
@@ -253,10 +260,11 @@ def latest_snapshot(
     catalog_path: Path | None = None,
 ) -> dict[str, Any]:
     catalog = catalog_path or (root / "data/input_ledger/snapshot_catalog.ndjson")
-    matches = [entry for entry in load_ndjson(catalog) if entry.get("reuse_key") == reuse_key]
-    if not matches:
+    matches = (entry for entry in _iter_ndjson(catalog) if entry.get("reuse_key") == reuse_key)
+    latest = max(matches, key=lambda entry: parse_observed_at(entry["observed_at"]), default=None)
+    if latest is None:
         raise LookupError(f"no accepted snapshot for reuse_key: {reuse_key}")
-    return max(matches, key=lambda entry: parse_observed_at(entry["observed_at"]))
+    return latest
 
 
 def append_entry(entry: dict[str, Any], catalog_path: Path = DEFAULT_CATALOG) -> None:
