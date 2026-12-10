@@ -167,7 +167,7 @@
       "live_check": "ok",
       "logical_repo": "bitcoin-treasury",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/mstr/main/api/v1/bitcoin-treasury/index.json",
-      "sha256": "f4660ad70bd654319e43b8284ac3e4ed1bcf7da2b9b68020c66233d4b753ee3d",
+      "sha256": "281f80f429f02cea9f148aa483b4426fc5fcbd4f5fcf1f09360eff90f9066dfb",
       "status": "ready",
       "theme": "Bitcoin / Treasury",
       "top_level_keys": [
