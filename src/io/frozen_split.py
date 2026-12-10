@@ -113,41 +113,27 @@ def build_frozen_split(
 
     seed = int(policy["seed"])
     fraction = float(policy["evaluation_fraction"])
+    normalized["_frozen_rank"] = [
+        _rank(seed, group, doc_id)
+        for group, doc_id in zip(normalized[group_column], normalized[id_column], strict=True)
+    ]
+    ordered = normalized.sort_values([group_column, "_frozen_rank", id_column])
     evaluation_ids: set[str] = set()
     class_counts: dict[str, dict[str, int]] = {}
 
-    for group, group_frame in normalized.groupby(group_column, sort=True):
-        ranked_ids = sorted(
-            group_frame[id_column].tolist(),
-            key=lambda doc_id: (_rank(seed, str(group), doc_id), doc_id),
-        )
-        size = len(ranked_ids)
-        if size <= 1:
-            evaluation_count = 0
-        else:
-            proposed = int(size * fraction + 0.5)
-            evaluation_count = max(1, min(size - 1, proposed))
-        evaluation_ids.update(ranked_ids[:evaluation_count])
+    for group, group_frame in ordered.groupby(group_column, sort=True):
+        size = len(group_frame)
+        evaluation_count = min(size - 1, max(1, int(size * fraction + 0.5)))
+        evaluation_ids.update(group_frame[id_column].head(evaluation_count))
         class_counts[str(group)] = {
             "total": size,
             "development": size - evaluation_count,
             "frozen_evaluation": evaluation_count,
         }
 
-    normalized["_frozen_rank"] = [
-        _rank(seed, group, doc_id)
-        for group, doc_id in zip(
-            normalized[group_column].astype(str),
-            normalized[id_column].astype(str),
-            strict=True,
-        )
-    ]
-    evaluation = normalized[normalized[id_column].isin(evaluation_ids)].sort_values(
-        [group_column, "_frozen_rank", id_column]
-    )
-    development = normalized[~normalized[id_column].isin(evaluation_ids)].sort_values(
-        [group_column, "_frozen_rank", id_column]
-    )
+    evaluation_mask = ordered[id_column].isin(evaluation_ids)
+    evaluation = ordered[evaluation_mask]
+    development = ordered[~evaluation_mask]
 
     development_ids = set(development[id_column])
     frozen_ids = set(evaluation[id_column])
