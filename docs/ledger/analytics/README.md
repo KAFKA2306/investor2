@@ -23,7 +23,7 @@
 task analytics:check
 ```
 
-Dockerだけで実行する場合は、次の1行目で生成し、結果を使い終わったら2行目で一時ボリュームを削除します。クラウドのストレージや有料APIは不要です。
+`task analytics:check` は検証用です。終了時に分析表を入れた一時ボリュームも削除します。**生成した表を手元で使うなら、下の1行目だけを先に実行**し、使い終わってから2行目で片づけます。どちらもクラウドのストレージや有料APIは不要です。
 
 ```bash
 docker compose -f compose.analytics.yaml run --rm spark
