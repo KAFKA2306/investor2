@@ -16,7 +16,10 @@ GDELTのデータと、リンク先の記事本文には別の利用条件があ
 
 ## 実行
 
+Python 3.12以降で、リポジトリのルートから実行します。EDINETの企業一覧はAPIキー不要で、`data/market/edinet_issuer_master.json` に保存されます。書類を取得する場合だけ `EDINET_API_KEY` を設定します。
+
 ```bash
+export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
 python scripts/build_edinet_issuer_master.py
 EDINET_API_KEY=... python scripts/fetch_edinet_filings.py --date 2026-08-20 --download-documents
 python scripts/ingest_gdelt_news.py
