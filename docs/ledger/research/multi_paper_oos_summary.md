@@ -1,6 +1,6 @@
 # 米国株ファクター7件の公表後検証：採用条件を満たしたものは0件
 
-2026年6月までのKenneth French公式データで、公表後の成績を同じ条件で測り直した。平均がプラスでも、統計的な強さ・後半の成績・コストを見込んだ成績まで揃ったものはなかった。
+2026年6月までのKenneth French公式データで、論文公表後の成績を検証した。年率平均は7件中6件がプラスだったが、統計的な強さを測るt値は最高でも0.91で、7件とも採用基準の1.96に届かなかった。
 
 <a id="authority"></a>
 
@@ -21,7 +21,7 @@
 | FF5 RMW/CMA input | 2015-05–2020-02 | 58 | 2015-05–2026-06 | 134 | +76 |
 | **Total factor-month records** |  | **390** |  | **542** | **+152** |
 
-元ZIP・展開CSV・正規化ファイルのSHA-256、件数、両端の観測月は `kenneth_french_current_snapshot_2026-06.json`。結果は `official_current_paper_factor_suite.json`。
+[取得記録](../../research/kenneth_french_current_snapshot_2026-06.json)で元ZIP・展開CSV・正規化ファイルのSHA-256、件数、観測期間を、[検証結果](../../research/official_current_paper_factor_suite.json)で各評価の内訳を確認できる。
 
 <a id="post-publication-oos-result"></a>
 
@@ -37,7 +37,7 @@
 | Fama-French 2015 RMW | 2015-05–2026-06 | 134 | 1.73% | 0.68 | `not_confirmed` |
 | Fama-French 2015 CMA | 2015-05–2026-06 | 134 | -0.49% | -0.19 | `not_confirmed` |
 
-採用条件は、Newey-West t値1.96以上、移動ブロック・ブートストラップによる平均の区間下限がプラス、後半の年率算術平均がプラス、全期間の年率算術平均が月25bpを差し引いてもプラス。25bpは感度を見るための仮置き。
+採用条件は、Newey-West t値1.96以上、移動ブロック・ブートストラップによる平均の区間下限がプラス、後半の年率算術平均がプラス、全期間の年率算術平均が月25bpを差し引いてもプラス。月25bpはコストに対する感度を見る仮定で、実際の取引費用の測定値ではない。
 
 <a id="reproduction"></a>
 
