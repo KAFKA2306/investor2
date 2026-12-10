@@ -1,13 +1,13 @@
 theme,canonical_repo,real_data,primary_source_provenance,reproducible,scheduled_workflow,latest_workflow_passed,public_view,investor2_integration,evidence_commit
 The Great Acceleration,KAFKA2306/investor2,true,true,true,true,true,false,true,
 AI Infrastructure,KAFKA2306/semiconductor-earnings-model,true,true,true,true,true,false,true,"""b7b805d50cf108b2c5269bd1673745c2a0188d7f"""
-The AI Consumer Operating System,KAFKA2306/finAnalist,true,true,false,true,true,false,true,"""03d3d26e446cb945d5ac3b1487730e63c8f59ea1"""
+The AI Consumer Operating System,KAFKA2306/finAnalist,true,true,false,true,true,false,true,"""d775b295e470176e3375ba92dad0780a89c02c74"""
 AI Productivity,KAFKA2306/econalert,true,true,true,true,true,false,true,"""e269ec18f2842e9265336c61db0e46cf8073b70d"""
 Bitcoin,KAFKA2306/btc_dashboard + KAFKA2306/mstr + KAFKA2306/option,false,false,false,false,false,false,false,"[""be927c5df9740b6509c403c9c67b2cfa33cfa32a"", ""39dc4ca8dad3e9b1547ac817441fd2bfb078ff89""]"
-Tokenized Assets,KAFKA2306/fx,true,true,true,true,true,false,true,"""f55f4ae49d0c71b0171c0ed9dd2e4b06f6cc252f"""
+Tokenized Assets,KAFKA2306/fx,true,true,true,true,true,false,true,"""b83cd02929863484a18f262c58d7512ead0c522b"""
 DeFi Applications,KAFKA2306/skew,true,true,false,true,false,false,true,"""1e5c2173bfde72a0b0d381eea1347ba0af09f07b"""
-Multiomics,KAFKA2306/multiomics,true,true,false,true,false,false,true,"""fffbc65527fd3547d60c456b4a5add59a62bcecb"""
-Reusable Rockets,KAFKA2306/trahist,true,true,true,true,true,false,true,"""a64196640b7fc3b7ebc84eac212d742ba4ba2877"""
+Multiomics,KAFKA2306/multiomics,true,true,false,true,false,false,true,"""43957b3035e416ca99cbdc4c73f62fa340b4ef85"""
+Reusable Rockets,KAFKA2306/trahist,true,true,true,true,true,false,true,"""c59f7ec3946a237a763627a81b3228d123aea2ed"""
 Robotics,KAFKA2306/factory,true,true,true,true,true,false,true,"""43c5af6ecf8678b393a1ce45a13bc4f3580641e2"""
 Distributed Energy,KAFKA2306/oil + KAFKA2306/uranium,true,true,false,true,true,false,true,"[""0f118f5269179535375897a84be7da53941e5bfb"", ""ad6cc1e0f8b99470f7083a26588ce44027048d16""]"
 Autonomous Vehicles,KAFKA2306/autonomous-vehicles,true,true,false,true,false,false,true,"""7903cb44f98319095e84635498b19a0aa351c4cb"""
