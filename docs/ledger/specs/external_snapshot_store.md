@@ -5,32 +5,26 @@
 ## 再利用
 
 ```bash
-python scripts/snapshot_store.py latest --reuse-key transport/japan-listed/50-financials
+python scripts/snapshot_store.py latest --reuse-key jr_west/ureshito/eps-baseline
 ```
 
-`reuse_key` は取得範囲を識別する固定キー。今の調査では、`latest` が返す `observed_at` を見て、目的に合えば `artifact_path` のファイルを読む。使える記録がなければ取得し直す。
+`reuse_key` は取得範囲を識別する固定キー。上の例は台帳にあるJR西日本のEPS基準値を返す。`observed_at` が目的に合えば `artifact_path` のファイルを読む。検索は保存済みの記録を読むだけで、外部への取得は行わない。
 
 **過去の判断を再現する場合は、最新ではなく当時の記録を選ぶ。** `latest` は判断時点で絞れないので、[台帳](../../../data/input_ledger/snapshot_catalog.ndjson)から当時までに観測した入力を選ぶ。当時の記録がなければ未観測とする。
 
 ## 保存単位
 
-1回のAPI／MCP取得結果を、次の分析でも一緒に使うデータセット単位で保存する。たとえば、日本の陸運50社の比較は `transport_peer_50_financials`、JR西日本の関連会社は `jr_west_related_companies`（`jr_west/group/related-companies`）、同社のEPS基準値は `jr_west_ureshito_eps_baseline`（`jr_west/ureshito/eps-baseline`）として分ける。
+1回に取得した結果は、次の分析でも一緒に使うデータセット単位で保存する。企業の関連会社一覧とEPS基準値のように、調査目的と更新条件が異なるものは分ける。
 
 ## 登録
 
 取得した作業中にデータ本体を保存し、取得元・操作またはエンドポイント・取得範囲・取得日時・一次資料URLを添えて登録する。実測値、算定値、仮定は分ける。登録後の監査と再利用は、同じ保存ファイルを使う。
 
 ```bash
-python scripts/snapshot_store.py register \
-  --dataset-id transport_peer_50_financials \
-  --reuse-key transport/japan-listed/50-financials \
-  --artifact-path data/snapshots/transport_peer_50_financials_2026-08-11.json \
-  --source external_mcp_snapshot \
-  --source-kind mcp \
-  --observed-at 2026-08-11T11:00:00+09:00 \
-  --schema-version investor2.transport-peer-financials.v1 \
-  --provenance-json '{"tool":"EDINET DB MCP","operation":"company comparison","query_or_scope":"50 active listed land-transport peers; 14 financial fields","retrieved_at":"2026-08-11T11:00:00+09:00","source_urls":["https://disclosure2.edinet-fsa.go.jp/"]}'
+python scripts/snapshot_store.py register --help
 ```
+
+登録に必要な引数は上のヘルプで確認する。登録済みの例は [JR西日本のEPS基準値](../../research/data/jr_west_ureshito_eps_baseline.json) と台帳の対応行を参照。登録済みのファイルをもう一度登録する必要はない。
 
 登録時にSHA-256と件数を数え、`snapshot_id` を生成する。再取得したら、古い行を残して新しい `observed_at` とハッシュの行を加える。
 
