@@ -1,7 +1,5 @@
 # Alpha Discovery Execution Runbook
 
-> ⚠️ The commands in this document may refer to the main local pipeline repository. Confirm the active repository before execution.
-
 This runbook defines the alpha-discovery process. The objective is not to maximize novelty or produce a favorable report. The objective is to reject weak hypotheses before they reach portfolio construction.
 
 ## Alpha discovery cycle
@@ -89,17 +87,7 @@ Novelty is not a promotion criterion.
 
 ## Reference empirical test
 
-Run the checked-in post-publication momentum verification:
-
-```bash
-python scripts/verify_post_publication_momentum.py \
-  --input docs/research/data/ff_momentum_1994_2017.csv \
-  --output docs/research/post_publication_momentum_oos.json
-
-python -m pytest -q tests/test_post_publication_momentum.py
-```
-
-The report is at `docs/ledger/research/post_publication_momentum_oos.md`.
+[公開後のモメンタム検証の再現手順](../research/post_publication_momentum_oos.md#reproduction)で、保存済みの月次データから結果を再生成できます。
 
 ## Exception handling
 

@@ -44,14 +44,12 @@
 <a id="reproduction"></a>
 ## 再現
 
-入力と[機械可読の結果](../../research/post_publication_momentum_oos.json)はリポジトリに保存済み。以下は当時の再現コマンドで、現行ツリーには2本目が参照するテストファイルがない。
+`investor2` のルートで実行します。保存済みの月次CSVから[公開済みの結果JSON](../../research/post_publication_momentum_oos.json)を再生成します。この手順は既存結果の再現用で、戦略の再評価や新しい期間での検証は行いません。
 
 ```bash
 python scripts/verify_post_publication_momentum.py \
   --input docs/research/data/ff_momentum_1994_2017.csv \
   --output docs/research/post_publication_momentum_oos.json
-
-python -m pytest -q tests/test_post_publication_momentum.py
 ```
 
 <a id="data-provenance"></a>
