@@ -43,6 +43,8 @@ const snapshot = () => ({
 describe("decision snapshot", () => {
 	test("is eligible only when all three gates pass", () => {
 		expect(evaluateEntryEligibility(snapshot())).toEqual({
+			decision_id: "2026-07-29-test-entry",
+			proposed_action: "buy",
 			eligible_for_human_review: true,
 			blockers: [],
 		});
@@ -50,6 +52,8 @@ describe("decision snapshot", () => {
 		const blocked = snapshot();
 		blocked.gates.price_pressure_mechanism = gate("unknown");
 		expect(evaluateEntryEligibility(blocked)).toEqual({
+			decision_id: "2026-07-29-test-entry",
+			proposed_action: "buy",
 			eligible_for_human_review: false,
 			blockers: ["price_pressure_mechanism:unknown"],
 		});
@@ -61,13 +65,13 @@ describe("decision snapshot", () => {
 			evidence("2026-07-30T09:00:00+09:00"),
 		];
 
-		expect(() => DecisionSnapshotSchema.parse(invalid)).toThrow();
+		expect(() => evaluateEntryEligibility(invalid)).toThrow();
 	});
 
 	test("rejects a snapshot recorded before its information cutoff", () => {
 		const invalid = snapshot();
 		invalid.recorded_at = "2026-07-29T17:00:00+09:00";
-		expect(() => DecisionSnapshotSchema.parse(invalid)).toThrow();
+		expect(() => evaluateEntryEligibility(invalid)).toThrow();
 	});
 
 	test("keeps outcome review separate from the immutable snapshot", () => {

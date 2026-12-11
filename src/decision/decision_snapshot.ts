@@ -118,6 +118,8 @@ export const DecisionReviewSchema = z
 export type DecisionReview = z.infer<typeof DecisionReviewSchema>;
 
 export interface EntryEligibility {
+	decision_id: DecisionSnapshot["decision_id"];
+	proposed_action: DecisionSnapshot["proposed_action"];
 	eligible_for_human_review: boolean;
 	blockers: string[];
 }
@@ -135,6 +137,8 @@ export const evaluateEntryEligibility = (
 	}
 
 	return {
+		decision_id: snapshot.decision_id,
+		proposed_action: snapshot.proposed_action,
 		eligible_for_human_review: blockers.length === 0,
 		blockers,
 	};
