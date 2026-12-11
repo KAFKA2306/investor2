@@ -350,34 +350,15 @@ export const projectDecisionScorecard = (
   const actionDistribution = { buy: 0, add: 0, abstain: 0 };
   const proposalDistribution = { accepted: 0, overridden: 0 };
 
-  for (const entry of actual) {
-    actionDistribution[entry.decision.action] += 1;
-    proposalDistribution[entry.decision.proposal_disposition] += 1;
+  const policyOwner = actual[0]?.plan;
+  if (
+    policyOwner &&
+    actual.some(({ plan }) => !sameAggregatePolicy(policyOwner, plan))
+  ) {
+    throw new Error("actual decisions use incompatible aggregate policies");
   }
 
-  if (actual.length === 0) {
-    return {
-      metric_layer: "investment_outcome",
-      actual_decision_count: 0,
-      synthetic_excluded_count: syntheticExcluded,
-      resolved_count: 0,
-      unresolved_count: 0,
-      action_distribution: actionDistribution,
-      proposal_distribution: proposalDistribution,
-      weighted_delta: null,
-      weighted_downside: null,
-      verdict: "INSUFFICIENT_EVIDENCE",
-    };
-  }
-
-  const policyOwner = actual[0].plan;
-  for (const entry of actual.slice(1)) {
-    if (!sameAggregatePolicy(policyOwner, entry.plan)) {
-      throw new Error("actual decisions use incompatible aggregate policies");
-    }
-  }
-
-  if (policyOwner.aggregate.overlap_handling === "reject_same_target") {
+  if (policyOwner?.aggregate.overlap_handling === "reject_same_target") {
     const targets = new Set<string>();
     for (const entry of actual) {
       const target = entry.decision.execution_target_identifier;
@@ -393,7 +374,9 @@ export const projectDecisionScorecard = (
   let totalWeight = 0;
   let deltaSum = 0;
   let downsideSum = 0;
-  for (const { plan, review } of actual) {
+  for (const { decision, plan, review } of actual) {
+    actionDistribution[decision.action] += 1;
+    proposalDistribution[decision.proposal_disposition] += 1;
     if (!review) continue;
     const { weight } = plan.aggregate;
     resolvedCount += 1;
@@ -406,8 +389,9 @@ export const projectDecisionScorecard = (
 
   let verdict: DecisionScorecard["verdict"] = "INSUFFICIENT_EVIDENCE";
   if (
-    resolvedCount >= policyOwner.aggregate.minimum_resolved_decisions &&
-    weightedDelta !== null
+    policyOwner &&
+    weightedDelta !== null &&
+    resolvedCount >= policyOwner.aggregate.minimum_resolved_decisions
   ) {
     if (weightedDelta >= policyOwner.aggregate.positive_value_threshold) {
       verdict = "POSITIVE_VALUE";
