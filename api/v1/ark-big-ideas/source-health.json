@@ -57,7 +57,7 @@
       "live_check": "ok",
       "logical_repo": "ai-consumer",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/finAnalist/main/api/v1/ai-consumer/metrics.json",
-      "sha256": "9b41e931813be3d99a92f9f85f1ca9114d9aab1f1d46532b67c53ad92eb4a26f",
+      "sha256": "9c269ba9036e1ec24e9c5b53be9b6526688013f82b92fdc5f66538ca0bf85890",
       "status": "ready",
       "theme": "AI Consumer Operating System",
       "top_level_keys": [
@@ -167,7 +167,7 @@
       "live_check": "ok",
       "logical_repo": "bitcoin-treasury",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/mstr/main/api/v1/bitcoin-treasury/index.json",
-      "sha256": "281f80f429f02cea9f148aa483b4426fc5fcbd4f5fcf1f09360eff90f9066dfb",
+      "sha256": "c87e0f9d411ddd72c6fdb15e3d374619e1dad18b42fb034c3cdfb17934af1e38",
       "status": "ready",
       "theme": "Bitcoin / Treasury",
       "top_level_keys": [
@@ -297,7 +297,7 @@
       ]
     },
     {
-      "bytes": 2687,
+      "bytes": 2688,
       "canonical_url": "https://github.com/KAFKA2306/etf/blob/main/data/ark-views/latest.json",
       "current_repo": "KAFKA2306/etf",
       "issue_url": "https://github.com/KAFKA2306/etf/issues/9",
@@ -305,7 +305,7 @@
       "live_check": "ok",
       "logical_repo": "ark-etf-holdings",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/etf/main/data/ark-views/latest.json",
-      "sha256": "186d808b59ff799a3a6abb717bdc0e2248ded7fe918005998166cc4ff8124426",
+      "sha256": "8fdcfd10962a75f12beff8c79c20cbc8776124765429c97ade592fc5d7152af3",
       "status": "accumulating",
       "theme": "ARK Portfolio Exposure",
       "top_level_keys": [

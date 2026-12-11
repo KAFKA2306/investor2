@@ -40,10 +40,10 @@
       "logical_repo": "ai-consumer",
       "projection": {
         "adapter": "ai_consumer_metrics",
-        "artifact_path": "data/ark-big-ideas/snapshots/ai-consumer-metrics/9b41e931813be3d99a92f9f85f1ca9114d9aab1f1d46532b67c53ad92eb4a26f.json",
+        "artifact_path": "data/ark-big-ideas/snapshots/ai-consumer-metrics/9c269ba9036e1ec24e9c5b53be9b6526688013f82b92fdc5f66538ca0bf85890.json",
         "feed_id": "ai-consumer-metrics",
-        "mirror_sha256": "9b41e931813be3d99a92f9f85f1ca9114d9aab1f1d46532b67c53ad92eb4a26f",
-        "mirror_snapshot_id": "48b4362551f49b04a514",
+        "mirror_sha256": "9c269ba9036e1ec24e9c5b53be9b6526688013f82b92fdc5f66538ca0bf85890",
+        "mirror_snapshot_id": "85a37b4eb08c994fdb9c",
         "row_count": 18
       },
       "status": "ready",
@@ -88,10 +88,10 @@
       "logical_repo": "energy-supply",
       "projection": {
         "adapter": "ai_consumer_metrics",
-        "artifact_path": "data/ark-big-ideas/snapshots/energy-supply-metrics/c825620ef9de052ec1310eb46abc667e9ea12d8489c7d4d1cb60da7d297acf0f.json",
+        "artifact_path": "data/ark-big-ideas/snapshots/energy-supply-metrics/6a53a20482a48e7e9bdfa77c596c2942f449b4304cb8981f728a1a04b34a6f14.json",
         "feed_id": "energy-supply-metrics",
-        "mirror_sha256": "c825620ef9de052ec1310eb46abc667e9ea12d8489c7d4d1cb60da7d297acf0f",
-        "mirror_snapshot_id": "87d589848da7a95c4cff",
+        "mirror_sha256": "6a53a20482a48e7e9bdfa77c596c2942f449b4304cb8981f728a1a04b34a6f14",
+        "mirror_snapshot_id": "7733bcf12ce0b6ed8871",
         "row_count": 4
       },
       "status": "ready",
@@ -244,10 +244,10 @@
       "logical_repo": "ark-etf-holdings",
       "projection": {
         "adapter": "ark_etf_holdings_latest",
-        "artifact_path": "data/ark-big-ideas/snapshots/ark-etf-holdings-latest/186d808b59ff799a3a6abb717bdc0e2248ded7fe918005998166cc4ff8124426.json",
+        "artifact_path": "data/ark-big-ideas/snapshots/ark-etf-holdings-latest/8fdcfd10962a75f12beff8c79c20cbc8776124765429c97ade592fc5d7152af3.json",
         "feed_id": "ark-etf-holdings-latest",
-        "mirror_sha256": "186d808b59ff799a3a6abb717bdc0e2248ded7fe918005998166cc4ff8124426",
-        "mirror_snapshot_id": "e92a61b0f353b9fa6129",
+        "mirror_sha256": "8fdcfd10962a75f12beff8c79c20cbc8776124765429c97ade592fc5d7152af3",
+        "mirror_snapshot_id": "e038d4246bcc91845a5f",
         "row_count": 13
       },
       "status": "accumulating",
