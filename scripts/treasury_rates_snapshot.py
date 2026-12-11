@@ -52,7 +52,7 @@ def parse_curve_csv(path: Path, curve: str) -> list[dict[str, Any]]:
 
     if not records:
         raise AssertionError(f"Treasury CSV has no records: {path}")
-    records.sort(key=lambda item: item["date"])
+    records.sort(key=lambda item: str(item["date"]))
     dates = [record["date"] for record in records]
     if len(dates) != len(set(dates)):
         raise AssertionError(f"Treasury CSV has duplicate dates: {path}")
