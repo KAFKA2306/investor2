@@ -40,7 +40,9 @@ def parse_curve_csv(path: Path, curve: str) -> list[dict[str, Any]]:
         if len(normalized_headers) != len(set(normalized_headers)):
             raise AssertionError(f"Treasury CSV has duplicate normalized headers: {path}")
 
-        fields = [(field, name) for field, name in zip(reader.fieldnames, normalized_headers, strict=True) if field != "Date"]
+        fields = [
+            (field, name) for field, name in zip(reader.fieldnames, normalized_headers, strict=True) if field != "Date"
+        ]
         records = [
             {
                 "curve": curve,
@@ -52,7 +54,7 @@ def parse_curve_csv(path: Path, curve: str) -> list[dict[str, Any]]:
 
     if not records:
         raise AssertionError(f"Treasury CSV has no records: {path}")
-    records.sort(key=lambda item: item["date"])
+    records.sort(key=lambda item: str(item["date"]))
     dates = [record["date"] for record in records]
     if len(dates) != len(set(dates)):
         raise AssertionError(f"Treasury CSV has duplicate dates: {path}")
