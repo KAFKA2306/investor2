@@ -3,12 +3,11 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 from pathlib import Path
 
 import numpy as np
 
-from src.research.alphazerobeta import evaluate_weight_path, write_json
+from src.research.alphazerobeta import annualized_sharpe, evaluate_weight_path, max_drawdown, write_json
 
 CORRELATION_GATE = 0.15
 NEUTRALITY_TOLERANCE = 1e-6
@@ -27,16 +26,6 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def annualized_sharpe(returns: np.ndarray) -> float:
-    values = np.asarray(returns, dtype=np.float64)
-    if values.size < 2:
-        return 0.0
-    std = float(values.std(ddof=1))
-    if std <= 1e-12:
-        return 0.0
-    return float(math.sqrt(252.0) * values.mean() / std)
-
-
 def correlation(returns: np.ndarray, benchmark: np.ndarray) -> float:
     values = np.asarray(returns, dtype=np.float64)
     market = np.asarray(benchmark, dtype=np.float64)
@@ -45,14 +34,6 @@ def correlation(returns: np.ndarray, benchmark: np.ndarray) -> float:
     if values.size < 2 or float(values.std(ddof=0)) <= 1e-12 or float(market.std(ddof=0)) <= 1e-12:
         return 0.0
     return float(np.corrcoef(values, market)[0, 1])
-
-
-def max_drawdown(returns: np.ndarray) -> float:
-    equity = np.cumprod(1.0 + np.asarray(returns, dtype=np.float64))
-    if equity.size == 0:
-        return 0.0
-    peaks = np.maximum.accumulate(equity)
-    return float((equity / peaks - 1.0).min())
 
 
 def load_weight_artifact(path: Path) -> tuple[np.ndarray, np.ndarray]:
