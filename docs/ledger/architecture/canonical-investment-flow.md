@@ -42,5 +42,5 @@ MCPで取得した記録には、ツール名・引数・取得時刻・利用�
 
 - 開発時：`task check`。Bunの判断系テストと、外部入力・Pages生成の重点Pythonテストを実行する。
 - 入力台帳：`python scripts/audit_input_ledger.py` と `python scripts/snapshot_store.py audit`。改ざん、出典ID重複、schema不一致、未固定revisionは `tests/test_snapshot_store.py` の反例で検査する。
-- 仮説・判断の実行入口：`bun src/commands/hypothesis_lab_run.ts`。
+- 仮説・判断の実行入口：[Hypothesis Labの実行手順](../research/hypothesis-lab.md#実行)。
 - 公開結果：`.github/workflows/pages.yml` と `.github/workflows/live-pages-smoke.yml`。CIと公開サイトの操作結果をそれぞれ確認する。
