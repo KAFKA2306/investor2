@@ -2,14 +2,6 @@
   "article_count": 10,
   "articles": [
     {
-      "article_id": "https://insight.factset.com/24/5-trading-what-it-is-why-its-coming-and-what-it-means-for-your-data-stack",
-      "article_url": "https://insight.factset.com/24/5-trading-what-it-is-why-its-coming-and-what-it-means-for-your-data-stack",
-      "author": "Matthew Timberlake",
-      "guid": "https://insight.factset.com/24/5-trading-what-it-is-why-its-coming-and-what-it-means-for-your-data-stack",
-      "published_at": "2026-12-01T16:51:40Z",
-      "title": "24/5 Trading: What It Is, Why It’s Coming, and What It Means for Your Data Stack"
-    },
-    {
       "article_id": "https://insight.factset.com/dc-cost-trends-how-operators-tool-efficiency-to-manage-market-headwinds",
       "article_url": "https://insight.factset.com/dc-cost-trends-how-operators-tool-efficiency-to-manage-market-headwinds",
       "author": "insight@factset.com (FactSet Insight)",
@@ -80,6 +72,14 @@
       "guid": "https://insight.factset.com/industry-analysts-predict-the-sp-500-will-close-above-9000-in-2027",
       "published_at": "2026-12-11T18:45:29Z",
       "title": "Industry Analysts Predict the S&P 500 Will Close Above 9,000 in 2027"
+    },
+    {
+      "article_id": "https://insight.factset.com/sp-500-cy-2026-earnings-preview-analysts-expect-earnings-growth-of-34.4",
+      "article_url": "https://insight.factset.com/sp-500-cy-2026-earnings-preview-analysts-expect-earnings-growth-of-34.4",
+      "author": "media_request@factset.com (John Butters)",
+      "guid": "https://insight.factset.com/sp-500-cy-2026-earnings-preview-analysts-expect-earnings-growth-of-34.4",
+      "published_at": "2026-12-14T17:00:00Z",
+      "title": "S&P 500 CY 2026 Earnings Preview: Analysts Expect Earnings Growth of 34.4%"
     }
   ],
   "feed_title": "FactSet Insight",
