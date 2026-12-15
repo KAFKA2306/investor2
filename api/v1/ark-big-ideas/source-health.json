@@ -59,7 +59,7 @@
       "live_check": "ok",
       "logical_repo": "ai-consumer",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/finAnalist/main/api/v1/ai-consumer/metrics.json",
-      "sha256": "e2e99f9a8cc198d0820d34547e26d1d07257a9b57aabd253988a6980496c0e1e",
+      "sha256": "2ccca0a44265d2918b17f59b9e39660991e57e41bc714e5b08f145ef99c4a6e0",
       "status": "ready",
       "theme": "AI Consumer Operating System",
       "top_level_keys": [
@@ -77,7 +77,7 @@
       "live_check": "ok",
       "logical_repo": "multiomics",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/multiomics/main/api/v1/multiomics/index.json",
-      "sha256": "6c16eb03cd3048d50d9c2787b9483cc35355689ddd9da97e6d41c567a76f51db",
+      "sha256": "4e504bb46ef87adc3735068f45c7bba3509a442417d5d5f1cb3490f01acb6cf5",
       "status": "ready",
       "theme": "Multiomics",
       "top_level_keys": [
@@ -169,7 +169,7 @@
       "live_check": "ok",
       "logical_repo": "bitcoin-treasury",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/mstr/main/api/v1/bitcoin-treasury/index.json",
-      "sha256": "74e7f3da69eca19e38e42af47ca3b187664e8dd40a1422d115c267817eccf24a",
+      "sha256": "076d1c03e0914f88c3cffeb1d2ce649aa915ffcce15504a463c059fce75c3468",
       "status": "ready",
       "theme": "Bitcoin / Treasury",
       "top_level_keys": [
@@ -214,7 +214,7 @@
       "live_check": "ok",
       "logical_repo": "tokenized-assets",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/fx/main/api/v1/tokenized-assets/issuer.json",
-      "sha256": "537fd846007734394f70d8e0f7f5c5e61e8f7f58b388e16f1c1ff49afa1969d8",
+      "sha256": "e4f563c7508d2ddf55c7fb4f1f3b2010954b486bb84bbbe7987184bd31974e97",
       "status": "ready",
       "theme": "Tokenized Assets",
       "top_level_keys": [
@@ -282,7 +282,7 @@
       ]
     },
     {
-      "bytes": 318029,
+      "bytes": 319278,
       "canonical_url": "https://github.com/KAFKA2306/trahist/blob/main/api/v1/space-launches/launches.json",
       "current_repo": "KAFKA2306/trahist",
       "issue_url": "https://github.com/KAFKA2306/trahist/issues/9",
@@ -290,7 +290,7 @@
       "live_check": "ok",
       "logical_repo": "space-launches",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/trahist/main/api/v1/space-launches/launches.json",
-      "sha256": "ad88d1757c7422ee5f386c0e49000257661eb64fb5bf5aed81ce6633a7e77191",
+      "sha256": "c6f4299c8241c0ad6e508908eea2ae73d6d81be8cb9e8b89f4f6e598ed8fcf70",
       "status": "ready",
       "theme": "Reusable Rockets",
       "top_level_keys": [

@@ -40,10 +40,10 @@
       "logical_repo": "ai-consumer",
       "projection": {
         "adapter": "ai_consumer_metrics",
-        "artifact_path": "data/ark-big-ideas/snapshots/ai-consumer-metrics/e2e99f9a8cc198d0820d34547e26d1d07257a9b57aabd253988a6980496c0e1e.json",
+        "artifact_path": "data/ark-big-ideas/snapshots/ai-consumer-metrics/2ccca0a44265d2918b17f59b9e39660991e57e41bc714e5b08f145ef99c4a6e0.json",
         "feed_id": "ai-consumer-metrics",
-        "mirror_sha256": "e2e99f9a8cc198d0820d34547e26d1d07257a9b57aabd253988a6980496c0e1e",
-        "mirror_snapshot_id": "7c2262f9800b41d45c77",
+        "mirror_sha256": "2ccca0a44265d2918b17f59b9e39660991e57e41bc714e5b08f145ef99c4a6e0",
+        "mirror_snapshot_id": "f746e87b3f1abe6a8223",
         "row_count": 18
       },
       "status": "ready",
@@ -56,10 +56,10 @@
       "logical_repo": "multiomics",
       "projection": {
         "adapter": "ai_consumer_metrics",
-        "artifact_path": "data/ark-big-ideas/snapshots/multiomics-metrics/b058b951e6b45fdb6b9ae9e83a72f036219a1ee709aef8030757d669f23fdee8.json",
+        "artifact_path": "data/ark-big-ideas/snapshots/multiomics-metrics/859caaca539169562312a39fa881cf79a692fe37f14f82c1f077e5387499a18c.json",
         "feed_id": "multiomics-metrics",
-        "mirror_sha256": "b058b951e6b45fdb6b9ae9e83a72f036219a1ee709aef8030757d669f23fdee8",
-        "mirror_snapshot_id": "ad028036c63af5764e03",
+        "mirror_sha256": "859caaca539169562312a39fa881cf79a692fe37f14f82c1f077e5387499a18c",
+        "mirror_snapshot_id": "5fbb67715712539dc782",
         "row_count": 159
       },
       "status": "ready",
@@ -88,10 +88,10 @@
       "logical_repo": "energy-supply",
       "projection": {
         "adapter": "ai_consumer_metrics",
-        "artifact_path": "data/ark-big-ideas/snapshots/energy-supply-metrics/495d5d51d8f0f786f54799e37fdde46667a1484bd16d40849ee6dee048ba0ed8.json",
+        "artifact_path": "data/ark-big-ideas/snapshots/energy-supply-metrics/a1ba4d67eb25ea9db47450204ac43b759657d7487242c597e53ab6403aa6569d.json",
         "feed_id": "energy-supply-metrics",
-        "mirror_sha256": "495d5d51d8f0f786f54799e37fdde46667a1484bd16d40849ee6dee048ba0ed8",
-        "mirror_snapshot_id": "12e45658d82a358173bf",
+        "mirror_sha256": "a1ba4d67eb25ea9db47450204ac43b759657d7487242c597e53ab6403aa6569d",
+        "mirror_snapshot_id": "bc0d592bcdb212f52340",
         "row_count": 4
       },
       "status": "ready",
@@ -164,10 +164,10 @@
       "logical_repo": "tokenized-assets",
       "projection": {
         "adapter": "tokenized_assets_issuer",
-        "artifact_path": "data/ark-big-ideas/snapshots/tokenized-assets-issuer/537fd846007734394f70d8e0f7f5c5e61e8f7f58b388e16f1c1ff49afa1969d8.json",
+        "artifact_path": "data/ark-big-ideas/snapshots/tokenized-assets-issuer/e4f563c7508d2ddf55c7fb4f1f3b2010954b486bb84bbbe7987184bd31974e97.json",
         "feed_id": "tokenized-assets-issuer",
-        "mirror_sha256": "537fd846007734394f70d8e0f7f5c5e61e8f7f58b388e16f1c1ff49afa1969d8",
-        "mirror_snapshot_id": "349d3bb5ec2628919151",
+        "mirror_sha256": "e4f563c7508d2ddf55c7fb4f1f3b2010954b486bb84bbbe7987184bd31974e97",
+        "mirror_snapshot_id": "b97b0b2ef543206871db",
         "row_count": 16
       },
       "status": "ready",
@@ -228,10 +228,10 @@
       "logical_repo": "space-launches",
       "projection": {
         "adapter": "space_launches_monthly",
-        "artifact_path": "data/ark-big-ideas/snapshots/space-launches-monthly-cadence/e81d97b73190b181e95813582a8c1dc343314f129184e6e71420862b23387ecc.json",
+        "artifact_path": "data/ark-big-ideas/snapshots/space-launches-monthly-cadence/faf00eb5c9c2c7adf0db2883f4fc3c7a4e62e0baab48df7c8b7243b2767cbfc5.json",
         "feed_id": "space-launches-monthly-cadence",
-        "mirror_sha256": "e81d97b73190b181e95813582a8c1dc343314f129184e6e71420862b23387ecc",
-        "mirror_snapshot_id": "578ce2f493d8d3279ff0",
+        "mirror_sha256": "faf00eb5c9c2c7adf0db2883f4fc3c7a4e62e0baab48df7c8b7243b2767cbfc5",
+        "mirror_snapshot_id": "0c7a3e43e15a9249d0be",
         "row_count": 36
       },
       "status": "ready",
