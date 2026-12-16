@@ -11,18 +11,18 @@
       "fund": "ARKK",
       "holdings_snapshot_audit": {
         "holding_row_count": {
-          "mirror_sha256": "d80b4902e6ddeb09f517abce1afbcefde3f24cff5bb2248dee697b67e3395b2b",
-          "mirror_snapshot_id": "761d468b894e5f1f7f3b",
-          "period": "2026-12-15",
+          "mirror_sha256": "f668f89c34071b3b4e02596aeef5e8de43d67594eab71c9c2f03406628ac87c2",
+          "mirror_snapshot_id": "f434a8823fbf338e540b",
+          "period": "2026-12-16",
           "unit": "holdings",
-          "value": 43
+          "value": 44
         },
         "portfolio_weight_total": {
-          "mirror_sha256": "d80b4902e6ddeb09f517abce1afbcefde3f24cff5bb2248dee697b67e3395b2b",
-          "mirror_snapshot_id": "761d468b894e5f1f7f3b",
-          "period": "2026-12-15",
+          "mirror_sha256": "f668f89c34071b3b4e02596aeef5e8de43d67594eab71c9c2f03406628ac87c2",
+          "mirror_snapshot_id": "f434a8823fbf338e540b",
+          "period": "2026-12-16",
           "unit": "percent",
-          "value": 100.02
+          "value": 99.99
         }
       },
       "relation": "broad_disruptive_innovation_proxy"
@@ -42,18 +42,18 @@
       "fund": "ARKQ",
       "holdings_snapshot_audit": {
         "holding_row_count": {
-          "mirror_sha256": "d80b4902e6ddeb09f517abce1afbcefde3f24cff5bb2248dee697b67e3395b2b",
-          "mirror_snapshot_id": "761d468b894e5f1f7f3b",
-          "period": "2026-12-15",
+          "mirror_sha256": "f668f89c34071b3b4e02596aeef5e8de43d67594eab71c9c2f03406628ac87c2",
+          "mirror_snapshot_id": "f434a8823fbf338e540b",
+          "period": "2026-12-16",
           "unit": "holdings",
           "value": 37
         },
         "portfolio_weight_total": {
-          "mirror_sha256": "d80b4902e6ddeb09f517abce1afbcefde3f24cff5bb2248dee697b67e3395b2b",
-          "mirror_snapshot_id": "761d468b894e5f1f7f3b",
-          "period": "2026-12-15",
+          "mirror_sha256": "f668f89c34071b3b4e02596aeef5e8de43d67594eab71c9c2f03406628ac87c2",
+          "mirror_snapshot_id": "f434a8823fbf338e540b",
+          "period": "2026-12-16",
           "unit": "percent",
-          "value": 99.99
+          "value": 100.01
         }
       },
       "relation": "autonomous_technology_and_robotics_mandate"
@@ -71,18 +71,18 @@
       "fund": "ARKW",
       "holdings_snapshot_audit": {
         "holding_row_count": {
-          "mirror_sha256": "d80b4902e6ddeb09f517abce1afbcefde3f24cff5bb2248dee697b67e3395b2b",
-          "mirror_snapshot_id": "761d468b894e5f1f7f3b",
-          "period": "2026-12-15",
+          "mirror_sha256": "f668f89c34071b3b4e02596aeef5e8de43d67594eab71c9c2f03406628ac87c2",
+          "mirror_snapshot_id": "f434a8823fbf338e540b",
+          "period": "2026-12-16",
           "unit": "holdings",
           "value": 41
         },
         "portfolio_weight_total": {
-          "mirror_sha256": "d80b4902e6ddeb09f517abce1afbcefde3f24cff5bb2248dee697b67e3395b2b",
-          "mirror_snapshot_id": "761d468b894e5f1f7f3b",
-          "period": "2026-12-15",
+          "mirror_sha256": "f668f89c34071b3b4e02596aeef5e8de43d67594eab71c9c2f03406628ac87c2",
+          "mirror_snapshot_id": "f434a8823fbf338e540b",
+          "period": "2026-12-16",
           "unit": "percent",
-          "value": 99.98
+          "value": 100.01
         }
       },
       "relation": "next_generation_internet_mandate_proxy"
@@ -98,18 +98,18 @@
       "fund": "ARKG",
       "holdings_snapshot_audit": {
         "holding_row_count": {
-          "mirror_sha256": "d80b4902e6ddeb09f517abce1afbcefde3f24cff5bb2248dee697b67e3395b2b",
-          "mirror_snapshot_id": "761d468b894e5f1f7f3b",
-          "period": "2026-12-15",
+          "mirror_sha256": "f668f89c34071b3b4e02596aeef5e8de43d67594eab71c9c2f03406628ac87c2",
+          "mirror_snapshot_id": "f434a8823fbf338e540b",
+          "period": "2026-12-16",
           "unit": "holdings",
           "value": 35
         },
         "portfolio_weight_total": {
-          "mirror_sha256": "d80b4902e6ddeb09f517abce1afbcefde3f24cff5bb2248dee697b67e3395b2b",
-          "mirror_snapshot_id": "761d468b894e5f1f7f3b",
-          "period": "2026-12-15",
+          "mirror_sha256": "f668f89c34071b3b4e02596aeef5e8de43d67594eab71c9c2f03406628ac87c2",
+          "mirror_snapshot_id": "f434a8823fbf338e540b",
+          "period": "2026-12-16",
           "unit": "percent",
-          "value": 100.0
+          "value": 100.03
         }
       },
       "relation": "genomic_revolution_mandate_proxy"
@@ -129,18 +129,18 @@
       "fund": "ARKF",
       "holdings_snapshot_audit": {
         "holding_row_count": {
-          "mirror_sha256": "d80b4902e6ddeb09f517abce1afbcefde3f24cff5bb2248dee697b67e3395b2b",
-          "mirror_snapshot_id": "761d468b894e5f1f7f3b",
-          "period": "2026-12-15",
+          "mirror_sha256": "f668f89c34071b3b4e02596aeef5e8de43d67594eab71c9c2f03406628ac87c2",
+          "mirror_snapshot_id": "f434a8823fbf338e540b",
+          "period": "2026-12-16",
           "unit": "holdings",
           "value": 40
         },
         "portfolio_weight_total": {
-          "mirror_sha256": "d80b4902e6ddeb09f517abce1afbcefde3f24cff5bb2248dee697b67e3395b2b",
-          "mirror_snapshot_id": "761d468b894e5f1f7f3b",
-          "period": "2026-12-15",
+          "mirror_sha256": "f668f89c34071b3b4e02596aeef5e8de43d67594eab71c9c2f03406628ac87c2",
+          "mirror_snapshot_id": "f434a8823fbf338e540b",
+          "period": "2026-12-16",
           "unit": "percent",
-          "value": 100.0
+          "value": 100.01
         }
       },
       "relation": "fintech_and_blockchain_mandate_proxy"
@@ -158,18 +158,18 @@
       "fund": "ARKX",
       "holdings_snapshot_audit": {
         "holding_row_count": {
-          "mirror_sha256": "d80b4902e6ddeb09f517abce1afbcefde3f24cff5bb2248dee697b67e3395b2b",
-          "mirror_snapshot_id": "761d468b894e5f1f7f3b",
-          "period": "2026-12-15",
+          "mirror_sha256": "f668f89c34071b3b4e02596aeef5e8de43d67594eab71c9c2f03406628ac87c2",
+          "mirror_snapshot_id": "f434a8823fbf338e540b",
+          "period": "2026-12-16",
           "unit": "holdings",
           "value": 32
         },
         "portfolio_weight_total": {
-          "mirror_sha256": "d80b4902e6ddeb09f517abce1afbcefde3f24cff5bb2248dee697b67e3395b2b",
-          "mirror_snapshot_id": "761d468b894e5f1f7f3b",
-          "period": "2026-12-15",
+          "mirror_sha256": "f668f89c34071b3b4e02596aeef5e8de43d67594eab71c9c2f03406628ac87c2",
+          "mirror_snapshot_id": "f434a8823fbf338e540b",
+          "period": "2026-12-16",
           "unit": "percent",
-          "value": 100.03
+          "value": 100.01
         }
       },
       "relation": "space_and_defense_mandate_proxy"
