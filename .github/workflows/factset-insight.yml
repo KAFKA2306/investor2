@@ -251,7 +251,8 @@ jobs:
           set -euo pipefail
           python -m unittest tests.test_factset_insight_monitor
           failed=0
-          for source in bob_elliott michael_howell; do
+          sources="$(python -m scripts.market_commentary_rss --list)"
+          for source in $sources; do
             python -m scripts.market_commentary_rss "$source" || failed=1
           done
           python scripts/snapshot_store.py audit

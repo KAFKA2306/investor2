@@ -43,7 +43,7 @@ For persisted external data, preserve the provenance fields required by the owni
 
 短期の目的は、投資主体ごとの期待・保有・資金余力・売買制約が新しい情報でどう変化し、次の取引可能時点以降の指数収益に影響するかを検証すること。[Gabaix・Koijen（2021）](https://www.nber.org/papers/w28967) の非弾力的市場仮説を需給の検証候補とする。市場全体の推定係数を日次・個別指数へ無条件に移植しない。
 
-継続観測する発信元は [Scott Rubner](https://www.citadelsecurities.com/news-and-insights/global-market-intelligence/1h-2026-market-structure-flows/)（投資主体別需給）、[Bob Elliott](https://unlimitedfunds.com/)（運用主体の推定エクスポージャー）、[Michael Green](https://www.yesigiveafig.com/)（パッシブ運用）、[Brent Donnelly](https://www.spectramarkets.com/)（期待差・予測履歴）、[SpotGamma](https://spotgamma.com/blog/)（オプション需給）、[Cem Karsan](https://x.com/jam_croissant)（ヘッジ制約）、[Michael Howell](https://capitalwars.substack.com/)（流動性）、[Darius Dale](https://42macro.com/)（マクロ環境）、[Howard Marks](https://www.oaktreecapital.com/insights/memos)（二次的思考）を初期候補とする。発信者自身の主張は研究候補であり、観測事実・査読研究・投資判断の採用済み規則と区別する。
+数日〜数週間のSOX・NASDAQ-100の学習・研究は3人に絞る。優先順は [Bob Elliott / Nonconsensus](https://bobeunlimited.substack.com/)（市場全体のポジション推定・マクロ）、[Scott Rubner / Global Market Intelligence](https://www.citadelsecurities.com/news-and-insights/global-market-intelligence/)（主体別フロー・機械的売買）、[Cem Karsan / Top Traders Unplugged](https://www.toptradersunplugged.com/guests/cem-karsan/)（オプション・ヘッジ制約）。毎日、新しい公開発信と過去予測の評価結果を確認し、判断原理・具体例・照合指標・反証条件を学習用に抽出する。Elliottの推定手法は公開データで再現できる部分だけを検証し、Rubner・Karsanの内部推計を観測事実と混同しない。発信者の人気や専門性は予測力の証明ではない。その他の発信者は継続取得対象から外し、代表的研究・既存履歴は保持する。
 
 - 既存の取得・入力台帳で公式RSS・API・公開記事の差分を取得し、出典、著者、公表時刻、取得時刻、版、ハッシュを保持する。公開Gitには許諾のない本文を保存せず、メタデータと独自の構造化要約を残す。取得失敗を差分なしにしない。
 - 低コストモデルで観測・推定・予測・因果仮説を分離し、予測対象、方向または確率、期間、基準時点、実行条件、反証条件を抽出する。曖昧な発信は定量予測に変換しない。修正と撤回を元の予測から分離し、予測時点の情報を固定する。
