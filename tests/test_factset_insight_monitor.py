@@ -62,6 +62,16 @@ class FactSetInsightMonitorTest(unittest.TestCase):
         self.assertEqual(feed["articles"][0]["published_at"], "2026-08-28T17:12:57Z")
         self.assertEqual(feed["articles"][0]["author"], "Analyst A")
 
+    def test_other_publisher_metadata_does_not_masquerade_as_factset(self) -> None:
+        feed = monitor.parse_rss(
+            RSS, source_feed_url="https://example.com/feed",
+            source_name="Other publisher", schema_version="market-feed.v1",
+        )
+        self.assertEqual(feed["source"], "Other publisher")
+        self.assertEqual(feed["source_feed_url"], "https://example.com/feed")
+        self.assertEqual(feed["schema_version"], "market-feed.v1")
+        self.assertNotIn("description", feed["articles"][0])
+
     def test_item_order_does_not_change_monitor_output(self) -> None:
         state: dict[str, Any] = {
             "schema_version": monitor.DELIVERY_STATE_SCHEMA,
