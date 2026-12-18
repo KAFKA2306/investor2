@@ -2,22 +2,6 @@
   "article_count": 10,
   "articles": [
     {
-      "article_id": "https://insight.factset.com/total-nonfarm-payrolls-for-november-2026-are-projected-to-rise-by-90000",
-      "article_url": "https://insight.factset.com/total-nonfarm-payrolls-for-november-2026-are-projected-to-rise-by-90000",
-      "author": "media_request@factset.com (John Butters)",
-      "guid": "https://insight.factset.com/total-nonfarm-payrolls-for-november-2026-are-projected-to-rise-by-90000",
-      "published_at": "2026-12-03T15:15:43Z",
-      "title": "Total Nonfarm Payrolls for November 2026 Are Projected to Rise By 90,000"
-    },
-    {
-      "article_id": "https://insight.factset.com/u.s.-etf-monthly-summary-november-2026-results",
-      "article_url": "https://insight.factset.com/u.s.-etf-monthly-summary-november-2026-results",
-      "author": "risk.acl@factset.com (Lois Gregson)",
-      "guid": "https://insight.factset.com/u.s.-etf-monthly-summary-november-2026-results",
-      "published_at": "2026-12-04T15:03:44Z",
-      "title": "U.S. ETF Monthly Summary: November 2026 Results"
-    },
-    {
       "article_id": "https://insight.factset.com/are-industry-analysts-overestimating-sp-500-eps-for-2027",
       "article_url": "https://insight.factset.com/are-industry-analysts-overestimating-sp-500-eps-for-2027",
       "author": "media_request@factset.com (John Butters)",
@@ -44,7 +28,7 @@
     {
       "article_id": "https://insight.factset.com/asia-2027-from-extremes-to-selection",
       "article_url": "https://insight.factset.com/asia-2027-from-extremes-to-selection",
-      "author": "StreetAccount Market Analysis Team",
+      "author": "insight@factset.com (FactSet Insight)",
       "guid": "https://insight.factset.com/asia-2027-from-extremes-to-selection",
       "published_at": "2026-12-10T14:38:43Z",
       "title": "Asia 2027: From Extremes to Selection"
@@ -80,6 +64,22 @@
       "guid": "https://insight.factset.com/power-markets-2026-weather-thinner-margins-and-load-growth-in-review",
       "published_at": "2026-12-16T15:11:42Z",
       "title": "Power Markets 2026: Weather, Thinner Margins, and Load Growth in Review"
+    },
+    {
+      "article_id": "https://insight.factset.com/u.s.-mergers-acquisitions-monthly-review-november-2026",
+      "article_url": "https://insight.factset.com/u.s.-mergers-acquisitions-monthly-review-november-2026",
+      "author": "insight@factset.com (FactSet Insight)",
+      "guid": "https://insight.factset.com/u.s.-mergers-acquisitions-monthly-review-november-2026",
+      "published_at": "2026-12-16T17:57:05Z",
+      "title": "U.S. Mergers & Acquisitions Monthly Review: November 2026"
+    },
+    {
+      "article_id": "https://insight.factset.com/lp-portfolio-makeup-as-a-percent-of-total-commitments-to-buyouts-by-focus",
+      "article_url": "https://insight.factset.com/lp-portfolio-makeup-as-a-percent-of-total-commitments-to-buyouts-by-focus",
+      "author": "insight@factset.com (Colin Devereaux)",
+      "guid": "https://insight.factset.com/lp-portfolio-makeup-as-a-percent-of-total-commitments-to-buyouts-by-focus",
+      "published_at": "2026-12-17T17:16:09Z",
+      "title": "LP Portfolio Makeup as a Percent of Total Commitments to Buyouts by Focus"
     }
   ],
   "feed_title": "FactSet Insight",
