@@ -1,63 +1,25 @@
-# EDINETDB shared projection
+# キオクシアの財務をEDINET DBの共有データで照合する
 
-## Contract
+**一次資料は金融庁EDINET、数値の照合には半導体リポジトリの共有データを使う。** `investor2` がEDINET DBに取りに行く必要はありません。
 
-`investor2`はEDINETDBへ直接アクセスしません。
+| 使い道 | 取得先 |
+| --- | --- |
+| 提出時点の開示・XBRLを保存する | [金融庁 EDINET API v2](https://disclosure2.edinet-fsa.go.jp/)。既存の `src/io/sync_edinet.ts` を使う |
+| キオクシア（`E35948`）の年次財務を照合する | [investor2向けの共有JSON](https://github.com/KAFKA2306/semiconductor-earnings-model/blob/main/data/edinetdb_projections/KAFKA2306__investor2/investor2-kioxia-financials.json) |
 
-金融庁EDINET API v2を使う既存`src/io/sync_edinet.ts`は一次XBRL/提出書類のBronze取得として維持します。EDINETDBは、`KAFKA2306/semiconductor-earnings-model`のquota-ownerが一度取得し、`investor2`に必要なfieldだけへ縮小したprojectionを、正規化検証用のread modelとして利用します。
+半導体リポジトリが取得を担当し、照合に必要な項目だけを共有します。共有JSONが使えない場合は照合を保留します。生の全応答やAPIキーを保持したり、公開用に元のデータを丸ごと複製したりしません。
 
-共有projection:
+## 取得回数が増えない仕組み
 
-```text
-https://raw.githubusercontent.com/KAFKA2306/semiconductor-earnings-model/main/
-data/edinetdb_projections/KAFKA2306__investor2/investor2-kioxia-financials.json
-```
+取得担当は、HTTPメソッド・パス・引数が同じ要求を `request_fingerprint` でまとめます。初期計画の3要求は、トヨタ・キオクシアの企業情報をまとめて1回、年次財務を各1回。半導体リポジトリと同じ取得済みデータを使うので、`investor2` を加えても3回のままです。
 
-## Quota
+## 照合に使える条件
 
-KIOXIA Holdings (`E35948`) の年次financialsは、`semiconductor-earnings-model`自身も同じmethod/path/paramsを使います。quota-ownerはrequest fingerprintで同一requestをdedupeするため、consumerが増えてもEDINETDBへのKIOXIA financials callは1回です。
+| 確認する項目 | 期待値 |
+| --- | --- |
+| スキーマ | `edinetdb.consumer-projection.v1` |
+| 利用先 | `KAFKA2306/investor2` |
+| 提供元・出典表示 | `EDINET DB`、`Powered by EDINET DB` |
+| 取得の識別と来歴 | `request_fingerprint`、提供元の応答と共有JSONの転送時のSHA-256、取得時刻 `fetched_at` |
 
-初期quota plan全体は次の3 unique requestsです。
-
-1. Toyota + KIOXIA company master batch
-2. Toyota annual financials
-3. KIOXIA annual financials
-
-`investor2`追加後も3のままです。
-
-## Provenance
-
-consumerは以下を必須検証します。
-
-- `schema_version = edinetdb.consumer-projection.v1`
-- `consumer = KAFKA2306/investor2`
-- `provider = EDINET DB`
-- `attribution = Powered by EDINET DB`
-- `request_fingerprint`
-- provider response SHA-256
-- projection transport SHA-256
-- `fetched_at`
-
-raw/full EDINETDB response、API key、公開bulk mirrorは保持しません。
-
-## Source hierarchy
-
-```text
-FSA EDINET API v2 raw/XBRL
-  -> research Bronze / point-in-time evidence
-
-EDINETDB shared projection
-  -> normalized cross-check / read model
-
-model prediction / research decision
-  -> derived layer
-```
-
-EDINETDB projectionが存在しない場合に、`investor2`からEDINETDBへ直接fallbackしてquotaを消費してはいけません。
-
-## Primary references
-
-- https://edinetdb.jp/docs/mcp-guide
-- https://edinetdb.jp/docs/api
-- https://edinetdb.jp/legal/terms
-- https://disclosure2.edinet-fsa.go.jp/
+モデルの推計や投資判断は、提出資料とも照合用データとも別に扱います。[EDINET DB API仕様](https://edinetdb.jp/docs/api) · [MCPガイド](https://edinetdb.jp/docs/mcp-guide) · [利用条件](https://edinetdb.jp/legal/terms)

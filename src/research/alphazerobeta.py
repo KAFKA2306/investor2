@@ -157,7 +157,7 @@ def make_walk_forward_folds(
     return folds
 
 
-def _safe_annualized_sharpe(returns: np.ndarray) -> float:
+def annualized_sharpe(returns: np.ndarray) -> float:
     values = np.asarray(returns, dtype=np.float64)
     if values.size < 2:
         return 0.0
@@ -167,7 +167,7 @@ def _safe_annualized_sharpe(returns: np.ndarray) -> float:
     return float(math.sqrt(252.0) * values.mean() / std)
 
 
-def _max_drawdown(returns: np.ndarray) -> float:
+def max_drawdown(returns: np.ndarray) -> float:
     equity = np.cumprod(1.0 + np.asarray(returns, dtype=np.float64))
     if equity.size == 0:
         return 0.0
@@ -204,9 +204,9 @@ def evaluate_weight_path(
     corr = rolling_corr(net_return, benchmark)
     metrics = EvaluationMetrics(
         observations=int(net_return.size),
-        annualized_sharpe=_safe_annualized_sharpe(net_return),
+        annualized_sharpe=annualized_sharpe(net_return),
         benchmark_correlation=corr,
-        max_drawdown=_max_drawdown(net_return),
+        max_drawdown=max_drawdown(net_return),
         cumulative_return=float(np.prod(1.0 + net_return) - 1.0),
         mean_turnover=float(turnover.mean()) if turnover.size else 0.0,
         max_abs_net_exposure=float(np.abs(net_exposure).max()) if net_exposure.size else 0.0,

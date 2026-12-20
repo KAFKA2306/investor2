@@ -28,19 +28,17 @@ function formatBytes(bytes) {
   return `${value >= 10 || unit === "B" ? value.toFixed(0) : value.toFixed(1)} ${unit}`;
 }
 
+/**
+ * @param {HTMLSelectElement} select
+ * @param {string[]} values
+ * @param {(value: string) => string} labelFor
+ */
 function resetSelect(select, values, labelFor = (value) => value) {
   const previous = select.value;
-  select.replaceChildren();
-  const all = document.createElement("option");
-  all.value = "";
-  all.textContent = "All";
-  select.append(all);
-  for (const value of values) {
-    const option = document.createElement("option");
-    option.value = value;
-    option.textContent = labelFor(value);
-    select.append(option);
-  }
+  select.replaceChildren(
+    new Option("All", ""),
+    ...values.map((value) => new Option(labelFor(value), value)),
+  );
   if (values.includes(previous)) select.value = previous;
 }
 
@@ -82,7 +80,7 @@ function createArtifactCard(item) {
   button.className = "artifact-card";
   button.setAttribute("role", "listitem");
   button.setAttribute("aria-current", String(item.path === state.selectedPath));
-  button.addEventListener("click", () => selectArtifact(item.path));
+  button.addEventListener("click", () => selectArtifact(item));
 
   const path = document.createElement("span");
   path.className = "artifact-path";
@@ -134,6 +132,7 @@ function renderCatalog() {
   }
 }
 
+/** @param {string} text @param {string} delimiter @returns {string[][]} */
 function parseDelimited(text, delimiter) {
   const rows = [];
   let row = [];
@@ -142,83 +141,63 @@ function parseDelimited(text, delimiter) {
 
   for (let i = 0; i < text.length; i += 1) {
     const char = text[i];
-    if (quoted) {
-      if (char === '"') {
-        if (text[i + 1] === '"') {
-          cell += '"';
-          i += 1;
-        } else {
-          quoted = false;
-        }
+    if (char === '"') {
+      if (quoted && text[i + 1] === '"') {
+        cell += '"';
+        i += 1;
       } else {
-        cell += char;
+        quoted = !quoted;
       }
-    } else if (char === '"') {
-      quoted = true;
-    } else if (char === delimiter) {
-      row.push(cell);
+    } else if (!quoted && (char === delimiter || char === "\n")) {
+      const endOfRow = char !== delimiter;
+      row.push(endOfRow ? cell.replace(/\r$/, "") : cell);
       cell = "";
-    } else if (char === "\n") {
-      row.push(cell.replace(/\r$/, ""));
-      rows.push(row);
-      row = [];
-      cell = "";
+      if (endOfRow) {
+        rows.push(row);
+        row = [];
+      }
     } else {
       cell += char;
     }
   }
   if (quoted)
     throw new Error("unterminated quoted field in delimited artifact");
-  if (cell.length || row.length) {
-    row.push(cell.replace(/\r$/, ""));
-    rows.push(row);
-  }
+  if (cell.length || row.length) rows.push([...row, cell.replace(/\r$/, "")]);
   return rows;
 }
 
+/** @param {string[][]} rows @param {HTMLElement} target */
 function renderTable(rows, target) {
   const maxRows = 200;
   const maxColumns = 40;
-  const visible = rows.slice(0, maxRows);
+  const [header, ...body] = rows.slice(0, maxRows);
   const wrap = document.createElement("div");
   wrap.className = "table-wrap";
-  const table = document.createElement("table");
+  const table = wrap.appendChild(document.createElement("table"));
 
-  if (visible.length) {
-    const thead = document.createElement("thead");
-    const headerRow = document.createElement("tr");
-    for (const value of visible[0].slice(0, maxColumns)) {
-      const th = document.createElement("th");
-      th.textContent = value;
-      headerRow.append(th);
+  if (header) {
+    const headerRow = table.createTHead().insertRow();
+    for (const value of header.slice(0, maxColumns)) {
+      headerRow.appendChild(document.createElement("th")).textContent = value;
     }
-    thead.append(headerRow);
-    table.append(thead);
-
-    const tbody = document.createElement("tbody");
-    for (const values of visible.slice(1)) {
-      const tr = document.createElement("tr");
+    const tbody = table.createTBody();
+    for (const values of body) {
+      const row = tbody.insertRow();
       for (const value of values.slice(0, maxColumns)) {
-        const td = document.createElement("td");
-        // Evidence tables keep the provider URL usable without interpreting HTML.
+        const cell = row.insertCell();
         if (/^https?:\/\/[^\s]+$/.test(value)) {
-          const link = document.createElement("a");
+          const link = cell.appendChild(document.createElement("a"));
           link.href = value;
           link.textContent = value;
           link.target = "_blank";
           link.rel = "noopener noreferrer";
-          td.append(link);
         } else {
-          td.textContent = value;
+          cell.textContent = value;
         }
-        tr.append(td);
       }
-      tbody.append(tr);
     }
-    table.append(tbody);
   }
 
-  wrap.append(table);
   target.append(wrap);
   if (
     rows.length > maxRows ||
@@ -268,13 +247,6 @@ async function renderArtifact(item) {
     throw new Error(`HTTP ${response.status} while loading ${item.path}`);
   const text = await response.text();
 
-  if (item.viewer === "json") {
-    const pre = document.createElement("pre");
-    pre.textContent = JSON.stringify(JSON.parse(text), null, 2);
-    target.append(pre);
-    return;
-  }
-
   if (item.viewer === "table") {
     renderTable(
       parseDelimited(text, item.extension === ".tsv" ? "\t" : ","),
@@ -284,13 +256,13 @@ async function renderArtifact(item) {
   }
 
   const pre = document.createElement("pre");
-  pre.textContent = text;
+  pre.textContent =
+    item.viewer === "json" ? JSON.stringify(JSON.parse(text), null, 2) : text;
   target.append(pre);
 }
 
-async function selectArtifact(path) {
-  const item = state.artifacts.find((artifact) => artifact.path === path);
-  if (!item) return;
+async function selectArtifact(item) {
+  const { path } = item;
   state.selectedPath = path;
   renderCatalog();
 
@@ -375,22 +347,15 @@ async function init() {
     applyFilters();
   });
 
-  applyFilters();
   const requestedPath = new URLSearchParams(window.location.search).get("path");
-  if (
-    requestedPath &&
-    state.artifacts.some((item) => item.path === requestedPath)
-  ) {
-    const requested = state.artifacts.find(
-      (item) => item.path === requestedPath,
-    );
+  const requested = state.artifacts.find((item) => item.path === requestedPath);
+  if (requested) {
     $("section-filter").value = requested.section;
     refreshModuleFilter();
-    applyFilters();
-    await selectArtifact(requestedPath);
-  } else if (state.filtered.length > 0) {
-    await selectArtifact(state.filtered[0].path);
   }
+  applyFilters();
+  const initial = requested ?? state.filtered[0];
+  if (initial) await selectArtifact(initial);
 }
 
 init().catch((error) => {

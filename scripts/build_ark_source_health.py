@@ -13,6 +13,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CATALOG = ROOT / "data" / "ark-big-ideas" / "source-catalog.json"
 DEFAULT_OUTPUT = ROOT / "api" / "v1" / "ark-big-ideas" / "source-health.json"
+PUBLIC_FIELDS = ("theme", "logical_repo", "current_repo", "status", "canonical_url", "issue_url")
 ALLOWED_STATUSES = {
     "ready",
     "accumulating",
@@ -33,16 +34,7 @@ def validate_catalog(catalog: dict[str, Any]) -> list[dict[str, Any]]:
 
     logical_ids: set[str] = set()
     current_repos: set[str] = set()
-    required = {
-        "theme",
-        "logical_repo",
-        "current_repo",
-        "status",
-        "check_live",
-        "canonical_url",
-        "raw_url",
-        "issue_url",
-    }
+    required = {*PUBLIC_FIELDS, "check_live", "raw_url"}
 
     for source in sources:
         missing = required - source.keys()
@@ -93,18 +85,11 @@ def source_shape(payload: Any) -> dict[str, Any]:
 def build_health(catalog: dict[str, Any]) -> dict[str, Any]:
     sources = validate_catalog(catalog)
     checked: list[dict[str, Any]] = []
-    status_counts = {status: 0 for status in sorted(ALLOWED_STATUSES)}
+    status_counts = dict.fromkeys(sorted(ALLOWED_STATUSES), 0)
 
     for source in sources:
         status_counts[source["status"]] += 1
-        record = {
-            "theme": source["theme"],
-            "logical_repo": source["logical_repo"],
-            "current_repo": source["current_repo"],
-            "status": source["status"],
-            "canonical_url": source["canonical_url"],
-            "issue_url": source["issue_url"],
-        }
+        record = {field: source[field] for field in PUBLIC_FIELDS}
         if source["check_live"]:
             raw, payload = fetch_json(source["raw_url"])
             record.update(

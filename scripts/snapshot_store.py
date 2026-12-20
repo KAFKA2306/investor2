@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+from collections.abc import Iterator
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
@@ -33,10 +34,16 @@ def parse_observed_at(value: str) -> datetime:
     return parsed.astimezone(UTC)
 
 
+def _iter_ndjson(path: Path) -> Iterator[dict[str, Any]]:
+    if path.exists():
+        with path.open(encoding="utf-8") as handle:
+            for line in handle:
+                if line.strip():
+                    yield json.loads(line)
+
+
 def load_ndjson(path: Path) -> list[dict[str, Any]]:
-    if not path.exists():
-        return []
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return list(_iter_ndjson(path))
 
 
 def load_registry(path: Path = DEFAULT_REGISTRY) -> dict[str, Any]:
@@ -111,6 +118,17 @@ def make_snapshot_id(dataset_id: str, reuse_key: str, observed_at: str, artifact
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:20]
 
 
+def _source_config(registry: dict[str, Any], source: str, *, disabled_message: str) -> dict[str, Any]:
+    if source not in registry["sources"]:
+        raise AssertionError(f"unregistered source: {source}")
+    source_cfg = registry["sources"][source]
+    if not source_cfg.get("enabled"):
+        raise AssertionError(f"{disabled_message}: {source}")
+    if source_cfg.get("failure_mode") != "fail-closed":
+        raise AssertionError(f"source must fail closed: {source}")
+    return source_cfg
+
+
 def build_entry(
     *,
     root: Path,
@@ -124,13 +142,7 @@ def build_entry(
     schema_version: str,
     provenance: dict[str, Any],
 ) -> dict[str, Any]:
-    if source not in registry["sources"]:
-        raise AssertionError(f"unregistered source: {source}")
-    source_cfg = registry["sources"][source]
-    if not source_cfg.get("enabled"):
-        raise AssertionError(f"disabled source: {source}")
-    if source_cfg.get("failure_mode") != "fail-closed":
-        raise AssertionError(f"source must fail closed: {source}")
+    source_cfg = _source_config(registry, source, disabled_message="disabled source")
     if source_kind not in SOURCE_KINDS:
         raise AssertionError(f"unsupported source_kind: {source_kind}")
     parse_observed_at(observed_at)
@@ -182,14 +194,7 @@ def audit_entry(entry: dict[str, Any], *, root: Path, registry: dict[str, Any]) 
         raise AssertionError(f"unsupported source_kind: {entry['source_kind']}")
     parse_observed_at(entry["observed_at"])
 
-    source = entry["source"]
-    if source not in registry["sources"]:
-        raise AssertionError(f"unregistered source: {source}")
-    source_cfg = registry["sources"][source]
-    if not source_cfg.get("enabled"):
-        raise AssertionError(f"disabled source accepted: {source}")
-    if source_cfg.get("failure_mode") != "fail-closed":
-        raise AssertionError(f"source must fail closed: {source}")
+    source_cfg = _source_config(registry, entry["source"], disabled_message="disabled source accepted")
     validate_provenance(entry["provenance"], source_cfg)
 
     artifact = resolve_artifact(root, entry["artifact_path"])
@@ -248,6 +253,11 @@ def audit_catalog(
     }
 
 
+def find_latest_snapshot(reuse_key: str, catalog: Path) -> dict[str, Any] | None:
+    matches = (entry for entry in _iter_ndjson(catalog) if entry.get("reuse_key") == reuse_key)
+    return max(matches, key=lambda entry: parse_observed_at(entry["observed_at"]), default=None)
+
+
 def latest_snapshot(
     *,
     reuse_key: str,
@@ -255,10 +265,10 @@ def latest_snapshot(
     catalog_path: Path | None = None,
 ) -> dict[str, Any]:
     catalog = catalog_path or (root / "data/input_ledger/snapshot_catalog.ndjson")
-    matches = [entry for entry in load_ndjson(catalog) if entry.get("reuse_key") == reuse_key]
-    if not matches:
+    latest = find_latest_snapshot(reuse_key, catalog)
+    if latest is None:
         raise LookupError(f"no accepted snapshot for reuse_key: {reuse_key}")
-    return max(matches, key=lambda entry: parse_observed_at(entry["observed_at"]))
+    return latest
 
 
 def append_entry(entry: dict[str, Any], catalog_path: Path = DEFAULT_CATALOG) -> None:

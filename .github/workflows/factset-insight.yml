@@ -1,4 +1,4 @@
-name: Collect and deliver FactSet Insight RSS
+name: Collect investment research RSS
 
 on:
   workflow_dispatch:
@@ -9,6 +9,7 @@ on:
       - main
     paths:
       - "scripts/factset_insight_monitor.py"
+      - "scripts/market_commentary_rss.py"
       - "scripts/factset_insight_delivery.py"
       - "scripts/snapshot_store.py"
       - "tests/test_factset_insight_monitor.py"
@@ -20,6 +21,7 @@ on:
   pull_request:
     paths:
       - "scripts/factset_insight_monitor.py"
+      - "scripts/market_commentary_rss.py"
       - "scripts/factset_insight_delivery.py"
       - "scripts/snapshot_store.py"
       - "tests/test_factset_insight_monitor.py"
@@ -229,3 +231,39 @@ jobs:
           git commit -m "data: acknowledge FactSet Insight delivery"
           git pull --rebase origin main
           git push
+
+  market-commentary:
+    needs: collect
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.sha || 'main' }}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Check public feeds and register changed metadata
+        run: |
+          set -euo pipefail
+          python -m unittest tests.test_factset_insight_monitor
+          failed=0
+          sources="$(python -m scripts.market_commentary_rss --list)"
+          for source in $sources; do
+            python -m scripts.market_commentary_rss "$source" || failed=1
+          done
+          python scripts/snapshot_store.py audit
+          if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
+            git add -f data/input_ledger/snapshot_catalog.ndjson
+            if test -d data/snapshots/market_commentary; then
+              git add -f data/snapshots/market_commentary
+            fi
+            if ! git diff --cached --quiet; then
+              git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "data: refresh market commentary RSS"
+              git push
+            fi
+          fi
+          exit "$failed"

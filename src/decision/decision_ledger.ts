@@ -4,15 +4,8 @@ import {
   DecisionReviewSchema,
   type DecisionSnapshot,
   DecisionSnapshotSchema,
+  TimestampSchema,
 } from "./decision_snapshot";
-
-const TimestampSchema = z
-  .string()
-  .min(1)
-  .refine(
-    (value) => Number.isFinite(Date.parse(value)),
-    "must be a parseable ISO-8601 timestamp",
-  );
 
 const CommitShaSchema = z
   .string()
@@ -24,6 +17,22 @@ export const DecisionSnapshotRefSchema = z
     commit: CommitShaSchema,
   })
   .strict();
+
+function requireMatchingSnapshot(
+  record: {
+    decision_id: string;
+    snapshot_ref: z.infer<typeof DecisionSnapshotRefSchema>;
+  },
+  ctx: z.RefinementCtx,
+): void {
+  if (record.snapshot_ref.decision_id !== record.decision_id) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["snapshot_ref", "decision_id"],
+      message: "snapshot reference must point to the same decision_id",
+    });
+  }
+}
 
 export const HumanDecisionRecordSchema = z
   .object({
@@ -39,15 +48,7 @@ export const HumanDecisionRecordSchema = z
     outcome_evaluation_plan_ref: z.string().min(1),
   })
   .strict()
-  .superRefine((record, ctx) => {
-    if (record.snapshot_ref.decision_id !== record.decision_id) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["snapshot_ref", "decision_id"],
-        message: "snapshot reference must point to the same decision_id",
-      });
-    }
-  });
+  .superRefine(requireMatchingSnapshot);
 
 export type HumanDecisionRecord = z.infer<typeof HumanDecisionRecordSchema>;
 
@@ -105,15 +106,7 @@ export const OutcomeEvaluationPlanSchema = z
     aggregate: AggregatePolicySchema,
   })
   .strict()
-  .superRefine((plan, ctx) => {
-    if (plan.snapshot_ref.decision_id !== plan.decision_id) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["snapshot_ref", "decision_id"],
-        message: "snapshot reference must point to the same decision_id",
-      });
-    }
-  });
+  .superRefine(requireMatchingSnapshot);
 
 export type OutcomeEvaluationPlan = z.infer<typeof OutcomeEvaluationPlanSchema>;
 
@@ -357,34 +350,15 @@ export const projectDecisionScorecard = (
   const actionDistribution = { buy: 0, add: 0, abstain: 0 };
   const proposalDistribution = { accepted: 0, overridden: 0 };
 
-  for (const entry of actual) {
-    actionDistribution[entry.decision.action] += 1;
-    proposalDistribution[entry.decision.proposal_disposition] += 1;
+  const policyOwner = actual[0]?.plan;
+  if (
+    policyOwner &&
+    actual.some(({ plan }) => !sameAggregatePolicy(policyOwner, plan))
+  ) {
+    throw new Error("actual decisions use incompatible aggregate policies");
   }
 
-  if (actual.length === 0) {
-    return {
-      metric_layer: "investment_outcome",
-      actual_decision_count: 0,
-      synthetic_excluded_count: syntheticExcluded,
-      resolved_count: 0,
-      unresolved_count: 0,
-      action_distribution: actionDistribution,
-      proposal_distribution: proposalDistribution,
-      weighted_delta: null,
-      weighted_downside: null,
-      verdict: "INSUFFICIENT_EVIDENCE",
-    };
-  }
-
-  const policyOwner = actual[0].plan;
-  for (const entry of actual.slice(1)) {
-    if (!sameAggregatePolicy(policyOwner, entry.plan)) {
-      throw new Error("actual decisions use incompatible aggregate policies");
-    }
-  }
-
-  if (policyOwner.aggregate.overlap_handling === "reject_same_target") {
+  if (policyOwner?.aggregate.overlap_handling === "reject_same_target") {
     const targets = new Set<string>();
     for (const entry of actual) {
       const target = entry.decision.execution_target_identifier;
@@ -396,34 +370,28 @@ export const projectDecisionScorecard = (
     }
   }
 
-  const resolved = actual.filter((entry) => entry.review !== undefined);
-  const totalWeight = resolved.reduce(
-    (sum, entry) => sum + entry.plan.aggregate.weight,
-    0,
-  );
-  const weightedDelta =
-    totalWeight === 0
-      ? null
-      : resolved.reduce(
-          (sum, entry) =>
-            sum +
-            (entry.review?.outcome.delta ?? 0) * entry.plan.aggregate.weight,
-          0,
-        ) / totalWeight;
-  const weightedDownside =
-    totalWeight === 0
-      ? null
-      : resolved.reduce(
-          (sum, entry) =>
-            sum +
-            (entry.review?.outcome.downside ?? 0) * entry.plan.aggregate.weight,
-          0,
-        ) / totalWeight;
+  let resolvedCount = 0;
+  let totalWeight = 0;
+  let deltaSum = 0;
+  let downsideSum = 0;
+  for (const { decision, plan, review } of actual) {
+    actionDistribution[decision.action] += 1;
+    proposalDistribution[decision.proposal_disposition] += 1;
+    if (!review) continue;
+    const { weight } = plan.aggregate;
+    resolvedCount += 1;
+    totalWeight += weight;
+    deltaSum += review.outcome.delta * weight;
+    downsideSum += review.outcome.downside * weight;
+  }
+  const weightedDelta = totalWeight === 0 ? null : deltaSum / totalWeight;
+  const weightedDownside = totalWeight === 0 ? null : downsideSum / totalWeight;
 
   let verdict: DecisionScorecard["verdict"] = "INSUFFICIENT_EVIDENCE";
   if (
-    resolved.length >= policyOwner.aggregate.minimum_resolved_decisions &&
-    weightedDelta !== null
+    policyOwner &&
+    weightedDelta !== null &&
+    resolvedCount >= policyOwner.aggregate.minimum_resolved_decisions
   ) {
     if (weightedDelta >= policyOwner.aggregate.positive_value_threshold) {
       verdict = "POSITIVE_VALUE";
@@ -440,8 +408,8 @@ export const projectDecisionScorecard = (
     metric_layer: "investment_outcome",
     actual_decision_count: actual.length,
     synthetic_excluded_count: syntheticExcluded,
-    resolved_count: resolved.length,
-    unresolved_count: actual.length - resolved.length,
+    resolved_count: resolvedCount,
+    unresolved_count: actual.length - resolvedCount,
     action_distribution: actionDistribution,
     proposal_distribution: proposalDistribution,
     weighted_delta: weightedDelta,

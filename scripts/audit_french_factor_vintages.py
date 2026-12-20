@@ -33,8 +33,7 @@ T_HURDLE = 3.0
 VINTAGE = "2020-08"
 VINTAGE_DATA_CUT = "2020-07"
 BASE = (
-    "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/"
-    "Data_Library/Historical_Archives/08%202020%20Update/ftp/"
+    "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/Historical_Archives/08%202020%20Update/ftp/"
 )
 SOURCES = {
     "ff3": BASE + "F-F_Research_Data_Factors_CSV.zip",
@@ -70,16 +69,12 @@ def load_module(path: Path, name: str) -> Any:
 
 
 def download_zip_csv(url: str) -> tuple[str, str, str]:
-    request = urllib.request.Request(
-        url, headers={"User-Agent": "investor2-research-audit/1.0"}
-    )
+    request = urllib.request.Request(url, headers={"User-Agent": "investor2-research-audit/1.0"})
     with urllib.request.urlopen(request, timeout=60) as response:
         payload = response.read()
     digest = hashlib.sha256(payload).hexdigest()
     with zipfile.ZipFile(io.BytesIO(payload)) as archive:
-        csv_members = [
-            name for name in archive.namelist() if name.lower().endswith(".csv")
-        ]
+        csv_members = [name for name in archive.namelist() if name.lower().endswith(".csv")]
         if len(csv_members) != 1:
             raise ValueError(f"expected one CSV in {url}, got {csv_members}")
         member = csv_members[0]
@@ -129,9 +124,7 @@ def normalized_header(value: str) -> str:
     return "".join(character.lower() for character in value if character.isalnum())
 
 
-def factor_series(
-    header: list[str], data: dict[str, list[float]], factor: str
-) -> list[tuple[str, float]]:
+def factor_series(header: list[str], data: dict[str, list[float]], factor: str) -> list[tuple[str, float]]:
     normalized = [normalized_header(value) for value in header]
     key = normalized_header(factor)
     try:
@@ -141,9 +134,7 @@ def factor_series(
     return [(month, values[position]) for month, values in sorted(data.items())]
 
 
-def six_portfolio_components(
-    header: list[str], data: dict[str, list[float]]
-) -> dict[str, list[float]]:
+def six_portfolio_components(header: list[str], data: dict[str, list[float]]) -> dict[str, list[float]]:
     if len(header) != 6:
         raise ValueError(f"expected six portfolio columns, got {header}")
     if any(len(values) != 6 for values in data.values()):
@@ -171,15 +162,11 @@ def reconstruct_from_2x3(
         smb_inv = avg(inv_row[:3]) - avg(inv_row[3:])
         output[month] = {
             "ff3_smb": smb_bm,
-            "ff3_hml": avg([bm_row[2], bm_row[5]])
-            - avg([bm_row[0], bm_row[3]]),
+            "ff3_hml": avg([bm_row[2], bm_row[5]]) - avg([bm_row[0], bm_row[3]]),
             "ff5_smb": avg([smb_bm, smb_op, smb_inv]),
-            "ff5_hml": avg([bm_row[2], bm_row[5]])
-            - avg([bm_row[0], bm_row[3]]),
-            "ff5_rmw": avg([op_row[2], op_row[5]])
-            - avg([op_row[0], op_row[3]]),
-            "ff5_cma": avg([inv_row[0], inv_row[3]])
-            - avg([inv_row[2], inv_row[5]]),
+            "ff5_hml": avg([bm_row[2], bm_row[5]]) - avg([bm_row[0], bm_row[3]]),
+            "ff5_rmw": avg([op_row[2], op_row[5]]) - avg([op_row[0], op_row[3]]),
+            "ff5_cma": avg([inv_row[0], inv_row[3]]) - avg([inv_row[2], inv_row[5]]),
         }
     return output
 
@@ -203,18 +190,14 @@ def reconstruction_audit(
     for name, (header, data, factor) in targets.items():
         official = dict(factor_series(header, data, factor))
         common = sorted(set(reconstructed) & set(official))
-        errors_bps = [
-            10_000.0 * (reconstructed[month][name] - official[month])
-            for month in common
-        ]
+        errors_bps = [10_000.0 * (reconstructed[month][name] - official[month]) for month in common]
         max_abs = max(abs(value) for value in errors_bps)
         result[name] = {
             "months": len(common),
             "start": common[0],
             "end": common[-1],
             "max_abs_rounding_error_bps": max_abs,
-            "mean_abs_rounding_error_bps": sum(abs(value) for value in errors_bps)
-            / len(errors_bps),
+            "mean_abs_rounding_error_bps": sum(abs(value) for value in errors_bps) / len(errors_bps),
             "pass_within_3bps_rounding_tolerance": max_abs <= 3.0 + 1e-12,
         }
     return result
@@ -226,9 +209,7 @@ def gate_snapshot(full: Any, late: Any, cost_25: Any) -> dict[str, bool]:
         "t_stat_ge_3": full.newey_west_t_stat_lag_6 >= T_HURDLE,
         "block_bootstrap_lower_gt_0": ci is not None and ci[0] > 0.0,
         "late_period_mean_gt_0": late.annualized_arithmetic_mean > 0.0,
-        "after_25bps_monthly_haircut_gt_0": (
-            cost_25.annualized_arithmetic_mean > 0.0
-        ),
+        "after_25bps_monthly_haircut_gt_0": (cost_25.annualized_arithmetic_mean > 0.0),
     }
 
 
@@ -257,28 +238,18 @@ def empirical_studies(
         split = len(rows) // 2
         full = suite.calculate_metrics(rows, bootstrap_seed=2306)
         late = suite.calculate_metrics(rows[split:], bootstrap_seed=2306)
-        cost_25 = suite.calculate_metrics(
-            suite.subtract_monthly_cost(rows, 25), bootstrap=False
-        )
+        cost_25 = suite.calculate_metrics(suite.subtract_monthly_cost(rows, 25), bootstrap=False)
         gates = gate_snapshot(full, late, cost_25)
 
         current_study = current["studies"][study["id"]]
         current_full = current_study["gross_results"]["full_oos"]
         current_late = current_study["gross_results"]["late_half"]
         current_cost = current_study["monthly_haircut_sensitivity_bps"]["25"]
-        current_gates = {
-            "t_stat_ge_3": current_full["newey_west_t_stat_lag_6"] >= T_HURDLE,
-            "block_bootstrap_lower_gt_0": (
-                current_full["block_bootstrap_95pct_mean_ci"] is not None
-                and current_full["block_bootstrap_95pct_mean_ci"][0] > 0.0
-            ),
-            "late_period_mean_gt_0": current_late["annualized_arithmetic_mean"]
-            > 0.0,
-            "after_25bps_monthly_haircut_gt_0": current_cost[
-                "annualized_arithmetic_mean"
-            ]
-            > 0.0,
-        }
+        current_gates = gate_snapshot(
+            suite.Metrics(**current_full),
+            suite.Metrics(**current_late),
+            suite.Metrics(**current_cost),
+        )
         studies[study["id"]] = {
             "paper": study["paper"],
             "implementation": study["implementation"],
@@ -296,12 +267,8 @@ def empirical_studies(
                 "REJECTED" if not all(gates.values()) else "NO_STATISTICAL_REJECTION"
             ),
             "point_in_time_factor_vintage": "PASS",
-            "point_in_time_security_level_rebuild": (
-                "NOT_EVALUATED_NO_SECURITY_LEVEL_PUBLIC_ARCHIVE"
-            ),
-            "historical_borrow_availability_and_cost": (
-                "NOT_EVALUATED_NO_BORROW_DATA_IN_SOURCE"
-            ),
+            "point_in_time_security_level_rebuild": ("NOT_EVALUATED_NO_SECURITY_LEVEL_PUBLIC_ARCHIVE"),
+            "historical_borrow_availability_and_cost": ("NOT_EVALUATED_NO_BORROW_DATA_IN_SOURCE"),
         }
     return studies
 
@@ -311,9 +278,7 @@ def build_report() -> dict[str, Any]:
         ROOT / "scripts" / "verify_paper_factor_suite.py",
         "factor_suite_for_vintage_audit",
     )
-    registry = json.loads(
-        (ROOT / "docs/research/paper_factor_registry.json").read_text(encoding="utf-8")
-    )
+    registry = json.loads((ROOT / "docs/research/paper_factor_registry.json").read_text(encoding="utf-8"))
 
     downloaded: dict[str, dict[str, Any]] = {}
     tables: dict[str, tuple[list[str], dict[str, list[float]]]] = {}
@@ -348,15 +313,8 @@ def build_report() -> dict[str, Any]:
         *tables["ff5"],
     )
 
-    reconstruction_pass = all(
-        item["pass_within_3bps_rounding_tolerance"]
-        for item in reconstruction.values()
-    )
-    changed = [
-        study_id
-        for study_id, result in studies.items()
-        if result["gate_result_changed_by_vintage"]
-    ]
+    reconstruction_pass = all(item["pass_within_3bps_rounding_tolerance"] for item in reconstruction.values())
+    changed = [study_id for study_id, result in studies.items() if result["gate_result_changed_by_vintage"]]
     rejected = [
         study_id
         for study_id, result in studies.items()

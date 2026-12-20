@@ -1,39 +1,17 @@
-# AlphaCrafter — Multi-Agentでクロスセクション戦略を組み立てる
+# AlphaCrafter：売買の判断を3段階に分ける
 
-**調査日**: 2026-08-24
+AlphaCrafterは、銘柄を比べる指標（ファクター）を作る、使う指標を選ぶ、保有比率を決める、の3段階を分ける。LLMに任せる判断と、コードで固定する制約を段階ごとに決めるのが設計の要点。[論文 v3（2026年12月1日）](https://arxiv.org/html/2605.05580v3)・[著者の実装](https://github.com/NJU-LINK/AlphaCrafter)
 
-**タイトル**: AlphaCrafter: A Full-Stack Multi-Agent Framework for Cross-Sectional Quantitative Trading  
-**公開**: arXiv, 2026-05  
-**お仕事の目的**: factor発見から選別、portfolio構築までを一つの制御可能なmulti-agent workflowへまとめる。  
-**解決したいお悩み**: agentを増やすだけでは、生成factorの品質、重複、再現性、risk constraint、実運用との整合性を管理できない。
+1. **Miner：指標を作る。** 株価や財務データから、銘柄ごとの将来リターンの差を説明しそうな候補を生成する。
+2. **Screener：指標を選ぶ。** 将来リターンとの相関（IC）、順位相関（Rank IC）、それぞれの時系列での安定性（ICIR、Rank ICIR）を見て、市場の状態に合う組み合わせを選ぶ。
+3. **Trader：保有比率を決める。** 選んだ指標から得たシグナルを、取引ルールとリスク制約に従ってポートフォリオに変換する。
 
-## エグゼクティブサマリー
+## どこまで実証したか
 
-AlphaCrafterは **Miner → Screener → Trader** の3段階で、factor生成・検証・戦略化を分離する。重要なのはagent数ではなく、各段階を明示的なpolicy、constraint、verificationを持つharnessで接続している点である。論文ではCSI 300とS&P 500を対象に、backtestに加えて2026-03-02〜2026-06-12のlive paper trading期間まで評価している。
+[論文の表1・2](https://arxiv.org/html/2605.05580v3#S3)はCSI 300とS&P 500で、過去データのバックテストと証券会社のAPIを使った模擬売買を分けて報告する。模擬売買は2026年3月2日〜6月12日（69・73取引日）。Claude Opus 4.6を使ったAlphaCrafterの年率換算リターンは順に10.70%・16.26%、最大ドローダウンは−8.21%・−9.53%。同じ条件でCSI 300のAlphaAgentは年率換算11.22%と高い一方、最大ドローダウンは−9.92%と深かった。
 
----
+模擬売買はモデルの学習データ期限より後だが、短期間の結果であり、実資金の運用成績とは別物。過去検証にはモデルが市場の結果を学習済みだった可能性があり、取引費用も単純化されている。[論文の制約](https://arxiv.org/html/2605.05580v3)
 
-## 論文を一緒に読みましょう
+## investor2で使うなら
 
-**arXiv**: https://arxiv.org/abs/2605.05580  
-**Code**: https://github.com/NJU-LINK/AlphaCrafter
-
-## パラダイムシフト
-
-「LLM agentが全部やる」のではなく、**生成する役、落とす役、portfolioへ変換する役**を分離し、その間の入出力契約を固定する。LLMの創造性はMinerへ寄せ、ScreenerとTraderで定量的制約を強くする。
-
-## ここがすごい。三つの特長
-
-1. **Factor Screening**: IC、RankIC、ICIR、RankICIRなど複数指標でfactorを評価する。  
-2. **Regime-Conditioned Selection**: 市場regimeに応じてfactor ensembleとstrategy hyperparametersを選ぶ。  
-3. **Backtest + Live Evaluation**: CSI 300とS&P 500でtraining / validation / backtesting / live tradingを時系列分割し、live phaseはbackbone modelのcutoff後に置く。
-
-## Gen 4 への効果
-
-- `generate → validate → select → portfolio` を独立moduleとして固定できる。
-- factor registryにIC系指標、turnover、regime、検証期間を持たせる設計に直結する。
-- 研究時のfactor codeと実運用時のportfolio logicを分けることで、LLMの揺らぎをproductionへ持ち込まない。
-
-## 実装で守ること
-
-論文自身も、backtestのtransaction costが抽象化され、historical backtestにはLLMのparametric knowledgeによるlook-ahead懸念が残ると明記している。`investor2` では固定PIT、walk-forward OOS、transaction cost、benchmark exposure、最大DDを同じ比較契約へ残す。
+取り入れるのは、指標の生成・選別と、保有比率の決定を別々に比較できる構造。各指標にはIC系指標、回転率、市場の状態、評価期間をひも付ける。比較では、各時点で入手できた情報だけを使い、時系列順の期間外評価、取引費用、ベンチマークへの感応度、最大ドローダウンを同じ条件にそろえる。[国内株での比較条件](../../research/contracts/alphacrafter_jquants_256.json)

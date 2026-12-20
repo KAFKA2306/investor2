@@ -25,7 +25,7 @@ DEFAULT_CLAIM_EVIDENCE = API / "claim-evidence.json"
 DEFAULT_DATA_OUTPUT = DATA / "repository-coverage.json"
 DEFAULT_API_OUTPUT = API / "repository-coverage.json"
 DEFAULT_CSV_OUTPUT = API / "repository-coverage.csv"
-DEFAULT_MARKDOWN_OUTPUT = ROOT / "docs" / "ark-big-ideas" / "repository-coverage.md"
+DEFAULT_MARKDOWN_OUTPUT = ROOT / "docs" / "ledger" / "ark-big-ideas" / "repository-coverage.md"
 UA = "investor2-ark-repository-coverage/1.0"
 
 

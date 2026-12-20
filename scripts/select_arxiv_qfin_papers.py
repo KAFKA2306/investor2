@@ -95,7 +95,13 @@ def classify_record(
         for name, terms in sorted(term_groups.items())
     }
 
+    evidence = [
+        {"dimension": group, "matched_terms": terms}
+        for group, terms in evidence_by_group.items()
+        if terms
+    ]
     if missing:
+        evidence.append({"dimension": "missing_required_metadata", "matched_terms": sorted(missing)})
         decision = "REJECT"
         reason_codes = ["MISSING_REQUIRED_METADATA"]
         priority_score = 0
@@ -126,14 +132,6 @@ def classify_record(
             for group in sorted(weights)
         )
 
-    evidence = [
-        {"dimension": group, "matched_terms": terms}
-        for group, terms in sorted(evidence_by_group.items())
-        if terms
-    ]
-    if missing:
-        evidence.append({"dimension": "missing_required_metadata", "matched_terms": sorted(missing)})
-
     return {
         "arxiv_id": record.get("arxiv_id"),
         "title": record.get("title"),
@@ -163,27 +161,19 @@ def classify_record(
 
 
 def build_summary(candidates: list[dict[str, Any]]) -> dict[str, Any]:
-    decisions = Counter(candidate["decision"] for candidate in candidates)
-    category_totals = Counter(
-        candidate["primary_category"] or "UNKNOWN" for candidate in candidates
-    )
     by_category: dict[str, Counter[str]] = defaultdict(Counter)
     for candidate in candidates:
-        category = candidate["primary_category"] or "UNKNOWN"
-        by_category[category][candidate["decision"]] += 1
+        by_category[candidate["primary_category"] or "UNKNOWN"][candidate["decision"]] += 1
 
+    totals: Counter[str] = Counter()
+    for counts in by_category.values():
+        totals.update(counts)
     return {
         "record_count": len(candidates),
-        "decision_counts": {
-            decision: decisions.get(decision, 0)
-            for decision in ("SELECT", "REVIEW", "REJECT")
-        },
-        "primary_category_counts": dict(sorted(category_totals.items())),
+        "decision_counts": {decision: totals[decision] for decision in DECISION_RANK},
+        "primary_category_counts": {category: counts.total() for category, counts in sorted(by_category.items())},
         "decision_counts_by_primary_category": {
-            category: {
-                decision: counts.get(decision, 0)
-                for decision in ("SELECT", "REVIEW", "REJECT")
-            }
+            category: {decision: counts[decision] for decision in DECISION_RANK}
             for category, counts in sorted(by_category.items())
         },
     }

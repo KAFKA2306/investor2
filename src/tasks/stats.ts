@@ -1,16 +1,18 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
-import yaml from "js-yaml";
 import {
   type CacheStatistics,
   CacheStatisticsSchema,
 } from "../shared/cache_statistics";
-import { ConfigSchema } from "../shared/schema";
+import { config } from "../shared/config";
 
-const config = ConfigSchema.parse(
-  yaml.load(readFileSync("config/default.yaml", "utf-8")),
-);
 const CACHE_ROOT_DIR = resolve(config.paths.data, "..");
+const GiB = 1024 ** 3;
+const SQLITE_FILES = [
+  ["market", "market_cache.sqlite", "📊 マーケットキャッシュ: "],
+  ["edinet", "edinet_cache.sqlite", "🏢 EDINET キャッシュ:    "],
+  ["yahoocache", "yahoo_cache.sqlite", "🌐 Yahoo! キャッシュ:    "],
+] as const satisfies readonly (readonly [keyof CacheStatistics["sqlite"], string, string])[];
 
 function formatBytes(bytes: number): string {
   if (bytes === 0) return "0 B";
@@ -18,10 +20,6 @@ function formatBytes(bytes: number): string {
   const sizes = ["B", "KB", "MB", "GB", "TB"];
   const i = Math.floor(Math.log(bytes) / Math.log(k));
   return `${parseFloat((bytes / k ** i).toFixed(2))} ${sizes[i]}`;
-}
-
-function getFileSize(path: string): number {
-  return statSync(path).size;
 }
 
 function getDirectorySize(dirPath: string): number {
@@ -37,41 +35,46 @@ function getDirectorySize(dirPath: string): number {
   return totalSize;
 }
 
-function getMarketDataStats(): CacheStatistics["marketData"] {
-  const jquantsDir = config.paths.data;
-  const stockListPath = resolve(jquantsDir, "raw_stock_list.csv");
-  const priceCsvPath = resolve(jquantsDir, "raw_stock_price.csv");
-  const finCsvPath = resolve(jquantsDir, "raw_stock_fin.csv");
-
-  const listData = readFileSync(stockListPath, "utf-8");
-  const stocks = Math.max(0, listData.split("\n").length - 2);
-
-  const priceData = readFileSync(priceCsvPath, "utf-8");
-  const lines = priceData.split("\n");
-  const priceRecords = Math.max(0, lines.length - 2);
-  let dateRange: { start: string; end: string } | null = null;
-  if (lines.length > 2) {
-    const firstLine = lines[1]?.split(",")[1] || "";
-    const lastLine = lines[lines.length - 2]?.split(",")[1] || "";
-    if (firstLine && lastLine) {
-      dateRange = { start: firstLine, end: lastLine };
-    }
+function csvRecordCount(csv: string): number {
+  let newlines = 0;
+  for (let at = csv.indexOf("\n"); at !== -1; at = csv.indexOf("\n", at + 1)) {
+    newlines += 1;
   }
+  return Math.max(0, newlines - 1);
+}
 
-  const finData = readFileSync(finCsvPath, "utf-8");
-  const finRecords = Math.max(0, finData.split("\n").length - 2);
+function getMarketDataStats(): CacheStatistics["marketData"] {
+  const stockListPath = resolve(config.paths.data, "raw_stock_list.csv");
+  const priceCsvPath = resolve(config.paths.data, "raw_stock_price.csv");
+  const finCsvPath = resolve(config.paths.data, "raw_stock_fin.csv");
 
-  const sizeBytes =
-    getFileSize(priceCsvPath) +
-    getFileSize(finCsvPath) +
-    getFileSize(stockListPath);
+  const stocks = csvRecordCount(readFileSync(stockListPath, "utf-8"));
+  const prices = readFileSync(priceCsvPath, "utf-8");
+  const priceRecords = csvRecordCount(prices);
+  let dateRange: CacheStatistics["marketData"]["dateRange"] = null;
+  if (priceRecords > 0) {
+    const firstBreak = prices.indexOf("\n");
+    const lastBreak = prices.lastIndexOf("\n");
+    const start = prices
+      .slice(firstBreak + 1, prices.indexOf("\n", firstBreak + 1))
+      .split(",")[1];
+    const end = prices
+      .slice(prices.lastIndexOf("\n", lastBreak - 1) + 1, lastBreak)
+      .split(",")[1];
+    if (start && end) dateRange = { start, end };
+  }
+  const finRecords = csvRecordCount(readFileSync(finCsvPath, "utf-8"));
+  const sizeBytes = [priceCsvPath, finCsvPath, stockListPath].reduce(
+    (size, path) => size + statSync(path).size,
+    0,
+  );
 
   return {
     stocks,
     priceRecords,
     finRecords,
     dateRange,
-    sizeGb: sizeBytes / (1024 * 1024 * 1024),
+    sizeGb: sizeBytes / GiB,
   };
 }
 
@@ -80,19 +83,13 @@ function getEdinetStats(): CacheStatistics["edinet"] {
   const cacheDbPath = config.paths.cacheFundamentalEdinet;
   const cacheContent = readFileSync(cacheDbPath, "utf-8");
 
-  const companyMatches = cacheContent.match(/"edinetCode":"[^"]+"/g) || [];
-  const companyCodes = new Set(
-    companyMatches.map((match) => match.match(/"([^"]+)"$/)?.[1]),
-  );
-  const documentMatches = cacheContent.match(/"docID":"[^"]+"/g) || [];
-  const documentIds = new Set(
-    documentMatches.map((match) => match.match(/"([^"]+)"$/)?.[1]),
-  );
+  const distinct = (pattern: RegExp) =>
+    new Set(Array.from(cacheContent.matchAll(pattern), (match) => match[1])).size;
 
   return {
-    companyCount: companyCodes.size,
-    documentCount: documentIds.size,
-    sizeGb: getDirectorySize(edinetDir) / (1024 * 1024 * 1024),
+    companyCount: distinct(/"edinetCode":"([^"]+)"/g),
+    documentCount: distinct(/"docID":"([^"]+)"/g),
+    sizeGb: getDirectorySize(edinetDir) / GiB,
   };
 }
 
@@ -104,16 +101,9 @@ function getSqliteStats(): CacheStatistics["sqlite"] {
     yahoocache: null,
   };
 
-  const sqliteFiles = [
-    { key: "market", path: "market_cache.sqlite" },
-    { key: "edinet", path: "edinet_cache.sqlite" },
-    { key: "yahoocache", path: "yahoo_cache.sqlite" },
-  ] as const;
-
-  for (const { key, path } of sqliteFiles) {
+  for (const [key, path] of SQLITE_FILES) {
     const fullPath = resolve(cacheDir, path);
-    if (!existsSync(fullPath)) continue;
-    stats[key] = { sizeGb: getFileSize(fullPath) / (1024 * 1024 * 1024) };
+    if (existsSync(fullPath)) stats[key] = { sizeGb: statSync(fullPath).size / GiB };
   }
 
   return stats;
@@ -129,12 +119,10 @@ export function collectStats(): CacheStatistics {
   const marketData = getMarketDataStats();
   const edinet = getEdinetStats();
   const sqlite = getSqliteStats();
-  const totalSizeGb =
-    marketData.sizeGb +
-    edinet.sizeGb +
-    (sqlite.market?.sizeGb || 0) +
-    (sqlite.edinet?.sizeGb || 0) +
-    (sqlite.yahoocache?.sizeGb || 0);
+  const totalSizeGb = SQLITE_FILES.reduce(
+    (total, [key]) => total + (sqlite[key]?.sizeGb ?? 0),
+    marketData.sizeGb + edinet.sizeGb,
+  );
 
   return CacheStatisticsSchema.parse({
     marketData,
@@ -167,7 +155,7 @@ function renderHuman(stats: CacheStatistics): void {
     );
   }
   console.log(
-    `  💾 容量:             ${formatBytes(stats.marketData.sizeGb * 1024 * 1024 * 1024)}`,
+    `  💾 容量:             ${formatBytes(stats.marketData.sizeGb * GiB)}`,
   );
   console.log("");
 
@@ -176,27 +164,22 @@ function renderHuman(stats: CacheStatistics): void {
   console.log(`  🏛️  カバー企業:         ${stats.edinet.companyCount} 社`);
   console.log(`  📄 企業文書:           ${stats.edinet.documentCount} 件`);
   console.log(
-    `  💾 容量:             ${formatBytes(stats.edinet.sizeGb * 1024 * 1024 * 1024)}`,
+    `  💾 容量:             ${formatBytes(stats.edinet.sizeGb * GiB)}`,
   );
   console.log("");
 
   console.log("⚡ キャッシュ (実行時)");
   console.log("─".repeat(70));
-  console.log(
-    `  📊 マーケットキャッシュ: ${stats.sqlite.market ? formatBytes(stats.sqlite.market.sizeGb * 1024 * 1024 * 1024) : "未生成"}`,
-  );
-  console.log(
-    `  🏢 EDINET キャッシュ:    ${stats.sqlite.edinet ? formatBytes(stats.sqlite.edinet.sizeGb * 1024 * 1024 * 1024) : "未生成"}`,
-  );
-  console.log(
-    `  🌐 Yahoo! キャッシュ:    ${stats.sqlite.yahoocache ? formatBytes(stats.sqlite.yahoocache.sizeGb * 1024 * 1024 * 1024) : "未生成"}`,
-  );
+  for (const [key, , label] of SQLITE_FILES) {
+    const cache = stats.sqlite[key];
+    console.log(`  ${label}${cache ? formatBytes(cache.sizeGb * GiB) : "未生成"}`);
+  }
   console.log("");
 
   console.log("📊 サマリー");
   console.log("─".repeat(70));
   console.log(
-    `  🎯 総容量:             ${formatBytes(stats.totalSizeGb * 1024 * 1024 * 1024)}`,
+    `  🎯 総容量:             ${formatBytes(stats.totalSizeGb * GiB)}`,
   );
   console.log(`  🕒 最終更新:           ${stats.lastUpdated}`);
   console.log(`  📍 キャッシュ位置:     ${CACHE_ROOT_DIR}`);

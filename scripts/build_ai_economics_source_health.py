@@ -15,6 +15,8 @@ DEFAULT_SOURCE = ROOT / "data" / "ark-big-ideas" / "ai-economics-source.json"
 DEFAULT_OUTPUT = ROOT / "api" / "v1" / "ark-big-ideas" / "ai-economics-source-health.json"
 UA = "investor2-ai-economics-source-health/1.0 github.com/KAFKA2306/investor2"
 
+SOURCE_FIELDS = ("theme", "authority_rule", "repository", "canonical_url", "raw_url", "manifest_url", "issue_url")
+
 
 def canonical_json(value: object) -> bytes:
     return (json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode()
@@ -30,18 +32,7 @@ def fetch_json(url: str) -> tuple[bytes, Any]:
 
 
 def build(source: dict[str, Any]) -> dict[str, Any]:
-    required = {
-        "schema_version",
-        "theme",
-        "authority_rule",
-        "repository",
-        "canonical_url",
-        "raw_url",
-        "manifest_url",
-        "issue_url",
-        "minimum_observation_count",
-    }
-    missing = required - source.keys()
+    missing = {"schema_version", "minimum_observation_count", *SOURCE_FIELDS} - source.keys()
     if missing:
         raise ValueError(f"source missing fields: {sorted(missing)}")
     if source["repository"] != "KAFKA2306/finAnalist":
@@ -60,13 +51,7 @@ def build(source: dict[str, Any]) -> dict[str, Any]:
 
     return {
         "schema_version": 1,
-        "theme": source["theme"],
-        "authority_rule": source["authority_rule"],
-        "repository": source["repository"],
-        "canonical_url": source["canonical_url"],
-        "raw_url": source["raw_url"],
-        "manifest_url": source["manifest_url"],
-        "issue_url": source["issue_url"],
+        **{field: source[field] for field in SOURCE_FIELDS},
         "live_check": "ok",
         "index_sha256": hashlib.sha256(index_raw).hexdigest(),
         "manifest_sha256": hashlib.sha256(manifest_raw).hexdigest(),

@@ -1,37 +1,41 @@
-# GitHub Pages 検証境界
+<a id="github-pages-検証境界"></a>
+# GitHub Pagesの公開を確認する
 
-GitHub Pages は研究結果を生成する場所ではなく、repository に存在する evidence を機械的に閲覧する projection とする。正準データは `docs/`、`data/`、`generated/`、`api/` の repository file であり、Pages manifest は deploy 時に再生成する派生物である。
+PRで分かるのは、変更した版で閲覧サイトを作って読めること。本番でその版が読めるかは、mainの配布後に別の検証で確かめます。
 
-## Build contract
+<a id="build-contract"></a>
 
-`scripts/build_pages_site.py` は canonical content roots を再帰走査し、`manifest.json` を生成する。テーマ名や個別研究を登録する allowlist は持たない。
+## Pagesに載るもの
 
-各 entry には path、category、module、media type、size、viewer、exact revision の GitHub source/raw URL を記録する。5 MB 以下の file は Pages artifact に mirror し、それを超える file は source-only として exact revision へリンクする。
+Pagesは研究を実行せず、リポジトリにある証拠を表示します。`scripts/build_pages_site.py` は `docs/`・`data/`・`generated/`・`api/` を走査し、研究ごとの登録なしで `manifest.json` を作ります。各項目にはパス、分類、モジュール、形式、容量、表示方法、対象コミットのGitHub閲覧・Raw URLが入ります。
 
-viewer は file type から決定する。
+5 MB以下のファイルはPagesへコピーし、それを超えるファイルは対象コミットの原本へ案内します。
 
-- JSON: formatted JSON
-- CSV / TSV: generic table preview
-- Markdown / text / log / YAML / TOML / XML / SQL: text
-- image: image preview
-- HTML / PDF: embedded preview
-- その他または mirror threshold 超過: source/download link
+| ファイル | 表示 |
+| --- | --- |
+| JSON | 整形済みJSON |
+| CSV・TSV | 表 |
+| Markdown・テキスト・ログ・YAML・TOML・XML・SQL | テキスト |
+| 画像 | 画像プレビュー |
+| HTML・PDF | 埋め込みプレビュー |
+| その他・5 MB超 | 原本またはダウンロードへのリンク |
 
-## Pull Request candidate
+<a id="pull-request-candidate"></a>
 
-`Build and deploy modular evidence browser` workflow は変更 commit から `_site` を生成し、次を検証する。
+## PRで変更した版を確認する
 
-- synthetic test で、新しい module/file が UI や workflow の個別変更なしに manifest へ追加される
-- manifest revision が candidate commit と一致する
-- manifest path が重複しない
-- manifest に記録した mirrored file がすべて実在する
-- `docs` / `data` / `generated` / `api` の各 canonical root が discovery 対象になっている
-- HTTP 経由で index、manifest、revision、JS、CSS、代表 artifact を取得できる
+[Build and deploy modular evidence browser](../../.github/workflows/pages.yml) は対象コミットから `_site` を作ります。
 
-検証証拠は `pages-candidate-validation-<commit SHA>` artifact に保存する。Pull Request の合否には production URL を使わない。
+- 新しいモジュールやファイルが、画面やワークフローを変更せず一覧に入ることをテストします。
+- `manifest.json` の版が対象コミットと一致し、4つの対象フォルダを含み、パスの重複がなく、コピー対象のファイルがすべて存在することを確かめます。
+- 作ったサイトをHTTPで開き、トップ、`manifest.json`、`revision.json`、JS、CSS、代表ファイルを取得します。
 
-## main deployment
+結果は `pages-candidate-validation-<commit SHA>` に保存します。PRの合否はこの結果で判断します。
 
-main の Pages deploy 成功後、`Verify deployed GitHub Pages` workflow が production を polling する。`revision.json` と `manifest.json` の revision が deploy 対象 commit と一致し、generic frontend と代表 mirrored artifact が実際に取得できた場合だけ release verification を成功とする。
+<a id="main-deployment"></a>
 
-検証証拠は `pages-production-validation-<commit SHA>` artifact に保存する。merge と release は別状態として扱う。
+## 本番で配布した版を確認する
+
+mainの配布が成功したら、[Verify deployed GitHub Pages](../../.github/workflows/live-pages-smoke.yml) が本番を確認します。`revision.json` と `manifest.json` が配布対象コミットと一致し、画面と代表ファイルを取得できたときに成功とします。
+
+結果は `pages-production-validation-<commit SHA>` に保存します。本番公開を判断するときはこちらを開きます。

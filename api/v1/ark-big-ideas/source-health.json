@@ -31,19 +31,21 @@
       ]
     },
     {
-      "bytes": 125203,
-      "canonical_url": "https://github.com/KAFKA2306/semiconductor-earnings-model/blob/main/api/v1/ai-infrastructure/index.json",
+      "bytes": 158029,
+      "canonical_url": "https://github.com/KAFKA2306/semiconductor-earnings-model/blob/main/dbt/models/marts/mart_ai_infrastructure_observations.sql",
       "current_repo": "KAFKA2306/semiconductor-earnings-model",
       "issue_url": "https://github.com/KAFKA2306/semiconductor-earnings-model/issues/132",
       "json_type": "object",
       "live_check": "ok",
       "logical_repo": "ai-infrastructure",
-      "raw_url": "https://raw.githubusercontent.com/KAFKA2306/semiconductor-earnings-model/main/api/v1/ai-infrastructure/index.json",
-      "sha256": "e2bfe424fa499d658e9fc0215bfbb7ad953636940185e13c2f62194043003a2c",
+      "raw_url": "https://kafka2306.github.io/semiconductor-earnings-model/api/v1/ai-infrastructure/index.json",
+      "sha256": "bba37581216a925ede0561d39122ae6e0f2732053dc533f440efc54a2f0f8c19",
       "status": "ready",
       "theme": "AI Infrastructure",
       "top_level_keys": [
+        "cloud_cash_flow",
         "comparison_rule",
+        "investment_evidence",
         "observations",
         "schema_version"
       ]
@@ -57,7 +59,7 @@
       "live_check": "ok",
       "logical_repo": "ai-consumer",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/finAnalist/main/api/v1/ai-consumer/metrics.json",
-      "sha256": "f2722e8de131d61b27b4a4198751521bc1da513f621b52eb9075e2abe4579c5e",
+      "sha256": "d05b23a723c5679b9b26631f989c19174c173546e051e96e91266218f82849d4",
       "status": "ready",
       "theme": "AI Consumer Operating System",
       "top_level_keys": [
@@ -75,7 +77,7 @@
       "live_check": "ok",
       "logical_repo": "multiomics",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/multiomics/main/api/v1/multiomics/index.json",
-      "sha256": "e8e63cb252c04a822196812e485643360d06b5260bfe4f8e59efbbf41fe378d1",
+      "sha256": "5de1ea6ea453f0fec4076c0ce3775826e9f2146d42e4fe30c049fca21fcec726",
       "status": "ready",
       "theme": "Multiomics",
       "top_level_keys": [
@@ -90,7 +92,7 @@
       ]
     },
     {
-      "bytes": 11000,
+      "bytes": 11490,
       "canonical_url": "https://github.com/KAFKA2306/uranium/blob/main/api/v1/nuclear-power/status-events-2026.json",
       "current_repo": "KAFKA2306/uranium",
       "issue_url": "https://github.com/KAFKA2306/uranium/issues/5",
@@ -98,7 +100,7 @@
       "live_check": "ok",
       "logical_repo": "nuclear-power",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/uranium/main/api/v1/nuclear-power/status-events-2026.json",
-      "sha256": "6032ad314a3507523bc9d87ccc6880a1799903c81be7d723641d2cfb9cf34f89",
+      "sha256": "e5d987390fd50091e6e8201bcf531610fdd0ba30dba27f4b71a0d0f14692b2d2",
       "status": "ready",
       "theme": "Distributed Energy / Nuclear",
       "top_level_keys": [
@@ -137,7 +139,7 @@
       "live_check": "ok",
       "logical_repo": "autonomous-vehicles",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/autonomous-vehicles/main/api/v1/autonomous-vehicles/index.json",
-      "sha256": "d8c16216e4aa559242df7b55e359374f43b40b9afb9e5cfe17953d7ccac888b4",
+      "sha256": "4c0c220871060a396fb303f2dcda067643842f522a2840ce42084d79164a67e9",
       "status": "ready",
       "theme": "Autonomous Vehicles",
       "top_level_keys": [
@@ -167,7 +169,7 @@
       "live_check": "ok",
       "logical_repo": "bitcoin-treasury",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/mstr/main/api/v1/bitcoin-treasury/index.json",
-      "sha256": "c07e721c866b5637d10d25a755059fc1caaa313215f7b3cf06fb292a67a75532",
+      "sha256": "8081251e18736160e4e8d29d0d40a9e2f4576d1d0706553c40603b7051fa1224",
       "status": "ready",
       "theme": "Bitcoin / Treasury",
       "top_level_keys": [
@@ -212,7 +214,7 @@
       "live_check": "ok",
       "logical_repo": "tokenized-assets",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/fx/main/api/v1/tokenized-assets/issuer.json",
-      "sha256": "236f2a185a1d96cabb6b1ba42000cd5bb10acf60f69f6799f9f9e427a16177fe",
+      "sha256": "6b538b8bcc4fcb5575a87dd282660660e7bae76761ff78d5bbdf47e7506e13e7",
       "status": "ready",
       "theme": "Tokenized Assets",
       "top_level_keys": [
@@ -254,7 +256,7 @@
       "live_check": "ok",
       "logical_repo": "factory",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/factory/main/api/v1/robotics/records.json",
-      "sha256": "02a7c4c67033b6c1549e3e189cb65948d322d1974ae5b5da1773a3a427a8b518",
+      "sha256": "892b94ce53785197730b26f4d8ef8757e3f23cb1763c499ae1bf049feaaa8b3a",
       "status": "ready",
       "theme": "Robotics",
       "top_level_keys": [
@@ -271,7 +273,7 @@
       "live_check": "ok",
       "logical_repo": "autonomous-logistics",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/autonomous-logistics/main/api/v1/autonomous-logistics/events.json",
-      "sha256": "25916ee9b49a9f0af319b9d8a5bde790d9c0fe851f5d0c3d221aedadd54b9a0d",
+      "sha256": "39e757d38a9ce00f7ddaaa7205f5264229e9433a4a3559f92344ea4aeb778a97",
       "status": "ready",
       "theme": "Autonomous Logistics",
       "top_level_keys": [
@@ -280,7 +282,7 @@
       ]
     },
     {
-      "bytes": 316091,
+      "bytes": 320424,
       "canonical_url": "https://github.com/KAFKA2306/trahist/blob/main/api/v1/space-launches/launches.json",
       "current_repo": "KAFKA2306/trahist",
       "issue_url": "https://github.com/KAFKA2306/trahist/issues/9",
@@ -288,7 +290,7 @@
       "live_check": "ok",
       "logical_repo": "space-launches",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/trahist/main/api/v1/space-launches/launches.json",
-      "sha256": "017a5c403f6ee49c69931a06d71a0f165f04a33fb06d9fbd970775dd031e3143",
+      "sha256": "cb152833d94b79793b942cf851b1fc323d1bb68e09bc68b81d65822901cba947",
       "status": "ready",
       "theme": "Reusable Rockets",
       "top_level_keys": [
@@ -297,7 +299,7 @@
       ]
     },
     {
-      "bytes": 2688,
+      "bytes": 2686,
       "canonical_url": "https://github.com/KAFKA2306/etf/blob/main/data/ark-views/latest.json",
       "current_repo": "KAFKA2306/etf",
       "issue_url": "https://github.com/KAFKA2306/etf/issues/9",
@@ -305,7 +307,7 @@
       "live_check": "ok",
       "logical_repo": "ark-etf-holdings",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/etf/main/data/ark-views/latest.json",
-      "sha256": "d08d409df9184a9f8e11808914041cecdf6f7f4ce856ad667f774be29618c670",
+      "sha256": "ad3812d4ccfad0381f676fa6402b4f97c8d7dab254e8058f4ab74fb907b2f9cd",
       "status": "accumulating",
       "theme": "ARK Portfolio Exposure",
       "top_level_keys": [

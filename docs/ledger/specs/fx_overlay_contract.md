@@ -1,74 +1,27 @@
-# FX overlay contract
+# USD/JPYの追加エクスポージャーを決める
 
-Issue: #252
+**いまの保有資産が持つドルへの感応度を先に計算し、為替取引では追加分だけを決める。** QQQなどを為替ポジションとして二重に数えない。計算の正本は [`src/decision/fx_overlay.ts`](../../../src/decision/fx_overlay.ts)、公開先は [`api/v1/portfolio/fx-overlay.json`](../../../api/v1/portfolio/fx-overlay.json)。finBIもこの出力を読み、独自に計算し直さない。[課題 #252](https://github.com/KAFKA2306/investor2/issues/252)
 
-`src/decision/fx_overlay.ts` is the canonical repository-local calculation boundary for portfolio-level USD/JPY overlay decisions.
+## 何を入力にするか
 
-## Authority
+- 保有資産の時価と資産ごとの実質ドル比率から、取引前のドルエクスポージャーを求める。
+- スワップは証券会社の実績を使う。政策金利差、銀行の目標レート、ストラテジストの予想は代用しない。売り側の実績がなければ、負の追加エクスポージャーは評価できない。
+- CFTCのポジション偏りはドル買いの上限を下げるためだけに使う。期待収益や売買方向は変えない。時系列の評価には、判断時点で利用できたデータだけを使う。
 
-- Existing USD exposure is calculated from position market value and each asset's USD economic exposure before any FX overlay is added.
-- FX is represented only as incremental USD exposure. QQQ or other USD assets are not re-added as FX positions.
-- Realized broker swap is an explicit input. Policy-rate spreads, bank target prices, and strategist forecasts are not accepted as carry substitutes or optimizer inputs.
-- CFTC crowding can reduce the admissible USD-long risk budget. It does not modify expected FX return and cannot create a long/short signal by itself.
-- Point-in-time availability is enforced in walk-forward evaluation. Training observations or crowding data unavailable at the decision timestamp make the result `UNVERIFIED`.
-- Missing short-side realized swap makes negative overlay evaluation `UNVERIFIED`; there is no silent policy-rate fallback.
-- `test_fixture` evidence can exercise deterministic logic but can produce only `TEST_ONLY`, never `VERIFIED`.
+## 追加量をどう決めるか
 
-## Published API
+ドル買い・売りを別々に連続量として最適化する。追加量、合計のドル比率、必要証拠金、期待ショートフォール、CFTCによるドル買い上限の範囲で平均・分散の最適点を選ぶ。0倍・0.5倍・1倍・2倍・3倍は比較用。実行不能な案は上限値に置き換えず、その理由を返す。
 
-Canonical publication path:
+## 公開出力の読み方
 
-`api/v1/portfolio/fx-overlay.json`
+スキーマは `investor2.fx-overlay.v1`。公開先は状態が変わっても同じ。
 
-This file is the public machine-readable FX overlay artifact for downstream consumers such as `KAFKA2306/finBI`. Consumers should read this artifact directly and must not maintain a second hand-authored copy of the same result.
+| 状態 | 意味 |
+| --- | --- |
+| `VERIFIED` | 保有資産と観測値が実データで、出典・判断時点など必須条件を満たす |
+| `TEST_ONLY` | 計算は成功したが試験用データを含む。実運用の判断には使わない |
+| `UNVERIFIED` | 必須の出典、時点、スワップ、リスクまたは設定が不足・不整合。公開値はスキーマ版、状態、理由のみ |
 
-The artifact uses the same `investor2.fx-overlay.v1` result union as `src/decision/fx_overlay.ts`:
+計算結果には現在・追加・合計のドル量、ヘッジ比率と過剰ヘッジの有無、必要証拠金と余力を含む。評価欄には未使用期間の年率収益・ボラティリティ・Sharpe・Sortino・最大下落率・期待ショートフォール・最悪期間、為替・スワップ・資金調達・取引費用の年率寄与、追証・強制決済・回転率、固定倍率案との比較、出典を含む。
 
-- `VERIFIED`: publish the calculated result only when every production input and provenance/PIT gate passes.
-- `TEST_ONLY`: permitted for deterministic test evidence, but never as a production recommendation.
-- `UNVERIFIED`: publish only `schema_version`, `status`, and a concrete `reason`; do not publish invented numeric defaults.
-
-When the canonical production inputs become available, update this same path from the canonical calculation output. Do not create a second portfolio/FX API path for compatibility.
-
-## Output
-
-Schema version: `investor2.fx-overlay.v1`
-
-The calculation returns one of:
-
-- `VERIFIED`: every position and observation is marked real and all provenance/PIT checks pass.
-- `TEST_ONLY`: deterministic execution succeeded but at least one input is a test fixture.
-- `UNVERIFIED`: required provenance, timing, swap, risk, or configuration data is missing or inconsistent.
-
-A verified/test-only result contains:
-
-- current USD exposure
-- recommended incremental USD exposure
-- recommended total USD exposure
-- hedge ratio and over-hedge flag
-- margin requirement and remaining configured headroom
-- OOS CAGR, volatility, Sharpe, Sortino, max drawdown, expected shortfall, worst period
-- annualized FX, carry, funding-cost, and transaction-cost contributions
-- margin-call / forced-liquidation counts and turnover
-- fixed 0x / 0.5x / 1x / 2x / 3x baselines, with infeasible baselines reported rather than clamped
-- unique source references for portfolio and market/carry observations
-
-`finBI` should consume this output contract. It must not reimplement the optimizer or rebuild a second FX/carry authority.
-
-## Optimization
-
-Incremental exposure is a continuous scalar. The optimizer solves the one-dimensional mean-variance optimum separately for long and short overlay legs and applies hard bounds from:
-
-- incremental exposure limits
-- total portfolio USD-exposure limits
-- initial-margin usage
-- overlay expected-shortfall budget
-- CFTC USD-long crowding reduction
-
-The selected exposure is therefore not restricted to fixed leverage buckets. Fixed 0x / 0.5x / 1x / 2x / 3x values are comparison baselines only.
-
-## Production evidence
-
-#251 owns the canonical realized Rakuten FX swap/margin evidence. #252 must consume that evidence; it must not copy a current swap value into a second ledger or backfill unavailable history with a constant/synthetic series.
-
-Until #251 materializes a sufficiently long daily realized swap series and the actual portfolio position snapshot is supplied as canonical inputs, repository logic can be verified but a live portfolio recommendation remains `UNVERIFIED`.
+実運用には [#251の楽天FX日次実績](https://github.com/KAFKA2306/investor2/issues/251) と実際の保有資産の取得時点を固定したデータが必要。スワップの現在値を過去へ埋め戻さず、入力が揃うまで公開出力は `UNVERIFIED` とする。

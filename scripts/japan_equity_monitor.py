@@ -125,10 +125,10 @@ def parse_yahoo_chart(payload: dict[str, Any]) -> list[Observation]:
 
 
 def _previous_observation(observations: list[Observation], target: date) -> Observation:
-    matches = [row for row in observations if row.observed_date <= target]
-    if not matches:
-        raise ValueError(f"No observation at or before {target.isoformat()}")
-    return matches[-1]
+    for row in reversed(observations):
+        if row.observed_date <= target:
+            return row
+    raise ValueError(f"No observation at or before {target.isoformat()}")
 
 
 def _return_pct(latest: Observation, prior: Observation) -> float:

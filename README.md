@@ -1,6 +1,8 @@
 # AAARTS — 投資仮説を反証可能にする研究基盤
 
-**文書の正本：** [研究・仕様・論文の台帳](docs/ledger/README.md)。研究データと実行結果は元の正準フォルダで管理する。
+投資仮説を立て、何が起きたら棄却するかを先に決める研究基盤です。その判断時点で使えたデータだけで、比較対象・取引コスト・未使用期間での成績を確かめ、採否の根拠をたどれるようにします。
+
+研究結果は[公開ダッシュボード](https://kafka2306.github.io/investor2/)、調査を始めるなら[仮説探索](docs/ledger/research/hypothesis-lab.md)、仕様を探すなら[文書台帳](docs/ledger/README.md)を開いてください。研究データと実行結果はそれぞれの正本に残します。
 
 [![Quality Gates](https://github.com/KAFKA2306/investor2/actions/workflows/quality.yml/badge.svg)](https://github.com/KAFKA2306/investor2/actions/workflows/quality.yml)
 [![Validate and deploy dashboard](https://github.com/KAFKA2306/investor2/actions/workflows/pages.yml/badge.svg)](https://github.com/KAFKA2306/investor2/actions/workflows/pages.yml)
@@ -52,91 +54,49 @@
 
 <!-- paper-family-frontier:end -->
 
+## 仮説から投資判断まで
 
-`investor2` は、投資仮説・point-in-time evidence・OOS検証・判断記録を一つの追跡可能な流れで扱う研究repositoryです。
+一次資料を使って反証条件を決め、当時のデータで仮説を評価する。判断前の根拠は Decision Snapshot、結果が出た後の振り返りは Decision Review に残す。[投資判断の流れ](docs/ledger/architecture/canonical-investment-flow.md)
 
-**バックテストの好成績だけでは採用しません。** 仮説と反証条件を先に固定し、その時点で利用可能だったデータ、比較対象、取引コスト、OOS結果、判断理由まで再実行可能な証拠として残します。
-
-公開ダッシュボード: https://kafka2306.github.io/investor2/
-
-## Canonical flow
-
-```text
-一次情報 / revision固定データ
-  -> input ledger / snapshot
-  -> hypothesis + falsifiers
-  -> point-in-time dataset
-  -> OOS / baseline / ablation / costs
-  -> reproducible evidence
-  -> Decision Snapshot
-  -> 人間の投資判断
-  -> Decision Review
-```
-
-正準仕様: [Canonical investment flow](docs/ledger/architecture/canonical-investment-flow.md)
-
-## Commands
+## 手元で動かす
 
 ```bash
-task setup               # locked dependencies + prek
-task check               # canonical non-mutating quality gate
-task analytics:check     # canonical evidence -> Spark -> disposable Iceberg projection
-task analytics:dbt       # canonical research -> deterministic dbt funnel -> disposable DuckDB marts
-task run:newalphasearch  # frozen real-data hypothesis validation
-task dashboard:dev       # local evidence dashboard
+task setup              # 固定された依存関係と prek を導入
+task check              # ファイルを変更せずに確認
+task analytics:check    # 分析表を再生成できるか検証（終了時に削除）
+task analytics:dbt      # 決定論的 dbt ファネルと DuckDB マートを検証
+task run:newalphasearch # 固定した実データで仮説を検証
+task dashboard:dev      # ローカルでダッシュボードを開く
 ```
 
-実行入口は `Taskfile.yml` を正準とします。別名CLIや並行pipelineは、実際の運用コストを下げる場合を除いて追加しません。
+実行入口は `Taskfile.yml` にまとめる。
 
 ### Spark / Iceberg analytical projection
 
-外部snapshot、仮説、OOS結果、benchmark contractを横断比較するため、正準JSON/NDJSONから **Apache Spark → Apache Iceberg** のローカル分析projectionを再構築できます。
+保存版・仮説・未使用期間の成績・比較条件をSQLで比べるなら、[分析表を残す手順](docs/ledger/analytics/README.md#run)を使う。`task analytics:check` は再生成の検証用で、終了時に分析表を削除する。Spark が JSON/NDJSON から Iceberg の `research.evidence.*` を生成し、正本へは書き戻さない。
 
-```text
-canonical research evidence
-  -> Spark
-  -> Iceberg research.evidence.*
-  -> cross-run analysis
-```
+## 採用を判断する条件
 
-Icebergは正本ではありません。projectionからcanonical ledgerへ書き戻さず、必要なときに `task analytics:check` で再生成します。詳細は [docs/ledger/analytics/README.md](docs/ledger/analytics/README.md) を参照してください。
+- **評価前**：その時点で入手できた情報を使い、仮説・比較対象・棄却条件を先に決める。出典の版・取得条件・対象期間・単位・ハッシュを残す。
+- **評価時**：未使用の期間（OOS）で、基準との比較、要素を外した比較、売買コスト込みの成績を確かめる。該当する戦略では、損益・シャープレシオ・最大下落率・ベータと相関・回転率とエクスポージャー・ベンチマークとの差・検証した資金規模も見る。
+- **評価後**：棄却した仮説も残す。`candidate` や Decision Snapshot の対象になったことは、売買推奨を意味しない。
 
-## Research rules
+## 目的別の入口
 
-- future informationを混ぜない。
-- 結果を見る前に仮説・比較対象・失敗条件を固定する。
-- source revision / query / period / unit / hash を追跡可能にする。
-- OOS、baseline、ablation、取引コストを直接検証する。
-- 良い結果だけでなく、棄却された仮説も結果として保存する。
-- `candidate` やDecision Snapshot eligibilityを売買推奨とみなさない。
-
-投資戦略では、該当する場合に after-cost return/P&L、Sharpe、maximum drawdown、beta/correlation、turnover/exposure、benchmark comparison、tested capital scale を直接評価します。
-
-## Main surfaces
-
-| 目的 | 正準入口 |
+| やりたいこと | 開く場所 |
 | --- | --- |
-| 研究全体を見る | [Evidence & Evolution Dashboard](https://kafka2306.github.io/investor2/) |
-| 仮説探索 | [Hypothesis Lab](docs/ledger/research/hypothesis-lab.md) |
-| 入力→検証→判断 | [Canonical investment flow](docs/ledger/architecture/canonical-investment-flow.md) |
-| 判断時点の固定 | [Decision ledger](docs/ledger/decision-ledger/README.md) |
-| Alpha探索手順 | [Alpha discovery runbook](docs/ledger/specs/alpha_discovery_runbook.md) |
-| OOS判定 | [Time-tested alpha policy](docs/ledger/specs/time_tested_alpha_policy.md) |
-| 外部snapshot | [External snapshot store](docs/ledger/specs/external_snapshot_store.md) |
-| repository運用 | [AGENTS.md](AGENTS.md) |
+| 研究結果を読む | [公開ダッシュボード](https://kafka2306.github.io/investor2/) |
+| 仮説を探す | [仮説探索](docs/ledger/research/hypothesis-lab.md) |
+| 入力から判断までの正本を探す | [投資判断の流れ](docs/ledger/architecture/canonical-investment-flow.md) |
+| 判断時点の根拠を残す | [判断台帳](docs/ledger/decision-ledger/README.md) |
+| 超過収益の候補を探す | [探索手順](docs/ledger/specs/alpha_discovery_runbook.md) |
+| 未使用期間で判定する | [OOS判定の方針](docs/ledger/specs/time_tested_alpha_policy.md) |
+| 外部データの取得時点を固定する | [外部スナップショット](docs/ledger/specs/external_snapshot_store.md) |
+| リポジトリの作業規約を読む | [AGENTS.md](AGENTS.md) |
 
 ## EDINET-Bench
 
-`industry_prediction` は公式test splitを持たないため、正式評価では固定manifestを使用します。
-
-- manifest: `data/benchmarks/industry_prediction_frozen_split.json`
-- source revision / Parquet SHA-256 / row countを固定
-- developmentとfrozen evaluationを決定論的に分離
-- source driftやmanifest不整合ではfail closed
-
-## Positioning
-
-このrepositoryは研究・検証基盤です。未実証のalpha性能や将来収益を主張しません。価値は、研究結果を疑い、再実行し、どの証拠からどの判断に至ったかを後から反証できる状態にあります。
+`industry_prediction` の公式公開版にはテスト用の分割がない。正式評価は `data/benchmarks/industry_prediction_frozen_split.json` でデータの版・Parquet の SHA-256・行数を固定し、開発用と評価用を決まった手順で分ける。出典や分割の定義が一致しなければ評価を止める。
 
 ## Ontology
 

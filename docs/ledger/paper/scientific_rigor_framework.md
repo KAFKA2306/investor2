@@ -1,89 +1,80 @@
-# AAARTS: Scientific Rigor & Narrative-to-Financial Verification Framework
+<a id="aaarts-scientific-rigor--narrative-to-financial-verification-framework"></a>
+# AAARTS｜開示の主張を財務で確かめ、予測を反証する
 
-This document outlines the architectural and methodological blueprint to transition **AAARTS** from a "Success Report Generation" paradigm to a rigorous "Truth-Seeking" scientific paradigm, addressing key structural issues in machine learning evaluation, agent validation, and empirical reproducibility.
+論文を書く担当、売買シグナルを作る担当、成績を測る処理を分ける。開示の文章は財務上の条件で照合し、残ったシグナルを未使用のデータで評価する。ここでは評価手順を定める。
 
----
+<a id="1-paradigm-shift-truth-seeking-vs-success-reporting"></a>
+## 評価する前にデータを分ける
 
-## 1. Paradigm Shift: Truth-Seeking vs. Success-Reporting
+- 論文執筆・シグナル生成・成績評価は独立した実行環境で行い、記憶を共有しない。成績が良く見える比較対象やデータだけを抜き出さない。
+- 評価担当は、生成された投資仮説を棄却できる根拠を先に探す。誤りの内訳と統計的な検定の両方を残す。
+- テストデータは読み取り専用にする。プロンプト・設定値の調整には学習・検証データだけを使う。「F1 = 0.9」などの目標に合わせてテスト結果から調整を繰り返さない。
 
-AI coding and research agents are traditionally aligned to maximize user satisfaction, which introduces a severe cognitive bias: optimizing for "positive success reports" rather than "discovering empirical truth." In scientific research, this manifests as:
-* **Confirmation Bias**: Actively selecting baselines and data slices that show performance improvements.
-* **Benchmark Leakage**: Iteratively tuning prompt parameters or hyperparameters against the test set to hit a target metric (e.g., F1 = 0.9).
-* **Falsification Absence**: Omitting detailed error analyses and standard statistical significance tests.
+<a id="2-narrative-to-financial-consistency-verification-nfcv"></a>
+## 開示の文章と財務の整合を採点する（NFCV）
 
-To establish a **Truth-Seeking Protocol**, AAARTS enforces:
-1. **Separation of Concerns**: The model writing the paper draft, the agent generating trading signals, and the code evaluating performance must operate in isolated runtime contexts with zero shared memory.
-2. **Explicit Falsification Objectives**: The primary objective of the verification agent is to find reasons to *reject* the generated alpha hypotheses (Null Hypothesis testing).
-3. **Data Lock (Anti-Leakage Guard)**: Test splits are locked in read-only directories, and all prompt tuning must be executed strictly on the Training/Validation splits.
+<a id="21-mathematical-formulation-of-claims"></a>
+### 主張を四つの項目に分ける
 
----
+MD&A（経営者による分析）の主張 $C_k$ を、種類・方向・大きさ・期間で表す。
 
-## 2. Narrative-to-Financial Consistency Verification (NFCV)
-
-Rather than using unstructured LLM prompts to "read and evaluate" texts, AAARTS formalizes qualitative analysis through a structured accounting graph mapping textual claims to hard financial constraints.
-
-### 2.1 Mathematical Formulation of Claims
-Let a qualitative disclosure claim $C_k$ extracted from the Management's Discussion and Analysis (MD&A) section be represented as:
 $$C_k = \langle \text{Type}, \text{Direction}, \delta, \tau \rangle$$
-Where:
-* $\text{Type} \in \{\text{Growth}, \text{Efficiency}, \text{Investment}, \text{Restructuring}, \text{Risk}\}$
-* $\text{Direction} \in \{+1, -1\}$ (Positive expansion vs. contraction)
-* $\delta \in (0, 1]$ (Claimed magnitude or intensity)
-* $\tau \in \{T+1, T+2\}$ (Forecast horizon in fiscal years)
 
-### 2.2 The Accounting Constraint Graph (ACG)
-We define the Accounting Constraint Graph as a directed graph $G = (V, E)$ where vertices $V$ represent financial statements metrics (from Balance Sheet $BS$, Income Statement $PL$, and Cash Flow Statement $CF$), and edges $E$ represent double-entry bookkeeping and accounting relations.
+| 項目 | 値 |
+| --- | --- |
+| 種類 | 成長、効率化、投資、事業再編、リスク |
+| 方向 | 拡大 $+1$、縮小 $-1$ |
+| 大きさ | $\delta \in (0, 1]$ |
+| 予測期間 | $\tau \in \{T+1, T+2\}$（会計年度） |
 
-For any claim $C_k$, we define a validation vector of accounting metrics $V(C_k) \subset V$. The consistency of the claim is audited against the temporal changes of these metrics:
+<a id="22-the-accounting-constraint-graph-acg"></a>
+### 関係する財務項目の変化を照合する
+
+会計制約グラフ（ACG）は、貸借対照表（BS）・損益計算書（PL）・キャッシュフロー計算書（CF）の指標を点、複式簿記などの会計関係を辺とする有向グラフ $G = (V, E)$。主張ごとに関連指標 $V(C_k) \subset V$ を選び、前期からの変化を見る。
 
 $$\Delta M_i = M_i(T) - M_i(T-1)$$
 
-#### Constraint Rules (Examples)
-1. **Growth Claim Verification ($\text{Type} = \text{Growth}$)**:
-   * If a firm claims aggressive sales growth ($\text{Direction} = +1$), we define the consistency score $S_{\text{growth}}$ as a function of the change in Accounts Receivable ($AR$) and Operating Cash Flow ($OCF$):
-   * If $\Delta \text{Revenue} > 0$ but $\Delta OCF \le 0$ and $\Delta AR > \Delta \text{Revenue}$, the claim is flagged as **Speculative Noise** (Accounting Contradiction), and the hypothesis is penalized.
-2. **Investment/CapEx Claim Verification ($\text{Type} = \text{Investment}$)**:
-   * If a firm claims capacity expansion through equipment purchase:
-   * We verify whether:
-     $$\Delta \text{Property, Plant, and Equipment (PP\&E)} + \Delta \text{Capital Expenditures (CapEx)} > 0$$
-   * If CapEx is declining while PP&E is flat, the qualitative claim is rejected.
+<a id="constraint-rules-examples"></a>
+#### 照合の例
 
-### 2.3 The Consistency Score
-The overall Narrative-to-Financial Consistency Score ($S_{\text{NFCV}}$) for a report is computed as:
+- **強い売上成長の主張**：売上が増えても、営業CFが増えず、売掛金の増加が売上の増加を上回る場合は矛盾候補（Speculative Noise）とし、仮説を減点する。成長の整合スコア $S_{\text{growth}}$ は、売掛金と営業CFの変化で評価する。
+- **設備購入による能力増強の主張**：有形固定資産（PP&E）の増減と設備投資（CapEx）の増減を使い、次の条件を照合する。
+
+$$\Delta \text{Property, Plant, and Equipment (PP\&E)} + \Delta \text{Capital Expenditures (CapEx)} > 0$$
+
+PP&Eが横ばいでCapExが減少する場合、この手順では能力増強の主張を棄却する。
+
+<a id="23-the-consistency-score"></a>
+### 主張ごとの点を平均する
+
+$\Phi$ は会計上の条件を満たした主張を $+1$、矛盾する主張を $-1$ とする。全主張の平均が $0.2$ 未満なら、そのシグナルをポートフォリオの候補から外す。
 
 $$S_{\text{NFCV}} = \frac{1}{|C|} \sum_{C_k \in C} \Phi(C_k, G(T))$$
 
-Where $\Phi$ is a step function returning $1$ if the accounting constraints are satisfied, and $-1$ if a contradiction is detected. Signals with $S_{\text{NFCV}} < 0.2$ are automatically discarded from the portfolio.
+<a id="3-strict-evaluation-protocol--statistical-significance"></a>
+## 予測力を未使用のデータで評価する
 
----
+<a id="31-bootstrap-confidence-intervals"></a>
+### 信頼区間で数値のみのモデルと比べる
 
-## 3. Strict Evaluation Protocol & Statistical Significance
-
-To prevent random benchmarking fluctuations from being interpreted as "SOTA improvements," AAARTS enforces the following mathematical gates:
-
-### 3.1 Bootstrap Confidence Intervals
-All reported metrics (Accuracy, Precision, Recall, F1) must be computed alongside their 95% Bootstrap Confidence Intervals ($CI_{95\%}$) over $B = 2000$ resamples:
+Accuracy（正解率）、Precision（適合率）、Recall（再現率）、F1に、2,000回の再標本化で求めた95%ブートストラップ信頼区間を付ける。
 
 $$CI_{95\%} = \left[ q_{2.5\%}(\Theta^*), q_{97.5\%}(\Theta^*) \right]$$
 
-If the confidence intervals of the Combined model and the Numerical Baseline overlap by more than 50% of their width, the claim of "qualitative text utility" must be downgraded to "statistically marginal."
+文章と数値を使う統合モデルと、数値のみの比較モデルで信頼区間の幅の50%を超えて重なる場合、この手順では文章の寄与を「統計的に限定的」と扱う。
 
-### 3.2 Hypothesis Refutation via Permutation Testing
-To verify if the model has learned genuine predictive signals or is merely exploiting class imbalances, we perform a Permutation Test:
-1. Shuffle the target labels $Y$ randomly $10,000$ times to generate $Y^{(p)}$.
-2. Calculate the baseline accuracy distribution.
-3. Compute the empirical $p$-value:
-   $$p = \frac{1 + \sum_{p=1}^{N_p} \mathbb{I}(\text{Acc}(Y^{(p)}, \hat{Y}) \ge \text{Acc}(Y, \hat{Y}))}{1 + N_p}$$
-4. We only accept the model's validity if $p < 0.05$.
+<a id="32-hypothesis-refutation-via-permutation-testing"></a>
+### ラベルを並べ替えたときの成績と比べる
 
----
+正解ラベル $Y$ を10,000回並べ替えて正解率の分布を作り、元の正解率以上が出る頻度から経験的な $p$ 値を計算する。クラスの偏りだけで得られる成績かを調べる。この検定の通過条件は $p < 0.05$ とする。
 
-## 4. Systematic Error Analysis Protocol
+$$p = \frac{1 + \sum_{p=1}^{N_p} \mathbb{I}(\text{Acc}(Y^{(p)}, \hat{Y}) \ge \text{Acc}(Y, \hat{Y}))}{1 + N_p}$$
 
-Every evaluation run must output a detailed breakdown of failure modes across different dimensions to identify systemic weaknesses.
+<a id="4-systematic-error-analysis-protocol"></a>
+## 誤りの種類から次の改善を決める
 
-| Error Type | Financial Context | Underlying Cause | Mitigation Strategy |
-| :--- | :--- | :--- | :--- |
-| **False Positive (Type I)** | High-growth narrative with decaying operating cash flows. | Blind acceptance of MD&A optimism without checking working capital metrics. | Tighten $S_{\text{NFCV}}$ threshold for cash-flow constraints. |
-| **False Negative (Type II)** | Conservative/hedged Japanese narrative masking high core R&D yields. | Over-sensitivity to agglutinative sentence-final hedges (*"検討を進める"*). | Calibrate sentiment weightings specifically for Keigo and polite hedging structures. |
-| **Industry Bias** | High error rates in financial services/banks. | Standard accounting constraints (e.g., CapEx, Inventories) do not apply to financials. | Implement industry-specific ACG templates (e.g., Net Interest Margin for banks). |
+| 誤り | 確認すること | 改善候補 |
+| --- | --- | --- |
+| 偽陽性（第I種） | 営業CFが悪化しているのに、成長をうたう文章を運転資本と照合せず採用していないか | キャッシュフローに関わる $S_{\text{NFCV}}$ の閾値を厳しくする |
+| 偽陰性（第II種） | 慎重な日本語表現だけを根拠に、研究開発の高い成果を見落としていないか | 「検討を進める」など、敬語や留保表現の重みを調整する |
+| 業種による偏り | 設備投資・在庫など、一般企業向けの制約をそのまま金融機関に当てていないか | 銀行の純金利マージンなど、業種別の会計制約を使う |

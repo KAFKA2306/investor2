@@ -1,17 +1,7 @@
-# CryptoTrade — on-chain / off-chain反省型暗号資産trading
+# CryptoTrade：直近の取引を振り返る暗号資産エージェント
 
-**タイトル**: A Reflective LLM-based Agent to Guide Zero-shot Cryptocurrency Trading  
-**公開**: arXiv, 2024  
-**目的**: on-chainデータとoff-chain情報を統合し、過去の売買結果をreflectionへ戻すLLM trading agentを評価する。
+CryptoTradeは、ブロックチェーン上のデータとニュースを読み、買う・売る・保有を続けるかを日次で提案する。直近1週間の入力、判断、収益を振り返り、次の判断に使う情報の優先度を見直す。[原著 v2、§2](https://arxiv.org/html/2407.09546v2#S2)（初版2024年）
 
-## 一次情報
+論文は2023年のBTC・ETH・SOLを、上昇・横ばい・下落の期間に分けて比較した。BTCでは、GPT-4版は買い持ちに対し、上昇期は26.35%対39.66%、下落期は−11.72%対−15.61%。下落は抑えたが、上昇も取り逃した。[原著 v2、§3・表2](https://arxiv.org/html/2407.09546v2#S3)
 
-- arXiv: https://arxiv.org/abs/2407.09546
-
-## 代表能力
-
-CryptoTradeは暗号資産のon-chainデータとニュース等のoff-chain signalを統合し、過去の取引結果をreflectionとして次の意思決定へ反映する。
-
-## investor2での比較契約
-
-LongFinanceQAとは別familyとして扱う。論文の暗号資産・期間・baseline・cost semanticsをIssue #51で固定し、同一条件でAAARTS側representativeとafter-cost trading performanceを直接比較する。日本株256銘柄benchmarkへ無理に変換しない。
+investor2では、金融の質問応答を測るLongFinanceQAや日本株256銘柄の評価とは分ける。[Issue #51](https://github.com/KAFKA2306/investor2/issues/51)で暗号資産・期間・比較対象・取引費用を固定し、AAARTSと費用控除後の成績を直接比べる。

@@ -1,0 +1,89 @@
+{
+  "article_count": 10,
+  "articles": [
+    {
+      "article_id": "https://insight.factset.com/pjm-finds-diminishing-respite-as-shoulder-season-prices-reach-record-highs",
+      "article_url": "https://insight.factset.com/pjm-finds-diminishing-respite-as-shoulder-season-prices-reach-record-highs",
+      "author": "Zachary Koverman",
+      "guid": "https://insight.factset.com/pjm-finds-diminishing-respite-as-shoulder-season-prices-reach-record-highs",
+      "published_at": "2026-11-26T19:23:12Z",
+      "title": "PJM Finds Diminishing Respite as Shoulder-Season Prices Reach Record Highs"
+    },
+    {
+      "article_id": "https://insight.factset.com/the-permian-basin-reliability-plan-status-of-the-765-kv-transmission-line-proceedings",
+      "article_url": "https://insight.factset.com/the-permian-basin-reliability-plan-status-of-the-765-kv-transmission-line-proceedings",
+      "author": "leo.kelser@factset.com (Leo Kelser)",
+      "guid": "https://insight.factset.com/the-permian-basin-reliability-plan-status-of-the-765-kv-transmission-line-proceedings",
+      "published_at": "2026-11-26T19:23:12Z",
+      "title": "The Permian Basin Reliability Plan: Status of the 765 kV Transmission Line Proceedings"
+    },
+    {
+      "article_id": "https://insight.factset.com/recovery-period-comparing-the-effects-of-slowdowns-in-technology-investment",
+      "article_url": "https://insight.factset.com/recovery-period-comparing-the-effects-of-slowdowns-in-technology-investment",
+      "author": "insight@factset.com (Edward McCormick)",
+      "guid": "https://insight.factset.com/recovery-period-comparing-the-effects-of-slowdowns-in-technology-investment",
+      "published_at": "2026-11-26T19:23:13Z",
+      "title": "Recovery Period: Comparing the Effects of Slowdowns in Technology Investment"
+    },
+    {
+      "article_id": "https://insight.factset.com/total-nonfarm-payrolls-for-october-2026-are-projected-to-rise-by-65000",
+      "article_url": "https://insight.factset.com/total-nonfarm-payrolls-for-october-2026-are-projected-to-rise-by-65000",
+      "author": "media_request@factset.com (John Butters)",
+      "guid": "https://insight.factset.com/total-nonfarm-payrolls-for-october-2026-are-projected-to-rise-by-65000",
+      "published_at": "2026-11-26T19:23:14Z",
+      "title": "Total Nonfarm Payrolls for October 2026 Are Projected to Rise By 65,000"
+    },
+    {
+      "article_id": "https://insight.factset.com/24/5-trading-what-it-is-why-its-coming-and-what-it-means-for-your-data-stack",
+      "article_url": "https://insight.factset.com/24/5-trading-what-it-is-why-its-coming-and-what-it-means-for-your-data-stack",
+      "author": "Matthew Timberlake",
+      "guid": "https://insight.factset.com/24/5-trading-what-it-is-why-its-coming-and-what-it-means-for-your-data-stack",
+      "published_at": "2026-12-01T16:51:40Z",
+      "title": "24/5 Trading: What It Is, Why It’s Coming, and What It Means for Your Data Stack"
+    },
+    {
+      "article_id": "https://insight.factset.com/dc-cost-trends-how-operators-tool-efficiency-to-manage-market-headwinds",
+      "article_url": "https://insight.factset.com/dc-cost-trends-how-operators-tool-efficiency-to-manage-market-headwinds",
+      "author": "insight@factset.com (FactSet Insight)",
+      "guid": "https://insight.factset.com/dc-cost-trends-how-operators-tool-efficiency-to-manage-market-headwinds",
+      "published_at": "2026-12-02T21:23:33Z",
+      "title": "D&C Cost Trends: How Operators Tool Efficiency to Manage Market Headwinds"
+    },
+    {
+      "article_id": "https://insight.factset.com/total-nonfarm-payrolls-for-november-2026-are-projected-to-rise-by-90000",
+      "article_url": "https://insight.factset.com/total-nonfarm-payrolls-for-november-2026-are-projected-to-rise-by-90000",
+      "author": "media_request@factset.com (John Butters)",
+      "guid": "https://insight.factset.com/total-nonfarm-payrolls-for-november-2026-are-projected-to-rise-by-90000",
+      "published_at": "2026-12-03T15:15:43Z",
+      "title": "Total Nonfarm Payrolls for November 2026 Are Projected to Rise By 90,000"
+    },
+    {
+      "article_id": "https://insight.factset.com/u.s.-etf-monthly-summary-november-2026-results",
+      "article_url": "https://insight.factset.com/u.s.-etf-monthly-summary-november-2026-results",
+      "author": "risk.acl@factset.com (Lois Gregson)",
+      "guid": "https://insight.factset.com/u.s.-etf-monthly-summary-november-2026-results",
+      "published_at": "2026-12-04T15:03:44Z",
+      "title": "U.S. ETF Monthly Summary: November 2026 Results"
+    },
+    {
+      "article_id": "https://insight.factset.com/are-industry-analysts-overestimating-sp-500-eps-for-2027",
+      "article_url": "https://insight.factset.com/are-industry-analysts-overestimating-sp-500-eps-for-2027",
+      "author": "media_request@factset.com (John Butters)",
+      "guid": "https://insight.factset.com/are-industry-analysts-overestimating-sp-500-eps-for-2027",
+      "published_at": "2026-12-04T17:53:20Z",
+      "title": "Are Industry Analysts Overestimating S&P 500 EPS For 2027?"
+    },
+    {
+      "article_id": "https://insight.factset.com/analysts-continue-to-increase-eps-estimates-for-sp-500-companies-for-q4",
+      "article_url": "https://insight.factset.com/analysts-continue-to-increase-eps-estimates-for-sp-500-companies-for-q4",
+      "author": "media_request@factset.com (John Butters)",
+      "guid": "https://insight.factset.com/analysts-continue-to-increase-eps-estimates-for-sp-500-companies-for-q4",
+      "published_at": "2026-12-07T16:59:59Z",
+      "title": "Analysts Continue to Increase EPS Estimates for S&P 500 Companies for Q4"
+    }
+  ],
+  "feed_title": "FactSet Insight",
+  "schema_version": "investor2.factset-insight-feed.v1",
+  "source": "FactSet Insight",
+  "source_feed_url": "https://insight.factset.com/rss.xml"
+}

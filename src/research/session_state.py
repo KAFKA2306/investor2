@@ -95,30 +95,15 @@ def add_session_tilt(
     vol_col = f"cc_vol_ewma_{half_life}"
     tilt_col = f"session_tilt_{half_life}"
 
-    pieces: list[pd.DataFrame] = []
-    for _, group in out.groupby("Ticker", observed=True, sort=False):
-        item = group.copy()
-        item[spread_col] = (
-            item["session_spread"]
-            .ewm(
-                halflife=half_life,
-                adjust=False,
-                min_periods=min_periods,
-            )
-            .mean()
-        )
-        item[vol_col] = (
-            item["log_r_close_to_close"]
-            .ewm(
-                halflife=half_life,
-                adjust=False,
-                min_periods=min_periods,
-            )
-            .std(bias=False)
-        )
-        item[tilt_col] = item[spread_col] / item[vol_col].replace(0.0, np.nan)
-        pieces.append(item)
-    return pd.concat(pieces, ignore_index=True)
+    out = out.dropna(subset=["Ticker"]).reset_index(drop=True)
+    if out.empty:
+        raise ValueError("No objects to concatenate")
+    groups = out.groupby("Ticker", observed=True, sort=False)
+    settings = {"halflife": half_life, "adjust": False, "min_periods": min_periods}
+    out[spread_col] = groups["session_spread"].ewm(**settings).mean().droplevel(0)
+    out[vol_col] = groups["log_r_close_to_close"].ewm(**settings).std(bias=False).droplevel(0)
+    out[tilt_col] = out[spread_col] / out[vol_col].replace(0.0, np.nan)
+    return out
 
 
 def annualized_session_summary(

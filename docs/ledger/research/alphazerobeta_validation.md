@@ -1,53 +1,39 @@
-# AlphaZeroBeta — AAARTS independent validation contract
+<a id="alphazerobeta--aaarts-independent-validation-contract"></a>
+# AlphaZeroBeta｜相関ペナルティの効果を独立に確かめる
 
-## Decision
+<a id="decision"></a>
+**2024年の固定銘柄・未使用2区間では仮説を棄却。** 相関ペナルティを入れても、費用控除後のSharpeは改善せず、相関の絶対値も採用基準を超えました。[検証結果](results/alphazerobeta_2024/SUMMARY.md)はこの銘柄・期間での結論です。[論文と同じデータでの再現](alphazerobeta-paper-reproduction.md)とは分けます。
 
-`AlphaZeroBeta: Deep Reinforcement Learning for Market-Neutral Portfolios` (Belyakov, arXiv:2607.18001v1) is accepted into AAARTS as a **pre-registered hypothesis**, not as an accepted alpha strategy.
+## 採用を決める条件
 
-The first question is narrower than “does the paper reproduce?”: **does the paper's central mechanism survive an independent, point-in-time, after-cost test on locally available data?**
+<a id="evidence-boundary"></a>
+[事前登録](../../../data/hypothesis_lab/hypotheses/alphazerobeta_market_neutral_v1.json)に従い、相関ペナルティ `lambda_corr=0.5` と、外した `lambda_corr=0` を、同じ銘柄・期間・モデル・シード・費用で比較します。
 
-## Verified source facts
+- 学習・調整に使っていない6か月区間が2つ以上必要です。未使用区間が重なる、または比較する日付が違う場合は停止します。GPUで1区間を実行できても、実行可能性の確認までです。
+- 費用は片道15 bps・借株料年100 bpsを主条件とし、事前に定めた費用の幅でも結果を見ます。リターンは凍結した入力と保存した重みからCPUで再計算します。
+- 相関の絶対値が0.15以下で、ペナルティなしより小さく、費用控除後Sharpeが高いことが採用条件です。ネットの絶対値は1e-6以下、グロスは数値誤差を除き1以下。全条件を通れば `confirm`、2区間未満なら `feasibility_only`。
+- 当時の指数構成を確認できなければ、固定した銘柄だけの結果と明示し、その条件も満たせなければ実行可能性の確認に留めます。
 
-The paper defines a dollar-neutral action projection (`sum(w)=0`, gross exposure `<=1`), a reward combining risk-adjusted benchmark-relative return, rolling benchmark correlation, and L1 turnover, and a CNN-GRU policy trained with Recurrent PPO. The main hyperparameters are `lambda_corr=0.5`, `lambda_turnover=0.001`, `gamma=0.99`, `GAE=0.95`, PPO clip `0.20`, learning rate `3e-4`, 10 PPO epochs, a 100-observation agent window, and a 60-business-day volatility/correlation window.
+<a id="verified-source-facts"></a>
+## 原著で固定した設定
 
-Its reported protocol uses 36 months of training, 6 months of validation, and a non-overlapping 6-month test window, advancing six months at a time and resetting network weights each fold. The paper evaluates 22 test folds spanning 2014–2024 and nine RL initializations per fold.
+[Belyakov, arXiv:2607.18001v1](https://arxiv.org/abs/2607.18001v1) はネット投資額をゼロ、グロスを1以下にし、報酬にリスク調整後の超過収益、ベンチマーク相関、L1売買回転を使います。
 
-The paper also states that its complete code and licensed Bloomberg-dependent data cannot be redistributed. Therefore AAARTS must distinguish **independent mechanism replication** from **exact paper replication**.
+| 項目 | 設定 |
+| --- | --- |
+| 報酬 | 相関の係数0.5、回転の係数0.001。ボラティリティと相関は60営業日 |
+| 学習 | CNN–GRU、Recurrent PPO。gamma 0.99、GAE 0.95、clip 0.20、学習率3e-4、10エポック、観測窓100 |
+| 時系列 | 学習36か月、検証6か月、未使用の評価6か月。6か月ずつ進め、区間ごとに重みを初期化。原著の2014〜2024年は22区間、各9初期化 |
 
-The checked source boundary is materialized at `docs/research/data/alphazerobeta_arxiv_2607_18001_2026-08-22.json` so the hypothesis does not depend on chat memory.
+原著の全コードや契約データは再配布されません。使えるデータで仕組みを確かめる範囲は[出典と利用条件の記録](../../research/data/alphazerobeta_arxiv_2607_18001_2026-08-22.json)に残しています。
 
-## AAARTS implementation
+<a id="aaarts-implementation"></a>
+<a id="local-commands"></a>
+## 手元のデータで実行する
 
-Canonical hypothesis: `data/hypothesis_lab/hypotheses/alphazerobeta_market_neutral_v1.json`.
+GPUを使うのはPPOの学習だけです。入力の固定、区間の設定、モデル構築、集計はCPU。ポジション制約と報酬は [alphazerobeta.py](../../../src/research/alphazerobeta.py) にあり、`numpy`、`pandas`、`torch` を使います。
 
-The implementation is split at the actual compute boundary:
-
-```text
-local frozen prices + benchmark
-  -> scripts/alphazerobeta_prepare.py              # CPU
-  -> prepared .npz + manifest                      # frozen input
-  -> walk-forward contract / model construction    # CPU
-  -> scripts/alphazerobeta_train.py --device cuda  # GPU-only optimization
-  -> weight artifact + fold result
-  -> scripts/alphazerobeta_evaluate.py             # CPU audit
-  -> scripts/alphazerobeta_compare.py              # CPU confirmation gate
-  -> compare lambda_corr=0.5 vs lambda_corr=0
-  -> confirm / reject / remain feasibility-only
-```
-
-`src/research/alphazerobeta.py` owns the reusable projection, reward, walk-forward, model, and evaluation primitives. The code intentionally uses only dependencies already present in the repository (`numpy`, `pandas`, `torch`) rather than adding a second RL framework.
-
-## Evidence boundary
-
-A one-fold GPU run is **only a feasibility gate**. It proves that the local RTX-class execution path can construct, optimize, and evaluate the model without leaving the approved worker boundary. It does not confirm the hypothesis.
-
-A confirmatory result requires at least two untouched 6-month test folds, an identical `lambda_corr=0` ablation, frozen input hashes, and the pre-registered cost sensitivity. If point-in-time constituent membership cannot be established, the result must remain explicitly caveated or feasibility-only.
-
-`alphazerobeta_compare.py` fails closed on mismatched dates or overlapping test folds and recomputes after-cost returns from the frozen dataset and weight artifacts. A `confirm` verdict requires all pre-registered gates; fewer than two fold pairs can only produce `feasibility_only`.
-
-## Local commands
-
-Prepare a frozen dataset from existing local CSVs:
+1. 手元の価格・指数CSVから分析用入力を固定します。
 
 ```bash
 PYTHONPATH=. uv run python scripts/alphazerobeta_prepare.py \
@@ -58,7 +44,7 @@ PYTHONPATH=. uv run python scripts/alphazerobeta_prepare.py \
   --output cache/alphazerobeta/jp32.npz
 ```
 
-GPU fold (executed by the OpenClaw autonomous supervisor through the repository worktree):
+2. 1区間のGPU学習を実行します。対照は同じコマンドに `--lambda-corr 0` を加え、出力先を分けます。
 
 ```bash
 PYTHONPATH=. uv run python scripts/alphazerobeta_train.py \
@@ -70,9 +56,7 @@ PYTHONPATH=. uv run python scripts/alphazerobeta_train.py \
   --output docs/research/results/alphazerobeta_gpu_fold0.json
 ```
 
-The required ablation uses the identical command with `--lambda-corr 0` and a separate output path.
-
-CPU readback/audit:
+3. 各重みの成績をCPUで再計算します。
 
 ```bash
 PYTHONPATH=. uv run python scripts/alphazerobeta_evaluate.py \
@@ -81,7 +65,7 @@ PYTHONPATH=. uv run python scripts/alphazerobeta_evaluate.py \
   --output docs/research/results/alphazerobeta_gpu_fold0.audit.json
 ```
 
-After at least two untouched primary/ablation fold pairs exist, run the locked comparison:
+4. 未使用の2区間以上で、主設定と対照がそろってから比較します。
 
 ```bash
 PYTHONPATH=. uv run python scripts/alphazerobeta_compare.py \
@@ -91,12 +75,5 @@ PYTHONPATH=. uv run python scripts/alphazerobeta_compare.py \
   --output docs/research/results/alphazerobeta_comparison.json
 ```
 
-## OpenClaw boundary
-
-The authoritative execution contract is `KAFKA2306/agent-resources/docs/docs/openclaw-local-worker.md`. The GPU task is expressed as an open GitHub Issue. The autonomous supervisor selects the Issue, creates an isolated worktree/branch from the current default branch, runs OpenCode against the local llama.cpp provider, executes repository validation, commits and pushes validated changes, opens or updates the canonical PR, verifies CI against the exact PR head SHA, merges with that expected SHA, and removes the merged head branch/worktree.
-
-The coding process itself remains confined to the selected worktree and has no arbitrary external-network access. GitHub credentials and GitHub API read/write belong to the supervisor, not the coding sandbox. Branch protection and repository-specific required checks must not be bypassed.
-
-The AlphaZeroBeta Issue must therefore fail closed if its required frozen market inputs are unavailable from the worktree-visible local input path defined by the supervisor/repository contract. It must not fetch substitute data from the public network, silently change the universe, weaken the pre-registered gates, or claim paper replication from a different dataset.
-
-Merge and release remain separate states. This research task has no inferred production release: after the evidence PR is merged, the run ends unless the repository already defines a relevant release/deploy contract.
+<a id="openclaw-boundary"></a>
+実行には固定した市場データが必要です。見つからなければ停止し、代替データや変更した採用条件で同じ検証として扱いません。旧OpenClaw経路は[廃止済み](https://github.com/KAFKA2306/agent-resources/commit/28c05dfabf624a7796b1bead2c0fde7436a8409e)。データやGitHub権限は実行側の既存契約に従い、実証結果の統合と本番公開は別に扱います。

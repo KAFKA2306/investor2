@@ -1,110 +1,54 @@
-# J-Quants → Hugging Face canonical pipeline
+<a id="j-quants--hugging-face-canonical-pipeline"></a>
+# J-Quantsの取得とHugging Faceへの配布
 
-## Purpose
+<a id="purpose"></a>
+<a id="official-constraints"></a>
 
-`KAFKA2306/investor2` owns the deterministic acquisition and validation boundary for J-Quants API v2. The workflow uses GitHub Actions for execution and Hugging Face Trusted Publishers/OIDC for publication only when external distribution is separately authorized.
+**J-Quantsから取得して内容を確かめるところまでが既定。取得データの外部配布は、別途許諾がある場合だけ行う。** 個人向けJ-Quants APIは私的利用向けで、取得データを第三者が閲覧できる形で配ることや、そのデータを使うアプリを提供することには制限がある。[個人向け利用規約](https://jpx-jquants.com/ja/termsofservice)・[FAQ](https://jpx-jquants.com/ja)・[J-Quants Proの利用条件](https://pro.jpx-jquants.com/termsofservice)
 
-Canonical workflow: `.github/workflows/jquants-hf-publish.yml`
+外部配布の正本は [`.github/workflows/jquants-hf-publish.yml`](../../../.github/workflows/jquants-hf-publish.yml)。[本人だけが使う暗号化キャッシュ](jquants-personal-hf-cache.md)は別経路。
 
-## Official constraints
+<a id="data-flow"></a>
+<a id="acquisition-contract"></a>
 
-- J-Quants API v2 uses an API key. The official Python client is `J-Quants/jquants-api-client-python` and exposes `ClientV2` wrappers for listed-issue master, daily equity bars, and financial summary data.
-- J-Quants' official FAQ states that the individual service is for private use and prohibits third-party distribution of acquired data and provision of applications using the data, whether commercial or non-commercial. Its current product FAQ also states that distributing or sharing acquired data in a viewable format is prohibited. Separate permission/licensing is therefore required before this pipeline may upload J-Quants records to Hugging Face.
-- Hugging Face Trusted Publishers allow GitHub Actions to obtain a short-lived repository-scoped token through OIDC instead of storing a long-lived `HF_TOKEN`. Hugging Face recommends constraining the trusted publisher by repository, branch, and workflow.
+## 最新の取引日を選ぶ
 
-Primary sources:
+[`scripts/jquants_hf_pipeline.py`](../../../scripts/jquants_hf_pipeline.py) は[公式Pythonクライアント](https://github.com/J-Quants/jquants-api-client-python)の `ClientV2` を使う。狭い期間の日足から最新の取引日を選び、その日の銘柄一覧と財務開示を取得する。取引日の選択に別の休場日カレンダーを持たない。
 
-- https://github.com/J-Quants/jquants-api-client-python
-- https://jpx-jquants.com/
-- https://pro.jpx-jquants.com/termsofservice
-- https://huggingface.co/docs/hub/en/trusted-publishers
+| データ | メソッド | 取得時に必要な項目 |
+| --- | --- | --- |
+| 日足 | `get_eq_bars_daily(from_yyyymmdd=..., to_yyyymmdd=...)` | `Code`・`Date` があり、組が一意 |
+| 銘柄一覧 | `get_eq_master(date=...)` | `Code` があり、一意 |
+| 財務開示 | `get_fin_summary_cursor(date_yyyymmdd=...)` | 行がある場合は `Code`・`DiscDate`。開示0件は有効 |
 
-## Data flow
+日足と銘柄一覧は0件を認めない。必須項目の欠損・指定キーの重複があれば配布前に止まる。
 
-```text
-J-Quants API v2
-  ↓  JQUANTS_API_KEY
-GitHub Actions ephemeral runner
-  ↓
-fetch narrow date window
-  ↓
-validate required columns / keys / latest market date
-  ↓
-.jquants-staging/               (never committed, never uploaded as a GitHub artifact)
-  ↓
-license gate
-  ├─ blocked (default) → delete staging data
-  └─ explicitly authorized → Hugging Face OIDC → target Dataset → delete staging data
-```
+<a id="github-configuration"></a>
+<a id="run-modes"></a>
+<a id="pull-request--push-contract-ci"></a>
+<a id="manual-live-run"></a>
+<a id="scheduled-live-run"></a>
 
-The workflow does not commit J-Quants records to this public repository and does not use `actions/upload-artifact` for them.
+## 実行方法
 
-## Acquisition contract
+| 起動 | 動作 |
+| --- | --- |
+| PR・`main` へのpush | Ruffと単体テストのみ。APIキーを使わず、データも取得しない |
+| 手動 `workflow_dispatch` | `end_date` を指定可能。`lookback_days` の既定は7 |
+| 定期 | 平日20:00 JST（11:00 UTC）。`JQUANTS_CANONICAL_SYNC_ENABLED=true` のときだけ取得 |
 
-`scripts/jquants_hf_pipeline.py` uses the official `ClientV2` methods:
+取得はGitHubのシークレット `JQUANTS_API_KEY` を使う。`end_date` を指定しなければ、実行日から `JQUANTS_DATA_DELAY_DAYS`（暦日、既定0）を引く。遅延のある契約は日数を合わせる。
 
-- `get_eq_bars_daily(from_yyyymmdd=..., to_yyyymmdd=...)`
-- `get_eq_master(date=...)`
-- `get_fin_summary_cursor(date_yyyymmdd=...)`
+<a id="hugging-face-one-time-configuration"></a>
 
-The daily-bar request uses a narrow calendar window rather than a broad `_range` helper. The latest market date present in that response becomes the canonical snapshot date; weekends and ordinary market holidays therefore do not need hard-coded calendars.
+## 外部配布の許諾がある場合だけ設定する
 
-The current validation gate requires:
+1. 配布先Datasetを選び、[Hugging Face Trusted Publishers](https://huggingface.co/docs/hub/en/trusted-publishers) を `KAFKA2306/investor2`、`main`、`jquants-hf-publish.yml` に限定する。
+2. GitHubのリポジトリ変数 `HF_DATASET_REPO` に `owner/repository` 形式で配布先を書く。
+3. 許諾が対象データ・配布先・配布方法をカバーすると確認してから `JQUANTS_EXTERNAL_DISTRIBUTION_ALLOWED=true` にする。既定は未設定または `false`。
 
-- daily bars: non-empty `Code`, `Date`; uniqueness on (`Code`, `Date`)
-- issue master: non-empty `Code`; uniqueness on `Code`
-- financial summary: `Code`, `DiscDate` when rows exist; zero disclosures for a market date is valid
+`hf upload` は `permissions: id-token: write` と `HF_OIDC_RESOURCE=datasets/<HF_DATASET_REPO>` で、指定した配布先に限る短命トークンを使う。長期の `HF_TOKEN` は不要。
 
-Any contract violation fails the run before publication.
+<a id="security-and-retention"></a>
 
-## GitHub configuration
-
-Required secret:
-
-- `JQUANTS_API_KEY`: API key issued by the J-Quants dashboard.
-
-Repository variables:
-
-- `JQUANTS_CANONICAL_SYNC_ENABLED`: set to `true` to enable scheduled live runs. Without it, scheduled runs are skipped; `workflow_dispatch` remains available.
-- `JQUANTS_DATA_DELAY_DAYS`: number of calendar days subtracted from today for scheduled acquisition. Default `0`. A plan with delayed data must set this to a suitable value for that plan.
-- `HF_DATASET_REPO`: Hugging Face dataset repository ID such as `owner/repository`. Required only after external distribution is authorized.
-- `JQUANTS_EXTERNAL_DISTRIBUTION_ALLOWED`: **leave unset/false by default**. Set to `true` only when the account has separate permission or a license that covers the intended external distribution.
-
-No GitHub `HF_TOKEN` secret is required.
-
-## Hugging Face one-time configuration
-
-Only after external distribution is authorized:
-
-1. Create or select the destination Dataset repository.
-2. In that Dataset's settings, add a GitHub Actions Trusted Publisher.
-3. Constrain it to:
-   - repository: `KAFKA2306/investor2`
-   - branch: `main`
-   - workflow: `jquants-hf-publish.yml`
-4. Set `HF_DATASET_REPO` in GitHub repository variables.
-5. Set `JQUANTS_EXTERNAL_DISTRIBUTION_ALLOWED=true` only after the J-Quants distribution right is established.
-
-The workflow requests `permissions: id-token: write` and sets `HF_OIDC_RESOURCE=datasets/<HF_DATASET_REPO>` for `hf upload`.
-
-## Run modes
-
-### Pull request / push contract CI
-
-Only Ruff and the deterministic unit tests run. No API key is used and no J-Quants data is fetched.
-
-### Manual live run
-
-Use `workflow_dispatch`. `end_date` may be supplied explicitly; otherwise the workflow resolves today minus `JQUANTS_DATA_DELAY_DAYS`. `lookback_days` defaults to 7.
-
-### Scheduled live run
-
-The workflow is scheduled on weekdays at `11:00 UTC` (`20:00 JST`), but the live job executes only when `JQUANTS_CANONICAL_SYNC_ENABLED=true`.
-
-## Security and retention
-
-- The API key is read only from `secrets.JQUANTS_API_KEY`.
-- The key is not written to the manifest or output files.
-- J-Quants records stay in `.jquants-staging` on the ephemeral runner.
-- The staging directory is deleted with `if: always()` whether validation, publication, or a later step succeeds or fails.
-- No long-lived Hugging Face token is stored in GitHub.
+取得結果はGitHub Actionsの一時領域 `.jquants-staging/` に置く。GitへのコミットやActions成果物への保存は行わない。許諾フラグが無効なら配布せず、成功・失敗にかかわらず `if: always()` で一時データを消す。APIキーはマニフェストや出力に含めない。

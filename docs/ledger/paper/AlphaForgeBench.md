@@ -1,38 +1,11 @@
-# AlphaForgeBench — LLMをTraderではなくQuant Researcherとして評価する
+# AlphaForgeBench：AIに売買ではなく戦略を書かせる
 
-**調査日**: 2026-08-24
+AlphaForgeBenchは、同じ相場でAIに何度も売買判断をさせる代わりに、売買ルールをコードで書かせる。AIが作ったコードと市場データを固定し、同じバックテストで成績を比べる。こうすると、AIが別のルールを書いた影響と、書かれたルール自体の成績を分けて読める。[論文 v2（2026年5月27日）](https://arxiv.org/abs/2602.18481v2)
 
-**タイトル**: AlphaForgeBench: Benchmarking End-to-End Trading Strategy Design with Large Language Models  
-**公開**: arXiv, 2026-02  
-**お仕事の目的**: LLMの金融推論を、曖昧な売買アクションではなく、再現可能な定量戦略設計能力として評価する。  
-**解決したいお悩み**: LLMへ直接Buy/Sellを出させる方式は、同じ条件でも試行ごとの判断が大きく変わり、決定論的decodeでもaction flippingが起こり得る。
+## コードが動くことと、戦略が強いことは別
 
-## エグゼクティブサマリー
+著者は実務で使われる戦略をもとにした633問と、難易度をそろえた270問を用意した。後者では、条件どおりに書く、足りない条件を補う、目的から戦略を組む、の3段階を比べる。実務由来の問題では6モデルのバックテスト実行率は96.4〜99.2%。これは**コードが動いた割合**で、利益を出した割合ではない。[論文 §3・付録F.5](https://arxiv.org/html/2602.18481v2)
 
-AlphaForgeBenchは、LLMを直接market actorとして扱う設計を見直し、**executable alpha factorを作るquantitative researcher**として評価する。LLMのreasoningと市場executionを切り離し、生成したfactorを決定論的なbacktest engineへ渡すことで、strategy qualityを再現可能に比較できるようにする。
+## この比較を自分の研究に使う
 
----
-
-## 論文を一緒に読みましょう
-
-**arXiv**: https://arxiv.org/abs/2602.18481
-
-## パラダイムシフト
-
-「このニュースなら買うか？」をLLMへ何度も聞くのではなく、**どんなalphaを定義し、どう計算し、どんなportfolio ruleへ落とすか**を書かせる。推論は確率的でも、生成されたartifact以降の評価を決定論的にできる。
-
-## ここがすごい。三つの特長
-
-1. **Researcher Framing**: LLMの役割をaction emissionからfactor・strategy designへ変更する。  
-2. **Executable Artifact**: 自然言語の投資意見ではなく、実行して検証できるalpha factorを評価対象にする。  
-3. **Reproducibility Focus**: run-to-run varianceやaction inconsistencyそのものを問題として扱い、reasoningとexecutionを分離する。
-
-## Gen 4 への効果
-
-- agentの出力を「売買命令」ではなく「versioned strategy artifact」に統一できる。
-- 同じartifactを同じdata/backtesterで再実行でき、LLM model更新の影響とstrategyの影響を分離できる。
-- benchmarkには平均成績だけでなく、複数trialの分散と再現率を入れるべきだと分かる。
-
-## 実装で守ること
-
-再現性は固定seedだけでは足りない。LLMの複数trialを保存し、生成artifactのhash、data snapshot、backtester version、cost assumptionまでprovenanceとして残す。
+AIの出力は売買注文ではなく、再実行できる戦略コードにする。コード・価格データ・評価器の版・コスト条件をそろえ、同じ課題で別に生成した戦略の成績のばらつきも見る。論文の比較は日次・単一資産・買い持ちか現金かの二択。手数料は本文が片道0.1%、付録E.3.3がゼロとしており、記載が一致しない。成績は実売買の期待値に使わず、条件を明示して比較する。[論文 §4.1・付録E.3.3](https://arxiv.org/html/2602.18481v2)

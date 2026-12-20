@@ -81,27 +81,30 @@ def _validate_feed(feed: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def parse_rss(payload: bytes, *, source_feed_url: str = FEED_URL) -> dict[str, Any]:
+def parse_rss(
+    payload: bytes, *, source_feed_url: str = FEED_URL,
+    source_name: str = "FactSet Insight", schema_version: str = SCHEMA_VERSION,
+) -> dict[str, Any]:
     try:
         root = ET.fromstring(payload)
     except ET.ParseError as exc:
-        raise AssertionError(f"FactSet RSS is malformed XML: {exc}") from exc
+        raise AssertionError(f"Publisher RSS is malformed XML: {exc}") from exc
 
     if root.tag.rsplit("}", 1)[-1].lower() != "rss":
         raise AssertionError(f"FactSet feed root must be rss, got {root.tag!r}")
     channel = _child_by_local_name(root, "channel")
     if channel is None:
-        raise AssertionError("FactSet RSS is missing channel")
+        raise AssertionError("Publisher RSS is missing channel")
 
     feed_title = _text(_child_by_local_name(channel, "title"))
     if not feed_title:
-        raise AssertionError("FactSet RSS channel is missing title")
+        raise AssertionError("Publisher RSS channel is missing title")
 
     articles: list[dict[str, Any]] = []
     identities: set[str] = set()
     items = [child for child in channel if child.tag.rsplit("}", 1)[-1] == "item"]
     if not items:
-        raise AssertionError("FactSet RSS contains no items")
+        raise AssertionError("Publisher RSS contains no items")
 
     for item in items:
         title = _text(_child_by_local_name(item, "title"))
@@ -120,16 +123,16 @@ def parse_rss(payload: bytes, *, source_feed_url: str = FEED_URL) -> dict[str, A
             if not value
         ]
         if missing:
-            raise AssertionError(f"FactSet RSS item missing required fields {missing}")
+            raise AssertionError(f"Publisher RSS item missing required fields {missing}")
         assert title is not None
         assert article_url is not None
         assert pub_date is not None
         if not article_url.startswith(("https://", "http://")):
-            raise AssertionError(f"FactSet RSS item has invalid article URL: {article_url!r}")
+            raise AssertionError(f"Publisher RSS item has invalid article URL: {article_url!r}")
 
         identity = guid if guid is not None else article_url
         if identity in identities:
-            raise AssertionError(f"FactSet RSS contains duplicate article identity: {identity!r}")
+            raise AssertionError(f"Publisher RSS contains duplicate article identity: {identity!r}")
         identities.add(identity)
 
         articles.append(
@@ -145,8 +148,8 @@ def parse_rss(payload: bytes, *, source_feed_url: str = FEED_URL) -> dict[str, A
 
     articles.sort(key=lambda article: (article["published_at"], article["article_id"]))
     return {
-        "schema_version": SCHEMA_VERSION,
-        "source": "FactSet Insight",
+        "schema_version": schema_version,
+        "source": source_name,
         "source_feed_url": source_feed_url,
         "feed_title": feed_title,
         "article_count": len(articles),

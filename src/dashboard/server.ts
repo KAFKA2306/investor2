@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { Hono } from "hono";
-import yaml from "js-yaml";
 import {
+  type CompanyInfo,
   getCompanyCount,
   getCompanyDetail,
   getCompanyList,
@@ -13,12 +13,9 @@ import {
   type CacheStatistics,
   parseCacheStatisticsProcessResult,
 } from "../shared/cache_statistics";
-import { ConfigSchema } from "../shared/schema";
+import { config } from "../shared/config";
 
 const app = new Hono();
-const config = ConfigSchema.parse(
-  yaml.load(readFileSync("config/default.yaml", "utf-8")),
-);
 const CACHE_ROOT_DIR = resolve(config.paths.data, "..");
 
 let cachedStats: CacheStatistics | null = null;
@@ -598,33 +595,19 @@ app.get("/api/screener", async (c) => {
 });
 
 function renderPagination(page: number, totalPages: number): string {
-  const buttons = [];
-  const hxAttrs =
-    'hx-include="#search-input,#sector-select,#market-select" hx-swap="innerHTML"';
-  if (page > 1) {
-    buttons.push(
-      `<button hx-get="/api/screener?page=${page - 1}" hx-target="#results" ${hxAttrs} class="btn btn-sm">← 前</button>`,
-    );
-  }
+  const buttons: string[] = [];
+  const button = (target: number, label: string | number, suffix = "") =>
+    `<button hx-get="/api/screener?page=${target}" hx-target="#results" hx-include="#search-input,#sector-select,#market-select" hx-swap="innerHTML" class="btn btn-sm${suffix}">${label}</button>`;
 
-  for (
-    let i = Math.max(1, page - 2);
-    i <= Math.min(totalPages, page + 2);
-    i++
-  ) {
-    buttons.push(
-      `<button hx-get="/api/screener?page=${i}" hx-target="#results" ${hxAttrs} class="btn btn-sm ${i === page ? "btn-primary" : ""}">${i}</button>`,
-    );
+  if (page > 1) buttons.push(button(page - 1, "← 前"));
+  for (let i = Math.max(1, page - 2); i <= Math.min(totalPages, page + 2); i++) {
+    buttons.push(button(i, i, i === page ? " btn-primary" : " "));
   }
-
-  if (page < totalPages) {
-    buttons.push(
-      `<button hx-get="/api/screener?page=${page + 1}" hx-target="#results" ${hxAttrs} class="btn btn-sm">次 →</button>`,
-    );
-  }
+  if (page < totalPages) buttons.push(button(page + 1, "次 →"));
 
   return `<div class="flex justify-center gap-2 mt-4">${buttons.join("")}</div>`;
 }
+
 
 // API: Get all sectors
 app.get("/api/screener/sectors", async (c) => {
@@ -644,78 +627,53 @@ app.get("/api/screener/sectors", async (c) => {
   return c.json(sectors);
 });
 
-// API: Company search
-// API: Company list
+function renderCompanyCards(
+  companies: readonly CompanyInfo[],
+  emptyMessage: string,
+): string {
+  if (companies.length === 0) {
+    return `
+      <div class="alert alert-warning">
+        <span>${emptyMessage}</span>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="grid gap-4">
+      ${companies
+        .map(
+          (comp) => `
+        <div class="card bg-white shadow">
+          <div class="card-body">
+            <h3 class="card-title">${comp.name}</h3>
+            <p class="text-sm text-gray-600">EDINET コード: <code>${comp.edinetCode}</code></p>
+            <p>業種: <strong>${comp.sector || "不明"}</strong> | 市場: <strong>${comp.market || "不明"}</strong></p>
+            <div class="card-actions justify-end">
+              <a href="/edinet/${comp.edinetCode}" class="btn btn-sm btn-primary">詳細</a>
+            </div>
+          </div>
+        </div>
+      `,
+        )
+        .join("")}
+    </div>
+  `;
+}
+
 app.get("/api/company/list", async (c) => {
   const page = parseInt(c.req.query("page") || "0", 10);
   const limit = 20;
-  const offset = page * limit;
-
-  const companies = await getCompanyList(limit, offset);
-
-  if (companies.length === 0) {
-    return c.html(`
-      <div class="alert alert-warning">
-        <span>該当する企業がありません</span>
-      </div>
-    `);
-  }
-
-  return c.html(`
-    <div class="grid gap-4">
-      ${companies
-        .map(
-          (comp) => `
-        <div class="card bg-white shadow">
-          <div class="card-body">
-            <h3 class="card-title">${comp.name}</h3>
-            <p class="text-sm text-gray-600">EDINET コード: <code>${comp.edinetCode}</code></p>
-            <p>業種: <strong>${comp.sector || "不明"}</strong> | 市場: <strong>${comp.market || "不明"}</strong></p>
-            <div class="card-actions justify-end">
-              <a href="/edinet/${comp.edinetCode}" class="btn btn-sm btn-primary">詳細</a>
-            </div>
-          </div>
-        </div>
-      `,
-        )
-        .join("")}
-    </div>
-  `);
+  const companies = await getCompanyList(limit, page * limit);
+  return c.html(renderCompanyCards(companies, "該当する企業がありません"));
 });
 
-// API: Company search
 app.get("/api/company/search", async (c) => {
   const q = c.req.query("q") || "";
   const companies = await searchCompanies(q);
-
-  if (companies.length === 0) {
-    return c.html(`
-      <div class="alert alert-warning">
-        <span>「${q}」に該当する企業がありません</span>
-      </div>
-    `);
-  }
-
-  return c.html(`
-    <div class="grid gap-4">
-      ${companies
-        .map(
-          (comp) => `
-        <div class="card bg-white shadow">
-          <div class="card-body">
-            <h3 class="card-title">${comp.name}</h3>
-            <p class="text-sm text-gray-600">EDINET コード: <code>${comp.edinetCode}</code></p>
-            <p>業種: <strong>${comp.sector || "不明"}</strong> | 市場: <strong>${comp.market || "不明"}</strong></p>
-            <div class="card-actions justify-end">
-              <a href="/edinet/${comp.edinetCode}" class="btn btn-sm btn-primary">詳細</a>
-            </div>
-          </div>
-        </div>
-      `,
-        )
-        .join("")}
-    </div>
-  `);
+  return c.html(
+    renderCompanyCards(companies, `「${q}」に該当する企業がありません`),
+  );
 });
 
 // Page: Company detail
@@ -794,34 +752,22 @@ app.get("/edinet/:code", async (c) => {
               <h2 class="card-title">企業概要（テキスト情報）</h2>
               <div class="space-y-4">
                 ${
-                  company.overview.businessDescription
-                    ? `
+                  ([
+                    ["事業内容", company.overview.businessDescription],
+                    ["リスク要因", company.overview.risks],
+                    ["事業セグメント", company.overview.products],
+                  ] as const)
+                    .map(([label, value]) =>
+                      value
+                        ? `
                 <div>
-                  <h3 class="font-semibold text-gray-800 mb-2">事業内容</h3>
-                  <p class="text-sm text-gray-700 whitespace-pre-wrap">${String(company.overview.businessDescription).slice(0, 500)}</p>
+                  <h3 class="font-semibold text-gray-800 mb-2">${label}</h3>
+                  <p class="text-sm text-gray-700 whitespace-pre-wrap">${String(value).slice(0, 500)}</p>
                 </div>
                 `
-                    : ""
-                }
-                ${
-                  company.overview.risks
-                    ? `
-                <div>
-                  <h3 class="font-semibold text-gray-800 mb-2">リスク要因</h3>
-                  <p class="text-sm text-gray-700 whitespace-pre-wrap">${String(company.overview.risks).slice(0, 500)}</p>
-                </div>
-                `
-                    : ""
-                }
-                ${
-                  company.overview.products
-                    ? `
-                <div>
-                  <h3 class="font-semibold text-gray-800 mb-2">事業セグメント</h3>
-                  <p class="text-sm text-gray-700 whitespace-pre-wrap">${String(company.overview.products).slice(0, 500)}</p>
-                </div>
-                `
-                    : ""
+                        : "",
+                    )
+                    .join("\n                ")
                 }
               </div>
             </div>

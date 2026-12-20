@@ -1,48 +1,14 @@
-# BLS labor productivity data
+# 米国の労働生産性を年次で見る
 
-This repository verifies and stores the U.S. Bureau of Labor Statistics (BLS) Nonfarm Business sector annual labor-productivity history from official BLS Series Report output.
+米労働統計局（BLS）の非農業企業部門について、1時間あたりの産出がどう変わったかを[年次データ](../../../data/bls_labor_productivity/latest.json)で読めます。収録範囲は1948〜2025年。各行は年（`year`）、前年比（`percent_change`、%）、指数（`index`）です。
 
-## Official source
+## どの数字を使うか
 
-The collector uses the BLS Series Report output for two official Productivity and Costs series:
+[BLS Series Report](https://data.bls.gov/series-report)の年平均欄から、[前年比 `PRS85006091`](https://data.bls.gov/timeseries/PRS85006091)と[指数 `PRS85006093`](https://data.bls.gov/timeseries/PRS85006093)を取得します。元の系列は四半期ですが、このデータでは両系列の年平均欄をそのまま使います。年平均が未公表の年は補完しません。
 
-- `PRS85006091`: Nonfarm Business labor productivity, percent change from the same quarter one year ago.
-- `PRS85006093`: Nonfarm Business labor productivity, index.
+[収集スクリプト](../../../scripts/bls_labor_productivity_snapshot.py)は系列ID、部門、指標、表の項目と数値を照合し、両系列に1948年から同じ年が欠けずに揃ったものを出力します。スクリプトは取得済みのHTMLをPython標準ライブラリで読み、APIキーを必要としません。
 
-Official surfaces retained as provenance are:
+## 使った版をたどる
 
-- `https://data.bls.gov/timeseries/PRS85006091`
-- `https://data.bls.gov/timeseries/PRS85006093`
-- `https://data.bls.gov/pdq/SurveyOutputServlet`
-- `https://www.bls.gov/productivity/tables/home.htm`
-- `https://www.bls.gov/news.release/prod2.htm`
-
-The workflow asks BLS for the full 1948-present Series Report with annual averages enabled. The parser validates the returned Series Id, sector, measure, table header, annual row identity, numeric values, matching year coverage between the two series, and contiguous history. The current incomplete calendar year may legitimately have no annual average yet and is not synthesized.
-
-## Repository outputs
-
-- `data/bls_labor_productivity/latest.json`: current normalized history for repository consumers.
-- `data/snapshots/bls_labor_productivity/`: immutable content-addressed normalized snapshots.
-- `data/input_ledger/snapshot_catalog.ndjson`: accepted snapshot SHA-256, retrieval time, source URLs, schema version, record count, and query scope.
-
-Each normalized record has this shape:
-
-```json
-{
-  "year": 2025,
-  "percent_change": 2.1,
-  "index": 117.785
-}
-```
-
-No missing annual values are interpolated. The accepted history must start in 1948, remain contiguous, and contain matching percent-change and index years.
-
-## Collection and validation
-
-`.github/workflows/bls-labor-productivity.yml` performs a live BLS retrieval on relevant pull requests, on relevant pushes to `main`, on weekday schedules, and on manual dispatch.
-
-Pull requests run focused regression tests and parse the live official Series Report into temporary files only. They do not mutate canonical data.
-
-Non-pull-request runs materialize the normalized history into the repository. If the normalized content is unchanged, no snapshot or ledger entry is created. If it changes, the workflow creates a new content-addressed snapshot, registers it through the existing `scripts/snapshot_store.py` catalog using official-source provenance, audits the catalog, updates `latest.json`, and commits only those canonical data changes.
-
-The collector uses only the Python standard library plus `curl` available on the GitHub-hosted runner. It requires no API key, repository secret, third-party market-data provider, or additional data store.
+- [保存済みスナップショット](../../../data/snapshots/bls_labor_productivity/)は内容ごとに固定し、[入力台帳](../../../data/input_ledger/snapshot_catalog.ndjson)にSHA-256・取得時刻・出典URL・スキーマ版・件数・取得範囲を記録します。
+- 公開元で更新を追うなら、BLSの[生産性統計表](https://www.bls.gov/productivity/tables/home.htm)と[最新リリース](https://www.bls.gov/news.release/prod2.htm)を参照してください。このリポジトリの専用定期ワークフローは[廃止済み](https://github.com/KAFKA2306/investor2/commit/bcfddf1ed85ac320bec5dcb6efaba7e5a53e5980)です。

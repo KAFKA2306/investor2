@@ -1,47 +1,23 @@
-# U.S. corporate profits: quantitative decomposition
+# 米国の所得に占める企業利益はなぜ大きいか
 
-**As of:** 2026-08-21  
-**Collection workline:** https://github.com/KAFKA2306/econalert/issues/20  
-**Canonical machine-readable input after merge:** `KAFKA2306/econalert/api/v1/profit-distribution/`
+**2026年8月21日時点。** 2026年1〜3月期の企業利益は国内総所得（GDI）の14.02%。前年同四半期から利益が12.84%増え、GDIの5.61%増を上回った。4〜6月期には付加価値価格が単位労働費用より速く上がり、労働分配率が52.9%に下がった。企業の単位利益も増えたが、どの程度がAIによるものか、この利益率が続くかは別の問いだ。
 
-![U.S. corporate profit quantitative analysis](../../research/assets/us-corporate-profits-2026-08-21.svg)
+![米国企業利益の定量分析](../../research/assets/us-corporate-profits-2026-08-21.svg)
 
-Repository asset SHA-256: `8e28cc02d77464f9c3c5ee8c9469fa20ca7a3f0e1f79d3898c7fae66e7cb918f`  
-The repository asset is a compact SVG generated from the verified values in this note. The earlier generative infographic is not used as canonical evidence because several labels were too compressed to preserve the exact statistical semantics.
+図はこの文書の観測値から生成したSVG。SHA-256：`8e28cc02d77464f9c3c5ee8c9469fa20ca7a3f0e1f79d3898c7fae66e7cb918f`。
 
-## Question
+<a id="question"></a>
+<a id="1-corporate-profits--gdi"></a>
+## 企業利益：国内総所得より速く増えた
 
-Why is the U.S. corporate profit share unusually high, and which part of that observation can be attributed to productivity or AI?
+単位は10億米ドル、季節調整済み年率。
 
-The answer should distinguish three layers:
+| 系列 | 2025年1〜3月 | 2025年10〜12月 | 2026年1〜3月 |
+|---|---:|---:|---:|
+| 企業利益（在庫評価・資本消耗調整後、`CPROFIT`） | 3,922.871 | 4,352.096 | 4,426.485 |
+| 国内総所得（`GDI`） | 29,895.650 | 31,199.940 | 31,574.222 |
 
-1. **National-account observation:** corporate profits relative to gross domestic income (GDI).
-2. **Distribution mechanism:** how value-added prices, unit labor costs, and nonfinancial corporate unit profits moved.
-3. **Causal interpretation:** whether AI is responsible for those movements and whether the current profit share persists.
-
-The first two layers are directly measurable. The third is not identified by the current aggregate data.
-
-## 1. Corporate profits / GDI
-
-Richmond Fed reports that BEA corporate profits with inventory valuation and capital consumption adjustments reached **13.9% of GDI in 2025 Q4 and remained 13.9% in 2026 Q1**, the highest observation in data beginning in 1947:
-
-- https://www.richmondfed.org/research/national_economy/macro_minute/2026/profits_without_peril_record_earnings_dont_necessarily_mean_overheating
-
-The latest BEA-source levels distributed by FRED are:
-
-| Series | 2025 Q1 | 2025 Q4 | 2026 Q1 | Unit |
-|---|---:|---:|---:|---|
-| Corporate profits with IVA and CCAdj (`CPROFIT`) | 3,922.871 | 4,352.096 | **4,426.485** | $bn, SAAR |
-| Gross domestic income (`GDI`) | 29,895.650 | 31,199.940 | **31,574.222** | $bn, SAAR |
-
-Sources:
-
-- BEA Corporate Profits: https://www.bea.gov/data/income-saving/corporate-profits
-- BEA GDI: https://www.bea.gov/data/income-saving/gross-domestic-income
-- FRED CPROFIT metadata/data: https://fred.stlouisfed.org/series/CPROFIT
-- FRED GDI metadata/data: https://fred.stlouisfed.org/series/GDI
-
-Using those levels:
+出典：[BEA企業利益](https://www.bea.gov/data/income-saving/corporate-profits)、[BEA国内総所得](https://www.bea.gov/data/income-saving/gross-domestic-income)、[FRED CPROFIT](https://fred.stlouisfed.org/series/CPROFIT)、[FRED GDI](https://fred.stlouisfed.org/series/GDI)。
 
 ```text
 corporate profits / GDI
@@ -49,168 +25,51 @@ corporate profits / GDI
 = 14.019300%
 ```
 
-The **13.9%** in the Richmond Fed article cannot be reproduced by rounding the current 14.019300% calculation to one decimal place, so the two figures reflect different data vintages (and may also differ in display precision). The repository therefore stores source values and retrieval hashes rather than treating a rounded chart label as the canonical value.
+前年同期比は利益+12.837893%、GDI+5.614770%。差は約7.22ポイント。[リッチモンド連銀](https://www.richmondfed.org/research/national_economy/macro_minute/2026/profits_without_peril_record_earnings_dont_necessarily_mean_overheating)は2025年10〜12月期と2026年1〜3月期をともに13.9%と報告し、1947年以降の最高とした。上表から求めた14.019300%を小数第1位に丸めても13.9%にはならない。図の丸め値ではなく、各取得版の元の値とハッシュを保存する。
 
-Year-over-year growth from 2025 Q1 to 2026 Q1 is:
+<a id="2-distribution-mechanism"></a>
+## 分配：値上がりが単位労働費用の上昇を上回った
 
-```text
-corporate profits = +12.837893%
-GDI               =  +5.614770%
-```
-
-Profits therefore grew about 7.22 percentage points faster than nominal GDI over that interval. That is why the profit share rose; the result is not explained merely by a larger nominal economy.
-
-## 2. Distribution mechanism
-
-BLS's preliminary 2026 Q2 Productivity and Costs release reports for the nonfarm business sector:
-
-| Metric | 2026 Q2 YoY |
+| 非農業事業部門 | 2026年4〜6月期・前年比 |
 |---|---:|
-| Labor productivity | **+2.2%** |
-| Hourly compensation | **+3.7%** |
-| Unit labor costs | **+1.4%** |
-| Value-added output price deflator | **+4.9%** |
+| 労働生産性 | +2.2% |
+| 時間当たり報酬 | +3.7% |
+| 単位労働費用 | +1.4% |
+| 付加価値価格デフレーター | +4.9% |
 
-BLS release:
+出典：[BLS生産性・費用速報](https://www.bls.gov/news.release/prod2.nr0.htm)、[BLS系列データ](https://download.bls.gov/pub/time.series/pr/)。
 
-- https://www.bls.gov/news.release/prod2.nr0.htm
-- Official series metadata/data directory: https://download.bls.gov/pub/time.series/pr/
+労働分配率は単位労働費用を付加価値価格で割った比率に比例する。上表から求めた前年比は、対数近似で1.4% − 4.9% ≈ −3.5ポイント、比率で計算すると ((1 + 0.014) / (1 + 0.049) − 1) × 100 = −3.336511%。[BLSの当時の発表](https://www.bls.gov/news.release/archives/prod2_08062026.htm)では、実際の**水準は52.9%**で1947年以降最低だった。労働以外に回った分には、企業利益のほか減価償却、生産・輸入にかかる税から補助金を引いた額、純利子、賃貸所得なども含まれる。
 
-The relevant accounting relationship is:
+<a id="3-direct-profit-evidence-inside-the-bls-productivity-accounts"></a>
+### 単位利益も直接増えている
 
-```text
-labor share ∝ unit labor cost / value-added output price
-```
+| 非金融法人部門 | 2026年1〜3月期・前期比年率 | 前年同期比 |
+|---|---:|---:|
+| 単位利益 | +18.6% | +6.8% |
+| 単位労働費用 | +0.7% | — |
+| 付加価値価格デフレーター | +3.7% | — |
 
-Using the published rounded YoY growth rates, the log-growth approximation is:
+出典：[BLS表6](https://www.bls.gov/news.release/prod2.t06.htm)。単位利益には在庫評価・資本消耗調整後の税引前利益が含まれる。労働分配率からの推測とは別に、実質付加価値1単位当たりの企業利益が増えたことを示す。
 
-```text
-Δlog(labor share)
-≈ ULC growth - value-added-price growth
-≈ 1.4% - 4.9%
-= -3.5 percentage points
-```
+<a id="4-productivity-improved-but-not-yet-a-historically-unique-regime"></a>
+<a id="5-ai-hypothesis-what-is-observed-and-what-is-not-identified"></a>
+<a id="7-current-interpretation"></a>
+## 生産性は前の景気循環を上回る。AIの寄与は切り分けられない
 
-A rate-consistent calculation from the same rounded rates is:
+[BLS](https://www.bls.gov/news.release/prod2.nr0.htm)によると、非農業事業部門の生産性は2019年10〜12月期から2026年4〜6月期まで年率+2.1%。前の景気循環（2007年10〜12月期から2019年10〜12月期）の+1.5%を上回るが、1947年以降の長期平均+2.1%と同じだ。
 
-```text
-((1 + 0.014) / (1 + 0.049) - 1) × 100
-= -3.336511%
-```
+[ARKの2026年8月の見解](https://www.ark-invest.com/videos/market-commentary/august-2026-in-the-know-cathie-wood)は、推論費用が年99.99%低下し、生産性の伸びが3%に向かうというもの。BEA・BLSの集計値からは、AIと、その他の資本装備の増加、自動化、コロナ禍後の資源再配分、労働者・業種構成、財政・税制、需要・価格、その他の全要素生産性の変化を切り分けられない。
 
-BLS separately reports that the labor share was **52.9% in 2026 Q2, the lowest value in the series beginning in 1947**:
+<a id="6-cbo-benchmark"></a>
+### AIが生産性を上げても利益率は下がりうる
 
-- https://www.bls.gov/news.release/archives/prod2_08062026.htm
+[CBOの2026年2月の基準予測](https://www.cbo.gov/publication/62105)では、生成AIの追加普及により2026〜2036年の全要素生産性の年平均伸び率が+0.1ポイント、2036年の非農業事業部門の生産が+1%。一方、国内企業利益の**GDP比**は2025年末の11.2%から2030年末に9.9%へ下がり、2036年に10.1%へ戻る見通し。純支払利子や減価償却が増え、競争や分配の変化もあるため、生産性の上昇と利益率の低下は両立する。GDP比を上のGDI比に接続しない。
 
-The direct conclusion is therefore narrower than “AI raised profits”:
+<a id="8-canonical-update-path"></a>
+## 更新：収集はeconalert、判断はinvestor2
 
-> Value-added prices increased materially faster than unit labor costs, reducing labor's share of value added.
-
-That shifts income toward **nonlabor payments**. It does **not** imply that the entire difference becomes corporate profit; nonlabor payments also include depreciation, taxes on production and imports less subsidies, net interest, rental income and other items.
-
-## 3. Direct profit evidence inside the BLS productivity accounts
-
-BLS Table 6 provides a more direct measure for the nonfinancial corporate sector. In 2026 Q1:
-
-- Unit profits: **+18.6% from the previous quarter at an annual rate**
-- Unit profits: **+6.8% from the same quarter a year earlier**
-- Unit labor costs: **+0.7% from the previous quarter at an annual rate**
-- Value-added output price deflator: **+3.7% from the previous quarter at an annual rate**
-
-Source:
-
-- https://www.bls.gov/news.release/prod2.t06.htm
-- BLS definition: unit profits include corporate profits before tax with IVA and CCAdj.
-
-This supports the claim that profits per unit of real value added were rising quickly. It is stronger evidence than inferring profits only from the labor-share residual.
-
-## 4. Productivity: improved, but not yet a historically unique regime
-
-BLS reports nonfarm business productivity **+2.2% YoY in 2026 Q2**. For the current business cycle from 2019 Q4 through 2026 Q2, productivity grew at a **2.1% annualized rate**, above the **1.5%** rate in the 2007 Q4–2019 Q4 business cycle but equal to the **2.1% long-run rate since 1947**.
-
-Source:
-
-- https://www.bls.gov/news.release/prod2.nr0.htm
-
-Therefore:
-
-- “productivity has improved relative to the 2010s” is supported;
-- “the United States is already in an unprecedented AI productivity boom” is not supported by the aggregate series alone.
-
-## 5. AI hypothesis: what is observed and what is not identified
-
-ARK's August 2026 `In The Know` states that inference costs are collapsing by **99.99% per year** and argues that this could produce an entrepreneurial/productivity expansion. It also describes productivity as accelerating toward 3%.
-
-ARK source:
-
-- https://www.ark-invest.com/videos/market-commentary/august-2026-in-the-know-cathie-wood
-
-Those are ARK's interpretation and estimates. The aggregate BEA/BLS data do not identify the causal contribution of AI separately from:
-
-- capital deepening,
-- non-AI automation,
-- post-pandemic reallocation,
-- changes in worker/industry composition,
-- fiscal and tax incentives,
-- demand/price changes,
-- other total factor productivity changes.
-
-The claim **“AI is the dominant cause of the record profit share” remains unproven**.
-
-## 6. CBO benchmark
-
-CBO's February 2026 baseline explicitly includes generative AI diffusion. It estimates that:
-
-- annual total factor productivity growth from 2026–2036 is **0.1 percentage point higher** than without the additional contribution from generative AI diffusion;
-- this raises nonfarm-business output by **1% in 2036** relative to the no-additional-AI case;
-- domestic corporate profits/GDP are projected to fall from **11.2% at the end of 2025 to 9.9% at the end of 2030**, before gradually rising to 10.1% in 2036.
-
-Source:
-
-- https://www.cbo.gov/publication/62105
-
-CBO's profit/GDP measure is **not the same series** as the Richmond Fed profit/GDI measure and must not be spliced into the same time series. The useful comparison is directional: CBO can simultaneously assume a positive AI productivity contribution and a declining corporate-profit share because net interest payments and depreciation rise and competitive/distributional effects need not preserve the current margin.
-
-## 7. Current interpretation
-
-Evidence strength:
-
-| Statement | Assessment |
-|---|---|
-| Corporate profits/GDI is at or near a post-1947 record | Directly observed |
-| Profits grew faster than GDI through 2026 Q1 | Directly observed |
-| Value-added price growth exceeded ULC growth in 2026 Q2 | Directly observed |
-| Labor share fell to 52.9% | Directly observed |
-| Nonfinancial corporate unit profits rose sharply in 2026 Q1 | Directly observed |
-| Productivity is stronger than in the previous business cycle | Directly observed |
-| AI contributes positively to future productivity | Plausible; CBO baseline includes a modest contribution |
-| AI is the dominant cause of current record profit share | Not identified |
-| A ~14% profit/GDI share is a durable new equilibrium | Not established |
-
-The compact economic interpretation is:
-
-```text
-observed:
-value-added price growth > unit labor cost growth
-→ labor share falls / nonlabor share rises
-+ nonfinancial corporate unit profits rise
-→ unusually favorable profit environment
-
-possible causal channel:
-AI + other capital deepening / TFP changes
-→ productivity growth
-→ lower unit costs than otherwise
-→ supports margins
-
-not yet identified:
-how much of the observed margin expansion is specifically caused by AI
-```
-
-## 8. Canonical update path
-
-Do **not** duplicate the external time series in `investor2`.
-
-The canonical collector is implemented in `KAFKA2306/econalert` and publishes:
+[econalertの収集Issue #20](https://github.com/KAFKA2306/econalert/issues/20)・[実装PR #21](https://github.com/KAFKA2306/econalert/pull/21)が原データと配布を持つ。この文書は同じ系列を複製せず、次の版が出たときに解釈を更新する。
 
 ```text
 api/v1/profit-distribution/latest.json
@@ -220,22 +79,4 @@ api/v1/profit-distribution/productivity-distribution.csv
 api/v1/profit-distribution/manifest.json
 ```
 
-Collection issue:
-
-- https://github.com/KAFKA2306/econalert/issues/20
-
-Collection PR:
-
-- https://github.com/KAFKA2306/econalert/pull/21
-
-When a new canonical snapshot arrives, refresh this analysis only from the following fields:
-
-1. latest `corporate_profits_gdi_pct`;
-2. latest `corporate_profits_yoy_pct` and `gdi_yoy_pct`;
-3. nonfarm-business productivity, hourly compensation, ULC and value-added-price YoY;
-4. derived labor-share change from the stored formula;
-5. nonfinancial-corporation unit-profit YoY and previous-quarter annualized rate;
-6. any direct BLS labor-share **level** only when it is separately verified from the current BLS release, because the collector does not infer that level from the bulk labor-share index;
-7. CBO/ARK claims only when their original source changes.
-
-This keeps release data and investment interpretation separate: `econalert` owns collection/evidence views; `investor2` owns the hypothesis, interpretation, and decision-facing artifact.
+更新するのは `corporate_profits_gdi_pct`、`corporate_profits_yoy_pct` と `gdi_yoy_pct`、非農業事業部門の表の4系列とそこから求めた労働分配率の伸び、非金融法人の単位利益（前年比・前期比年率）。労働分配率の**水準**はBLSの当該発表に数値があるときだけ載せ、公開の指数から逆算しない。CBO・ARKは原資料が変わったときに更新する。

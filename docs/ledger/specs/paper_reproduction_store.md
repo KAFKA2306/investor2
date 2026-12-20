@@ -1,54 +1,27 @@
-# Paper Reproduction Store
+# 論文の再現に使ったデータと結果を残す
 
-論文を「読んだ記録」ではなく、後から ChatGPT / agent が検索し、実装し、再検証できる再現資産として扱うための正準契約。
+**後から同じ版・入力・手順で研究を再開できるようにする。** GitHubには索引と来歴、大きい成果物はHugging Face Storage Bucketに置く。バケットだけでは過去の内容を固定できないため、採用したファイルのSHA-256と来歴はGitHubに残す。
 
-## 役割分離
+<a id="役割分離"></a>
+<a id="github"></a>
+<a id="hugging-face-storage-bucket"></a>
+## 何をどこに置くか
 
-### GitHub
+| 場所 | 保存するもの |
+| --- | --- |
+| GitHub | 書誌・一次URL、主張と実装対象、公開コード・データの取得状況、来歴とハッシュ、実装コミット、判定、Pages向け公開目録 |
+| Hugging Face | 再配布できる取得原本・コード・データ、整形済み入力、特徴量、モデル、予測、取引・ポートフォリオの記録、評価結果 |
 
-GitHub は **軽量で versioned な正準索引**を持つ。
-
-- bibliographic metadata
-- 一次 URL
-- 論文の主張と、その主張から切り出した実装対象
-- public code / public data の discovery state
-- provenance
-- artifact SHA-256
-- 実装 commit
-- 検証 verdict
-- Pages 向け manifest
-
-論文 PDF、本体 dataset、checkpoint、大量の派生 feature / prediction / trade log は原則として Git に置かない。
-
-### Hugging Face Storage Bucket
-
-Hugging Face Storage Bucket は **大容量・可変な収集／計算 artifact** を置く。
+論文PDFや大きな計算結果は原則Gitに置かない。再配布権を確認できないデータはバケットに入れず、元URL・入手手順・ハッシュと、必要に応じてローカル限定であることを索引に残す。
 
 ```text
 hf://buckets/${HF_RESEARCH_BUCKET}/investor2/research/papers/{year}/{arxiv_id}/{sha256}/{filename}
 ```
 
-想定 artifact:
+<a id="2021-正準索引"></a>
+## 取得したファイルを登録する
 
-- upstream の公開 metadata / source snapshot
-- upstream の公開 code snapshot
-- upstream の公開 dataset snapshot
-- normalized inputs
-- derived features
-- model checkpoints
-- predictions
-- trades / portfolio states
-- evaluation reports
-
-Bucket は mutable / non-versioned なので、**bucket path 単独では証拠にしない**。検証に採用した artifact は SHA-256 と provenance を GitHub 側 registry に commit して初めて正準 evidence になる。
-
-## 2021 正準索引
-
-- `docs/research/2021_arxiv_finance_registry.json`
-
-この registry は bibliography と storage contract の双方を持つ。`materialized_artifacts` は空配列から開始し、artifact を永続化した時だけ append する。
-
-artifact record の最小契約:
+[2021年の再現索引](../../research/2021_arxiv_finance_registry.json)を先に開く。同じ取得元の版・SHA-256の記録があれば再利用する。`materialized_artifacts` には、実際に保存したファイルだけ追記する。
 
 ```json
 {
@@ -65,60 +38,20 @@ artifact record の最小契約:
 }
 ```
 
-`license` や redistribution right を確認できない artifact は HF に再配布しない。代わりに source URL、取得手順、hash、必要なら local-only state を registry へ残す。
+<a id="状態機械"></a>
+<a id="chatgpt--agent-の標準手順"></a>
+## どこまで再現したか
 
-## 状態機械
+前の段階の根拠が揃ったものだけ先へ進める。
 
-```text
-INDEXED
-  -> SOURCE_DISCOVERED
-  -> MATERIALIZED
-  -> METHOD_IMPLEMENTED
-  -> EMPIRICALLY_TESTED
-  -> VERIFIED | NOT_CONFIRMED
-```
+| 状態 | 進める条件 |
+| --- | --- |
+| `INDEXED` | arXivの書誌と出典を確定 |
+| `SOURCE_DISCOVERED` | 公開コード・データの一次URLと利用条件を確定 |
+| `MATERIALIZED` | 再配布可能なファイルをバケットに保存し、GitHubにSHA-256と来歴を記録 |
+| `METHOD_IMPLEMENTED` | 論文の方法を実装し、計算の契約を確認 |
+| `EMPIRICALLY_TESTED` | 元論文に十分近いデータ・期間分割・比較対象で実行 |
+| `VERIFIED` / `NOT_CONFIRMED` | 事前に決めた条件を満たした／実行したが満たさなかった |
 
-各遷移は fail-closed。
-
-- `INDEXED`: arXiv 一次 metadata が確定
-- `SOURCE_DISCOVERED`: 公開 code/data の一次 URL と利用条件が確定
-- `MATERIALIZED`: 再配布可能 artifact が HF へ保存され、Git 側に SHA-256 が固定済み
-- `METHOD_IMPLEMENTED`: 論文から切り出した方法契約がコード化され unit test PASS
-- `EMPIRICALLY_TESTED`: 元論文の評価対象に十分近い data / split / benchmark で再実行済み
-- `VERIFIED`: 事前に固定した検証 gate を通過
-- `NOT_CONFIRMED`: 実行したが gate を満たさない
-
-`METHOD_IMPLEMENTED` を `VERIFIED` と呼ばない。
-
-## ChatGPT / agent の標準手順
-
-```text
-search paper from canonical index
-  -> verify arXiv primary metadata
-  -> discover public code/data from primary project/paper links
-  -> check license / redistribution right
-  -> materialize reproducible artifact when allowed
-  -> hash + provenance commit to GitHub registry
-  -> implement paper method
-  -> deterministic method-contract test
-  -> reconstruct empirical protocol
-  -> run frozen validation
-  -> publish only the public-safe manifest summary to Pages
-```
-
-再取得前には GitHub registry の `materialized_artifacts` を先に見る。同一 upstream revision + SHA-256 の artifact が既に存在すれば再取得しない。
-
-## CI
-
-CI は最低限次を監査する。
-
-- arXiv ID / source URL / first-submitted year の整合
-- paper ID の一意性
-- method contract の実装有無
-- method-contract unit test
-- `VERIFIED` / `NOT_CONFIRMED` を empirical test 未実施の paper に付けない
-- materialized artifact の SHA-256 が64桁hex
-- HF URI が content-addressed path を含む
-- provenance 必須 field
-
-Pages は内部 manifest を直接読まず、public-safe manifest のみを読む。Storage Bucket をブラウザから直接列挙しない。
+<a id="ci"></a>
+CIは、arXiv ID・一次URL・初回投稿年、論文IDの一意性、方法の実装と既存テスト、実証前に判定を付けていないこと、SHA-256の64桁・パスとの対応・来歴の必須項目を監査する。Pagesには公開できる要約目録だけを渡し、内部目録やバケットをブラウザから直接読ませない。

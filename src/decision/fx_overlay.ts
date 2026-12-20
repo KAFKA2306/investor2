@@ -61,12 +61,10 @@ export interface OverlayPathMetrics extends PerformanceMetrics {
   turnover: number;
 }
 
-export interface BaselineResult {
-  incrementalUsdExposure: number;
-  status: "EVALUATED" | "INFEASIBLE";
-  reason?: string;
-  metrics?: OverlayPathMetrics;
-}
+export type BaselineResult = { incrementalUsdExposure: number } & (
+  | { status: "EVALUATED"; metrics: OverlayPathMetrics; reason?: never }
+  | { status: "INFEASIBLE"; reason: string; metrics?: never }
+);
 
 export interface FxOverlayVerifiedResult {
   schema_version: typeof FX_OVERLAY_SCHEMA_VERSION;
@@ -371,35 +369,22 @@ export const optimizeIncrementalUsdExposure = (
         average(base) * 252 - config.riskAversion * sampleVariance(base) * 252,
     });
   }
-  if (bounds.max > 0) {
-    const lower = Math.max(0, bounds.min);
-    const upper = bounds.max;
-    const leg = training.map((row) => overlayUnitReturn(row, "long"));
+  const legs = [
+    { side: "long", sign: 1, min: bounds.min, max: bounds.max },
+    { side: "short", sign: -1, min: -bounds.max, max: -bounds.min },
+  ] as const;
+  for (const { side, sign, min, max } of legs) {
+    if (!(max > 0)) continue;
+    const leg = training.map((row) => overlayUnitReturn(row, side));
     const magnitude = bestMagnitude(
       base,
       leg,
-      lower,
-      upper,
+      Math.max(0, min),
+      max,
       config.riskAversion,
     );
     candidates.push({
-      exposure: magnitude,
-      score: utility(base, leg, magnitude, config.riskAversion),
-    });
-  }
-  if (bounds.min < 0) {
-    const lower = Math.max(0, -bounds.max);
-    const upper = -bounds.min;
-    const leg = training.map((row) => overlayUnitReturn(row, "short"));
-    const magnitude = bestMagnitude(
-      base,
-      leg,
-      lower,
-      upper,
-      config.riskAversion,
-    );
-    candidates.push({
-      exposure: -magnitude,
+      exposure: sign * magnitude,
       score: utility(base, leg, magnitude, config.riskAversion),
     });
   }
@@ -570,13 +555,10 @@ export const walkForwardFxOverlay = (
       time(a.periodStart, "periodStart") - time(b.periodStart, "periodStart"),
   );
   const currentUsdExposure = calculateCurrentUsdExposure(positions);
-  const oosRows: FxOverlayObservation[] = [];
-  const exposures: number[] = [];
-
-  for (let index = config.trainingWindow; index < sorted.length; index += 1) {
-    const target = sorted[index];
+  const oosRows = sorted.slice(config.trainingWindow);
+  const exposures = oosRows.map((target, index) => {
     const decisionTime = time(target.periodStart, "periodStart");
-    const training = sorted.slice(index - config.trainingWindow, index);
+    const training = sorted.slice(index, index + config.trainingWindow);
     if (
       training.some((row) => time(row.observedAt, "observedAt") > decisionTime)
     ) {
@@ -585,29 +567,23 @@ export const walkForwardFxOverlay = (
       );
     }
 
-    let crowding: number | undefined;
-    if (target.usdLongCrowdingPercentile !== undefined) {
-      if (
-        !target.crowdingAvailableAt ||
-        time(target.crowdingAvailableAt, "crowdingAvailableAt") > decisionTime
-      ) {
-        throw new UnverifiedDataError(
-          "PIT violation: crowding data was unavailable at decision time",
-        );
-      }
-      crowding = target.usdLongCrowdingPercentile;
+    const crowding = target.usdLongCrowdingPercentile;
+    if (
+      crowding !== undefined &&
+      (!target.crowdingAvailableAt ||
+        time(target.crowdingAvailableAt, "crowdingAvailableAt") > decisionTime)
+    ) {
+      throw new UnverifiedDataError(
+        "PIT violation: crowding data was unavailable at decision time",
+      );
     }
-
-    exposures.push(
-      optimizeIncrementalUsdExposure(
-        training,
-        currentUsdExposure,
-        config,
-        crowding,
-      ),
+    return optimizeIncrementalUsdExposure(
+      training,
+      currentUsdExposure,
+      config,
+      crowding,
     );
-    oosRows.push(target);
-  }
+  });
 
   const recommendedIncrementalUsdExposure = exposures.at(-1) ?? 0;
   const recommendedTotalUsdExposure =
