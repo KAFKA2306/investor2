@@ -146,3 +146,21 @@ models:
         data_tests: [not_null]
       - name: quarantine_count
         data_tests: [not_null]
+  - name: stg_advent_calendar_articles
+    columns:
+      - name: record_key
+        data_tests: [not_null]
+      - name: calendar_id
+        data_tests: [not_null]
+      - name: source_id
+        data_tests: [not_null]
+  - name: mart_advent_calendar_articles
+    columns:
+      - name: record_key
+        data_tests: [not_null, unique]
+      - name: calendar_id
+        data_tests: [not_null]
+      - name: source_id
+        data_tests: [not_null]
+      - name: article_url
+        data_tests: [not_null]
