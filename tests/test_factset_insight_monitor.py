@@ -83,6 +83,40 @@ class FactSetInsightMonitorTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_article_index(b'<a href="/about/">About</a>', "https://example.com/guest/", "/podcast/")
 
+    def test_collect_source_reports_blocked_http_403(self) -> None:
+        from email.message import Message
+        from urllib.error import HTTPError
+        from scripts.market_commentary_rss import collect_source
+
+        def raise_403(url: str) -> bytes:
+            raise HTTPError(url, 403, "Forbidden", Message(), None)
+
+        result = collect_source("scott_rubner", fetch=raise_403)
+        self.assertEqual(result["status"], "blocked_http_403")
+        self.assertEqual(result["http_status"], 403)
+        self.assertEqual(result["source_id"], "scott_rubner")
+
+    def test_collect_all_isolates_403_and_fails_when_all_fail(self) -> None:
+        from scripts.market_commentary_rss import EXIT_ERROR, EXIT_OK, collect_all
+
+        mixed = {
+            "bob_elliott": {"source_id": "bob_elliott", "status": "ok", "action": "noop"},
+            "scott_rubner": {"source_id": "scott_rubner", "status": "blocked_http_403", "http_status": 403},
+        }
+        report, code = collect_all(list(mixed), collector=lambda sid: mixed[sid])
+        self.assertEqual(code, EXIT_OK)
+        self.assertEqual(report["ok_count"], 1)
+        self.assertEqual(report["total_count"], 2)
+        self.assertEqual([item["status"] for item in report["source_health"]], ["ok", "blocked_http_403"])
+
+        all_failed = {
+            "scott_rubner": {"source_id": "scott_rubner", "status": "blocked_http_403", "http_status": 403},
+            "cem_karsan": {"source_id": "cem_karsan", "status": "error", "error": "ValueError: no article links"},
+        }
+        report_fail, code_fail = collect_all(list(all_failed), collector=lambda sid: all_failed[sid])
+        self.assertEqual(code_fail, EXIT_ERROR)
+        self.assertEqual(report_fail["ok_count"], 0)
+
     def test_item_order_does_not_change_monitor_output(self) -> None:
         state: dict[str, Any] = {
             "schema_version": monitor.DELIVERY_STATE_SCHEMA,

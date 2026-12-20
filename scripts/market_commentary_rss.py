@@ -6,6 +6,7 @@ import hashlib
 import json
 from datetime import UTC, datetime
 from html.parser import HTMLParser
+from urllib.error import HTTPError
 from urllib.parse import urljoin, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 
@@ -72,42 +73,77 @@ def parse_article_index(raw: bytes, url: str, prefix: str) -> list[dict]:
 
 
 
-def main() -> None:
-    cli = argparse.ArgumentParser()
-    cli.add_argument("source_id", nargs="?", choices=SOURCES)
-    cli.add_argument("--list", action="store_true")
-    args = cli.parse_args()
-    if args.list:
-        print("\n".join(SOURCES))
-        return
-    if not args.source_id:
-        cli.error("source_id required")
-    source_id = args.source_id
+EXIT_OK = 0
+EXIT_ERROR = 1
+EXIT_BLOCKED_HTTP_403 = 2
+
+
+def collect_source(source_id: str, *, fetch=None) -> dict:
     name, url, prefix = SOURCES[source_id]
-    with urlopen(
-        Request(url, headers={"User-Agent": "KAFKA2306/investor2"}), timeout=30
-    ) as response:
-        raw = response.read(4_000_001)
-    if len(raw) > 4_000_000:
-        raise ValueError(f"RSS too large: {source_id}")
-    retrieved = datetime.now(UTC).isoformat()
-    if prefix is None:
-        feed = parse_rss(raw, source_feed_url=url, source_name=name, schema_version=SCHEMA)
-        records = feed.pop("articles")
-        for record in records:
-            if not record["article_url"].startswith("https://"):
-                raise ValueError("article URL must use HTTPS")
-            if parse_observed_at(record["published_at"]) > parse_observed_at(retrieved):
-                raise ValueError("future publication timestamp")
-        payload = {**feed, "source_id": source_id, "records": records}
-        kind = "rss"
-    else:
-        records = parse_article_index(raw, url, prefix)
-        payload = {
-            "schema_version": INDEX_SCHEMA, "source_id": source_id,
-            "source": name, "source_url": url, "records": records,
+    try:
+        if fetch is not None:
+            raw = fetch(url)
+        else:
+            with urlopen(
+                Request(url, headers={"User-Agent": "KAFKA2306/investor2"}), timeout=30
+            ) as response:
+                raw = response.read(4_000_001)
+    except HTTPError as exc:
+        if exc.code == 403:
+            return {
+                "source_id": source_id,
+                "source_url": url,
+                "status": "blocked_http_403",
+                "http_status": 403,
+                "error": f"HTTP Error 403: {exc.reason}",
+            }
+        return {
+            "source_id": source_id,
+            "source_url": url,
+            "status": "error",
+            "http_status": exc.code,
+            "error": f"HTTP Error {exc.code}: {exc.reason}",
         }
-        kind = "link-index"
+    except Exception as exc:
+        return {
+            "source_id": source_id,
+            "source_url": url,
+            "status": "error",
+            "error": f"{type(exc).__name__}: {exc}",
+        }
+    if len(raw) > 4_000_000:
+        return {
+            "source_id": source_id,
+            "source_url": url,
+            "status": "error",
+            "error": f"RSS too large: {source_id}",
+        }
+    retrieved = datetime.now(UTC).isoformat()
+    try:
+        if prefix is None:
+            feed = parse_rss(raw, source_feed_url=url, source_name=name, schema_version=SCHEMA)
+            records = feed.pop("articles")
+            for record in records:
+                if not record["article_url"].startswith("https://"):
+                    raise ValueError("article URL must use HTTPS")
+                if parse_observed_at(record["published_at"]) > parse_observed_at(retrieved):
+                    raise ValueError("future publication timestamp")
+            payload = {**feed, "source_id": source_id, "records": records}
+            kind = "rss"
+        else:
+            records = parse_article_index(raw, url, prefix)
+            payload = {
+                "schema_version": INDEX_SCHEMA, "source_id": source_id,
+                "source": name, "source_url": url, "records": records,
+            }
+            kind = "link-index"
+    except Exception as exc:
+        return {
+            "source_id": source_id,
+            "source_url": url,
+            "status": "error",
+            "error": f"{type(exc).__name__}: {exc}",
+        }
     schema = payload["schema_version"]
     encoded = (json.dumps(payload, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode()
     digest = hashlib.sha256(encoded).hexdigest()
@@ -118,7 +154,13 @@ def main() -> None:
         audit_entry(latest, root=ROOT, registry=registry)
         if latest["artifact_sha256"] == digest:
             print(f"noop: {source_id}")
-            return
+            return {
+                "source_id": source_id,
+                "source_url": url,
+                "status": "ok",
+                "action": "noop",
+                "article_count": len(records),
+            }
     artifact = ROOT / "data" / "snapshots" / "market_commentary" / source_id / f"{digest}.json"
     artifact.parent.mkdir(parents=True, exist_ok=True)
     if artifact.exists():
@@ -148,6 +190,46 @@ def main() -> None:
     audit_entry(entry, root=ROOT, registry=registry)
     append_entry(entry)
     print(f"registered: {source_id} {entry['snapshot_id']} ({len(records)} articles)")
+    return {
+        "source_id": source_id,
+        "source_url": url,
+        "status": "ok",
+        "action": "registered",
+        "snapshot_id": entry["snapshot_id"],
+        "article_count": len(records),
+    }
+
+
+def collect_all(source_ids: list[str] | None = None, *, collector=collect_source) -> tuple[dict, int]:
+    targets = list(source_ids) if source_ids is not None else list(SOURCES)
+    health = [collector(source_id) for source_id in targets]
+    ok_count = sum(1 for item in health if item.get("status") == "ok")
+    exit_code = EXIT_OK if ok_count > 0 else EXIT_ERROR
+    return {"source_health": health, "ok_count": ok_count, "total_count": len(health)}, exit_code
+
+
+def main() -> None:
+    cli = argparse.ArgumentParser()
+    cli.add_argument("source_id", nargs="?", choices=SOURCES)
+    cli.add_argument("--list", action="store_true")
+    cli.add_argument("--all", action="store_true")
+    args = cli.parse_args()
+    if args.list:
+        print("\n".join(SOURCES))
+        return
+    if args.all:
+        report, exit_code = collect_all()
+        print(json.dumps(report, ensure_ascii=False))
+        raise SystemExit(exit_code)
+    if not args.source_id:
+        cli.error("source_id required")
+    result = collect_source(args.source_id)
+    if result["status"] == "ok":
+        return
+    print(json.dumps({"source_health": [result]}, ensure_ascii=False))
+    if result["status"] == "blocked_http_403":
+        raise SystemExit(EXIT_BLOCKED_HTTP_403)
+    raise SystemExit(EXIT_ERROR)
 
 
 if __name__ == "__main__":

@@ -251,10 +251,7 @@ jobs:
           set -euo pipefail
           python -m unittest tests.test_factset_insight_monitor
           failed=0
-          sources="$(python -m scripts.market_commentary_rss --list)"
-          for source in $sources; do
-            python -m scripts.market_commentary_rss "$source" || failed=1
-          done
+          python -m scripts.market_commentary_rss --all || failed=1
           python scripts/snapshot_store.py audit
           if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
             git add -f data/input_ledger/snapshot_catalog.ndjson
