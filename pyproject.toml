@@ -29,7 +29,7 @@ analytics = [
 ]
 dev = [
     "prek==0.4.11",
-    "pyrefly==1.4.1",
+    "pyrefly==1.5.0",
     "pytest",
     "ruff",
 ]
