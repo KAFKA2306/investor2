@@ -28,7 +28,7 @@ analytics = [
     "dbt-duckdb==1.11.1",
 ]
 dev = [
-    "prek==0.4.11",
+    "prek==0.5.12",
     "pyrefly==1.4.1",
     "pytest",
     "ruff",
