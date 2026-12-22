@@ -2,14 +2,6 @@
   "article_count": 10,
   "articles": [
     {
-      "article_id": "https://insight.factset.com/consumer-price-index-cpi-for-november-2026-is-projected-to-rise-3.7-year-over-year",
-      "article_url": "https://insight.factset.com/consumer-price-index-cpi-for-november-2026-is-projected-to-rise-3.7-year-over-year",
-      "author": "media_request@factset.com (John Butters)",
-      "guid": "https://insight.factset.com/consumer-price-index-cpi-for-november-2026-is-projected-to-rise-3.7-year-over-year",
-      "published_at": "2026-12-09T16:28:30Z",
-      "title": "Consumer Price Index (CPI) for November 2026 is Projected to Rise 3.7% Year-Over-Year"
-    },
-    {
       "article_id": "https://insight.factset.com/asia-2027-from-extremes-to-selection",
       "article_url": "https://insight.factset.com/asia-2027-from-extremes-to-selection",
       "author": "insight@factset.com (FactSet Insight)",
@@ -80,6 +72,14 @@
       "guid": "https://insight.factset.com/redefining-industry-peers-a-spectral-clustering-approach-to-equity-classification-for-custom-risk-models",
       "published_at": "2026-12-18T20:33:18Z",
       "title": "Redefining Industry Peers: A Spectral Clustering Approach to Equity Classification for Custom Risk Models"
+    },
+    {
+      "article_id": "https://insight.factset.com/where-are-analysts-most-optimistic-and-pessimistic-on-ratings-for-sp-500-companies-heading-into-2027",
+      "article_url": "https://insight.factset.com/where-are-analysts-most-optimistic-and-pessimistic-on-ratings-for-sp-500-companies-heading-into-2027",
+      "author": "media_request@factset.com (John Butters)",
+      "guid": "https://insight.factset.com/where-are-analysts-most-optimistic-and-pessimistic-on-ratings-for-sp-500-companies-heading-into-2027",
+      "published_at": "2026-12-21T16:59:59Z",
+      "title": "Where Are Analysts Most Optimistic and Pessimistic on Ratings for S&P 500 Companies Heading Into 2027?"
     }
   ],
   "feed_title": "FactSet Insight",
