@@ -40,10 +40,10 @@
       "logical_repo": "ai-consumer",
       "projection": {
         "adapter": "ai_consumer_metrics",
-        "artifact_path": "data/ark-big-ideas/snapshots/ai-consumer-metrics/0fa131ef6766492e4871492f9b9d8bb99e338c993b81133b764628c9cf56925e.json",
+        "artifact_path": "data/ark-big-ideas/snapshots/ai-consumer-metrics/5787de73e77e4babc3efd88604d05638670072fc7ac16e263c98b122fe0dc0d2.json",
         "feed_id": "ai-consumer-metrics",
-        "mirror_sha256": "0fa131ef6766492e4871492f9b9d8bb99e338c993b81133b764628c9cf56925e",
-        "mirror_snapshot_id": "2c9b8589369bed014380",
+        "mirror_sha256": "5787de73e77e4babc3efd88604d05638670072fc7ac16e263c98b122fe0dc0d2",
+        "mirror_snapshot_id": "a95f1b6884719f90f486",
         "row_count": 18
       },
       "status": "ready",
@@ -88,10 +88,10 @@
       "logical_repo": "energy-supply",
       "projection": {
         "adapter": "ai_consumer_metrics",
-        "artifact_path": "data/ark-big-ideas/snapshots/energy-supply-metrics/773a3e4ca87e52ede865f1e82cd6ca22fa8507b8e9b6b1dfefc26a2b5971bcf1.json",
+        "artifact_path": "data/ark-big-ideas/snapshots/energy-supply-metrics/72bcd43fc2ccbbc71aebf1e05df5cebbf4a1d3b4acbbd2c4fc1bd9503327bd8a.json",
         "feed_id": "energy-supply-metrics",
-        "mirror_sha256": "773a3e4ca87e52ede865f1e82cd6ca22fa8507b8e9b6b1dfefc26a2b5971bcf1",
-        "mirror_snapshot_id": "7119ece02abb2adfc7a2",
+        "mirror_sha256": "72bcd43fc2ccbbc71aebf1e05df5cebbf4a1d3b4acbbd2c4fc1bd9503327bd8a",
+        "mirror_snapshot_id": "b33f20db93ca114f5d25",
         "row_count": 4
       },
       "status": "ready",
@@ -164,10 +164,10 @@
       "logical_repo": "tokenized-assets",
       "projection": {
         "adapter": "tokenized_assets_issuer",
-        "artifact_path": "data/ark-big-ideas/snapshots/tokenized-assets-issuer/b91df831f99d88f41c3fbc8bcce07a7d9400c78c2d892989497787f57fd355b2.json",
+        "artifact_path": "data/ark-big-ideas/snapshots/tokenized-assets-issuer/510383d5c73df2d1bd69ffb2ef3260d922d275fdd5ca1c1136c974bc3dd872af.json",
         "feed_id": "tokenized-assets-issuer",
-        "mirror_sha256": "b91df831f99d88f41c3fbc8bcce07a7d9400c78c2d892989497787f57fd355b2",
-        "mirror_snapshot_id": "0559016cd4febe982220",
+        "mirror_sha256": "510383d5c73df2d1bd69ffb2ef3260d922d275fdd5ca1c1136c974bc3dd872af",
+        "mirror_snapshot_id": "3ff72db4960cce9288c2",
         "row_count": 16
       },
       "status": "ready",
@@ -228,10 +228,10 @@
       "logical_repo": "space-launches",
       "projection": {
         "adapter": "space_launches_monthly",
-        "artifact_path": "data/ark-big-ideas/snapshots/space-launches-monthly-cadence/5282e3c4cfd0f0beaa36db817157cbbd18199f9c877a41da57479458d9c11a66.json",
+        "artifact_path": "data/ark-big-ideas/snapshots/space-launches-monthly-cadence/34063c42338fb595f4262dbfc05c917ebeb32ac6fdb9c66a71a1351487fb7ca1.json",
         "feed_id": "space-launches-monthly-cadence",
-        "mirror_sha256": "5282e3c4cfd0f0beaa36db817157cbbd18199f9c877a41da57479458d9c11a66",
-        "mirror_snapshot_id": "dc34297a665c589aa6d4",
+        "mirror_sha256": "34063c42338fb595f4262dbfc05c917ebeb32ac6fdb9c66a71a1351487fb7ca1",
+        "mirror_snapshot_id": "215ecd53eeda9cf2586a",
         "row_count": 36
       },
       "status": "ready",
@@ -244,10 +244,10 @@
       "logical_repo": "ark-etf-holdings",
       "projection": {
         "adapter": "ark_etf_holdings_latest",
-        "artifact_path": "data/ark-big-ideas/snapshots/ark-etf-holdings-latest/fd5a0107e056732b6451d2c1876dfb9e923ef333f061c8af12350bbb2d67d29a.json",
+        "artifact_path": "data/ark-big-ideas/snapshots/ark-etf-holdings-latest/da5f5289bce43bc5642585343ec8913f29b8929b173f9802073f70811f120c79.json",
         "feed_id": "ark-etf-holdings-latest",
-        "mirror_sha256": "fd5a0107e056732b6451d2c1876dfb9e923ef333f061c8af12350bbb2d67d29a",
-        "mirror_snapshot_id": "83574a519fa995b0ceff",
+        "mirror_sha256": "da5f5289bce43bc5642585343ec8913f29b8929b173f9802073f70811f120c79",
+        "mirror_snapshot_id": "53d8768afbbf3fb46cbf",
         "row_count": 13
       },
       "status": "accumulating",
