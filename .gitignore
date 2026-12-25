@@ -41,7 +41,6 @@ artifact/
 .claude/
 .serena/
 verify*
-!ts-agent/src/dashboard/scripts/verify-operator.mjs
 debug*
 # Data and models
 **/data/
