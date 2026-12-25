@@ -63,7 +63,12 @@ def load_archive_index(root: Path = ROOT) -> dict[str, dict[str, Any]]:
     return index
 
 
-def verify_and_compact(root: Path = ROOT, *, delete_originals: bool = False) -> dict[str, Any]:
+def verify_and_compact(
+    root: Path = ROOT,
+    *,
+    delete_originals: bool = False,
+    include_untracked: bool = False,
+) -> dict[str, Any]:
     catalog_path = root / "data" / "input_ledger" / "snapshot_catalog.ndjson"
     catalog_dates: dict[str, str] = {}
     if catalog_path.is_file():
@@ -82,10 +87,16 @@ def verify_and_compact(root: Path = ROOT, *, delete_originals: bool = False) -> 
     files_to_remove: list[str] = []
 
     for group, rel_prefix in TARGET_GROUPS:
-        tracked = subprocess.check_output(
-            ["git", "ls-files", rel_prefix], text=True, cwd=str(root)
-        ).splitlines()
-        for rel_path in sorted(tracked):
+        tracked = set(
+            subprocess.check_output(["git", "ls-files", rel_prefix], text=True, cwd=str(root)).splitlines()
+        )
+        candidates = set(tracked)
+        if include_untracked:
+            prefix_dir = root / rel_prefix
+            if prefix_dir.is_dir():
+                for p in prefix_dir.rglob("*.json"):
+                    candidates.add(p.relative_to(root).as_posix())
+        for rel_path in sorted(candidates):
             if not rel_path.endswith(".json"):
                 continue
             full_path = root / rel_path
@@ -151,9 +162,13 @@ def verify_and_compact(root: Path = ROOT, *, delete_originals: bool = False) -> 
         raise AssertionError(f"SHA-256 verification failed: {mismatches} mismatches out of {total_files}")
 
     if delete_originals and files_to_remove:
-        # Remove in batches to stay well within arg limits
-        for i in range(0, len(files_to_remove), 200):
-            subprocess.check_call(["git", "rm", "-q"] + files_to_remove[i : i + 200], cwd=str(root))
+        tracked_now = set(subprocess.check_output(["git", "ls-files"], text=True, cwd=str(root)).splitlines())
+        tracked_rm = [p for p in files_to_remove if p in tracked_now]
+        untracked_rm = [p for p in files_to_remove if p not in tracked_now]
+        for i in range(0, len(tracked_rm), 200):
+            subprocess.check_call(["git", "rm", "-q"] + tracked_rm[i : i + 200], cwd=str(root))
+        for p in untracked_rm:
+            (root / p).unlink(missing_ok=True)
 
     return {
         "total_files": total_files,
@@ -169,6 +184,11 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--delete-originals", action="store_true")
+    parser.add_argument("--include-untracked", action="store_true")
     args = parser.parse_args()
-    result = verify_and_compact(ROOT, delete_originals=args.delete_originals)
+    result = verify_and_compact(
+        ROOT,
+        delete_originals=args.delete_originals,
+        include_untracked=args.include_untracked,
+    )
     print(json.dumps(result, indent=2))

@@ -204,6 +204,9 @@ jobs:
           assert 'KAFKA2306/robot' not in repos
           assert 'KAFKA2306/space' not in repos
           PY
+      - name: Compact snapshots into monthly JSONL archives
+        if: github.event_name != 'pull_request'
+        run: python scripts/snapshot_archive.py --include-untracked --delete-originals
       - name: Audit persistent snapshot catalog
         if: github.event_name != 'pull_request'
         run: python scripts/snapshot_store.py audit
@@ -226,7 +229,7 @@ jobs:
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add -f \
             api/v1/ark-big-ideas \
-            data/ark-big-ideas/snapshots \
+            data/archives \
             data/input_ledger/snapshot_catalog.ndjson \
             docs/ledger/ark-big-ideas/repository-coverage.md
           if git diff --cached --quiet; then

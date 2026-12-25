@@ -111,15 +111,16 @@ jobs:
       - name: Commit changed accepted snapshot
         if: github.event_name != 'pull_request'
         run: |
-          if git diff --quiet -- data/input_ledger/snapshot_catalog.ndjson data/snapshots/us_treasury data/treasury_rates/latest.json \
-             && [ -z "$(git status --porcelain --untracked-files=all data/snapshots/us_treasury data/treasury_rates/latest.json)" ]; then
+          python scripts/snapshot_archive.py --include-untracked --delete-originals
+          if git diff --quiet -- data/input_ledger/snapshot_catalog.ndjson data/archives data/treasury_rates/latest.json \
+             && [ -z "$(git status --porcelain --untracked-files=all data/archives data/treasury_rates/latest.json)" ]; then
             echo "No accepted Treasury data change; nothing to commit."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # Accepted public Treasury snapshots are deliberately under **/data/ in .gitignore.
+          # Accepted public Treasury snapshots are compacted into monthly JSONL under data/archives/.
           # Force-add only these explicit canonical output paths; never stage other ignored data.
-          git add -f -- data/input_ledger/snapshot_catalog.ndjson data/snapshots/us_treasury data/treasury_rates/latest.json
+          git add -f -- data/input_ledger/snapshot_catalog.ndjson data/archives data/treasury_rates/latest.json
           git commit -m "data: refresh U.S. Treasury yield curves"
           git push
