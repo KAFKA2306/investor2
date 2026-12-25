@@ -1,0 +1,22 @@
+{
+  "models": [
+    "amazon-chronos",
+    "google-timesfm",
+    "microsoft-timeraf",
+    "salesforce-moirai"
+  ],
+  "paths": {
+    "amazon-chronos": "amazon/chronos-t5-tiny",
+    "amazon-chronos-mini": "amazon/chronos-t5-mini",
+    "google-timesfm": "google/timesfm-2.5-200m-pytorch",
+    "microsoft-timeraf": "microsoft/finnts",
+    "salesforce-moirai": "Salesforce/moirai-1.0-R-tiny"
+  },
+  "params": {
+    "context_length": 32,
+    "prediction_length": 1,
+    "history_limit": 512,
+    "window_size": 32,
+    "test_size": 10
+  }
+}
