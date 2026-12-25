@@ -170,7 +170,30 @@ def build_entry(
     }
 
 
-def audit_entry(entry: dict[str, Any], *, root: Path, registry: dict[str, Any]) -> dict[str, Any]:
+def _load_archive_index(root: Path) -> dict[str, dict[str, Any]]:
+    index: dict[str, dict[str, Any]] = {}
+    archive_dir = root / "data" / "archives"
+    if not archive_dir.is_dir():
+        return index
+    for jsonl_path in sorted(archive_dir.rglob("*.jsonl")):
+        with jsonl_path.open(encoding="utf-8") as handle:
+            for line in handle:
+                if not line.strip():
+                    continue
+                rec = json.loads(line)
+                art_path = rec.get("artifact_path")
+                if isinstance(art_path, str):
+                    index[art_path] = rec
+    return index
+
+
+def audit_entry(
+    entry: dict[str, Any],
+    *,
+    root: Path,
+    registry: dict[str, Any],
+    archive_index: dict[str, dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     required = {
         "snapshot_id",
         "dataset_id",
@@ -198,14 +221,27 @@ def audit_entry(entry: dict[str, Any], *, root: Path, registry: dict[str, Any]) 
     validate_provenance(entry["provenance"], source_cfg)
 
     artifact = resolve_artifact(root, entry["artifact_path"])
-    if not artifact.is_file():
-        raise AssertionError(f"missing artifact: {entry['artifact_path']}")
-    actual_hash = sha256_file(artifact)
+    if artifact.is_file():
+        actual_hash = sha256_file(artifact)
+        actual_count = infer_record_count(artifact)
+    else:
+        idx = archive_index if archive_index is not None else _load_archive_index(root)
+        archived = idx.get(entry["artifact_path"])
+        if archived is None:
+            raise AssertionError(f"missing artifact: {entry['artifact_path']}")
+        restored_bytes = archived["content_utf8"].encode("utf-8")
+        actual_hash = hashlib.sha256(restored_bytes).hexdigest()
+        value = json.loads(archived["content_utf8"])
+        if isinstance(value, list):
+            actual_count = len(value)
+        elif isinstance(value, dict) and isinstance(value.get("records"), list):
+            actual_count = len(value["records"])
+        else:
+            actual_count = 1
     if actual_hash != entry["artifact_sha256"]:
         raise AssertionError(
             f"artifact SHA-256 mismatch for {entry['artifact_path']}: {actual_hash} != {entry['artifact_sha256']}"
         )
-    actual_count = infer_record_count(artifact)
     if actual_count != entry["record_count"]:
         raise AssertionError(
             f"record_count mismatch for {entry['artifact_path']}: {actual_count} != {entry['record_count']}"
@@ -245,7 +281,8 @@ def audit_catalog(
     if len(coordinates) != len(set(coordinates)):
         raise AssertionError("duplicate reuse_key + observed_at snapshot")
     registry = load_registry(registry_file)
-    results = [audit_entry(entry, root=root, registry=registry) for entry in entries]
+    archive_index = _load_archive_index(root)
+    results = [audit_entry(entry, root=root, registry=registry, archive_index=archive_index) for entry in entries]
     return {
         "schema_version": "investor2.external-snapshot-catalog-audit.v1",
         "status": "PASS",
