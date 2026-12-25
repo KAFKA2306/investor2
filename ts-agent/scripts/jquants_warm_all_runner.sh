@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -u
 
-ROOT_DIR="/home/kafka/finance/investor"
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 TS_DIR="$ROOT_DIR/ts-agent"
 LOG_FILE="/tmp/jquants_warm_until_finish.log"
 
