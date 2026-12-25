@@ -214,7 +214,7 @@
       "live_check": "ok",
       "logical_repo": "tokenized-assets",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/fx/main/api/v1/tokenized-assets/issuer.json",
-      "sha256": "b6b1d81a385166484046f917d88eb91244adfc52664d464846b5aaad0960cf98",
+      "sha256": "624671bb865ccc468933bbbc1c429f5df46de52fced5eb3c15494cada571af0e",
       "status": "ready",
       "theme": "Tokenized Assets",
       "top_level_keys": [

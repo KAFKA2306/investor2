@@ -1,6 +1,6 @@
 {
   "ark_source_url": "https://www.ark-invest.com/big-ideas-2026",
-  "checked_at": "2026-12-25T01:49:39+00:00",
+  "checked_at": "2026-12-25T09:43:58+00:00",
   "coverage_rule": "Theme booleans are true only when every required component is verified; repository or Issue existence alone is insufficient.",
   "live_github_checks": true,
   "mapping_source_url": "https://github.com/KAFKA2306/investor2/issues/111",
@@ -348,11 +348,11 @@
           "derived_output_exists": true,
           "implementation_issue_url": "https://github.com/KAFKA2306/fx/issues/4",
           "investor2_integration_exists": true,
-          "latest_evidence_commit": "ad66018a43d825ec0170c9b584b681097b7d690c",
+          "latest_evidence_commit": "7e349728f82281f549bc6a321806300cca54db63",
           "latest_workflow_passed": true,
           "logical_repo": "tokenized-assets",
-          "mirror_artifact_path": "data/ark-big-ideas/snapshots/tokenized-assets-issuer/b6b1d81a385166484046f917d88eb91244adfc52664d464846b5aaad0960cf98.json",
-          "mirror_sha256": "b6b1d81a385166484046f917d88eb91244adfc52664d464846b5aaad0960cf98",
+          "mirror_artifact_path": "data/ark-big-ideas/snapshots/tokenized-assets-issuer/624671bb865ccc468933bbbc1c429f5df46de52fced5eb3c15494cada571af0e.json",
+          "mirror_sha256": "624671bb865ccc468933bbbc1c429f5df46de52fced5eb3c15494cada571af0e",
           "primary_source_provenance_exists": true,
           "public_view_exists": false,
           "raw_evidence_exists": true,
@@ -374,7 +374,7 @@
         "https://github.com/KAFKA2306/fx/issues/4"
       ],
       "investor2_integration_exists": true,
-      "latest_evidence_commit": "ad66018a43d825ec0170c9b584b681097b7d690c",
+      "latest_evidence_commit": "7e349728f82281f549bc6a321806300cca54db63",
       "latest_workflow_passed": true,
       "primary_source_provenance_exists": true,
       "public_view_exists": false,
@@ -498,17 +498,17 @@
     },
     {
       "canonical_repositories": [
-        "KAFKA2306/trahist"
+        "KAFKA2306/space_launches"
       ],
       "claim_id": "reusable-rockets",
       "components": [
         {
           "canonical_alignment": true,
-          "canonical_output_url": "https://github.com/KAFKA2306/trahist/blob/main/api/v1/space-launches/launches.json",
-          "current_repo": "KAFKA2306/trahist",
-          "current_repository_url": "https://github.com/KAFKA2306/trahist",
+          "canonical_output_url": "https://github.com/KAFKA2306/space_launches/blob/main/api/v1/space-launches/launches.json",
+          "current_repo": "KAFKA2306/space_launches",
+          "current_repository_url": "https://github.com/KAFKA2306/space_launches",
           "derived_output_exists": true,
-          "implementation_issue_url": "https://github.com/KAFKA2306/trahist/issues/9",
+          "implementation_issue_url": "https://github.com/KAFKA2306/space_launches/issues/9",
           "investor2_integration_exists": true,
           "latest_evidence_commit": "4b3bb568da80237779daf1ff23f31bfe37329b67",
           "latest_workflow_passed": true,
@@ -522,18 +522,18 @@
           "repository_exists": true,
           "reproducible_from_raw": true,
           "scheduled_workflow_exists": true,
-          "source_catalog_repo": "KAFKA2306/trahist",
+          "source_catalog_repo": "KAFKA2306/space_launches",
           "source_status": "ready",
           "target_repo": "space-launches"
         }
       ],
       "current_repository_urls": [
-        "https://github.com/KAFKA2306/trahist"
+        "https://github.com/KAFKA2306/space_launches"
       ],
       "dedicated_repository_required": true,
       "derived_output_exists": true,
       "implementation_issue_urls": [
-        "https://github.com/KAFKA2306/trahist/issues/9"
+        "https://github.com/KAFKA2306/space_launches/issues/9"
       ],
       "investor2_integration_exists": true,
       "latest_evidence_commit": "4b3bb568da80237779daf1ff23f31bfe37329b67",
