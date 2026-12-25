@@ -300,10 +300,196 @@ finance_map:
         depends_on: [ref:stg_qiita__advent_calendar_articles]
         renamed_from: mart_advent_calendar_articles
         role: Latest version of each published Qiita Advent Calendar article.
+      - name: stg_interest_rates__sources
+        layer: staging
+        naming: canonical
+        grain: source_key
+        depends_on: [ref:interest_rates_sources]
+        role: Types the investor interest-rate source registry (official URLs and access methods) migrated from db/interest_rates.
+      - name: stg_interest_rates__series
+        layer: staging
+        naming: canonical
+        grain: series_key
+        depends_on: [ref:interest_rates_series]
+        role: Types the interest-rate series registry (curve family, tenor, unit, methodology) migrated from db/interest_rates.
+      - name: stg_interest_rates__observations
+        layer: staging
+        naming: canonical
+        grain: series_key, observed_on, revision
+        depends_on: [ref:interest_rates_observations]
+        role: Types point observations with quality flags migrated from db/interest_rates.
+      - name: stg_interest_rates__lineage
+        layer: staging
+        naming: canonical
+        grain: derived_series_key, derived_observed_on, input_series_key, input_observed_on
+        depends_on: [ref:interest_rates_lineage]
+        role: Types derivation lineage for interpolated, proxy and calculated observations.
+      - name: int_interest_rates_curve_observation
+        layer: intermediate
+        naming: canonical
+        grain: series_key, observed_on, revision
+        depends_on: [ref:stg_interest_rates__observations, ref:stg_interest_rates__series, ref:stg_interest_rates__sources]
+        role: Joins each observation to its series and source. Replaces the PostgreSQL view market_data.v_curve_observation.
+      - name: latest_curve_point
+        layer: marts
+        naming: canonical
+        grain: series_key
+        depends_on: [ref:int_interest_rates_curve_observation]
+        role: Latest observation per curve series. Replaces market_data.v_latest_curve_point.
+      - name: us_japan_real_spread
+        layer: marts
+        naming: canonical
+        grain: observed_on, tenor_years
+        depends_on: [ref:int_interest_rates_curve_observation]
+        role: U.S.-Japan real yield spread by tenor. Replaces market_data.v_us_japan_real_spread.
+      - name: usdjpy_monthly_spread
+        layer: marts
+        naming: canonical
+        grain: month
+        depends_on: [ref:stg_interest_rates__observations]
+        role: Monthly USD/JPY average with matching 2Y and 10Y nominal spreads. Replaces market_data.v_monthly_usdjpy_rate_spreads.
+      - name: stg_company_intelligence__source
+        layer: staging
+        naming: canonical
+        grain: source_id
+        depends_on: [ref:company_intelligence_source]
+        role: Types the company-intelligence source registry with officiality and redistribution flags.
+      - name: stg_company_intelligence__company
+        layer: staging
+        naming: canonical
+        grain: company_id
+        depends_on: [ref:company_intelligence_company]
+        role: Types company identity records (EDINET and SEC codes, fiscal year end, listing).
+      - name: stg_company_intelligence__fact_concept
+        layer: staging
+        naming: canonical
+        grain: fact_concept_id
+        depends_on: [ref:company_intelligence_fact_concept]
+        role: Types the canonical fact concept dictionary.
+      - name: stg_company_intelligence__fact
+        layer: staging
+        naming: canonical
+        grain: fact_id
+        depends_on: [ref:company_intelligence_fact]
+        role: Types raw and normalized company facts with element, context, unit, dimensions and quality flags.
+      - name: stg_company_intelligence__filing
+        layer: staging
+        naming: canonical
+        grain: filing_id
+        depends_on: [ref:company_intelligence_filing]
+        role: Types filing records with document identifiers and availability flags.
+      - name: stg_company_intelligence__ingestion_run
+        layer: staging
+        naming: canonical
+        grain: ingestion_run_id
+        depends_on: [ref:company_intelligence_ingestion_run]
+        role: Types ingestion run records with status and counts.
+      - name: stg_company_intelligence__raw_document
+        layer: staging
+        naming: canonical
+        grain: raw_document_id
+        depends_on: [ref:company_intelligence_raw_document]
+        role: Types immutable source snapshot records with content hashes and export permission.
+      - name: stg_company_intelligence__segment_fact
+        layer: staging
+        naming: canonical
+        grain: segment_fact_id
+        depends_on: [ref:company_intelligence_segment_fact]
+        role: Types segment-level company facts.
+      - name: stg_company_intelligence__timeline_event
+        layer: staging
+        naming: canonical
+        grain: timeline_event_id
+        depends_on: [ref:company_intelligence_timeline_event]
+        role: Types company timeline events (empty in the canonical state).
+      - name: stg_company_intelligence__reconciliation_issue
+        layer: staging
+        naming: canonical
+        grain: reconciliation_issue_id
+        depends_on: [ref:company_intelligence_reconciliation_issue]
+        role: Types reconciliation issues between official and comparison facts (empty in the canonical state).
+      - name: int_company_fact_best
+        layer: intermediate
+        naming: canonical
+        grain: company_id, fact_concept_id, element_id, period_end, consolidated, unit_id
+        depends_on: [ref:stg_company_intelligence__fact, ref:stg_company_intelligence__source, ref:stg_company_intelligence__fact_concept]
+        role: Selects one preferred fact per company, concept, element, period, consolidation and unit by source priority, revision and insertion time. Replaces company_intelligence.v_best_fact.
+      - name: int_company_fact_history
+        layer: intermediate
+        naming: canonical
+        grain: fact_id
+        depends_on: [ref:int_company_fact_best, ref:stg_company_intelligence__company]
+        role: Adds company identity and unit to preferred facts. Replaces company_intelligence.v_financial_history.
+      - name: company_profile
+        layer: marts
+        naming: canonical
+        grain: company_id
+        depends_on: [ref:stg_company_intelligence__company, ref:stg_company_intelligence__fact, ref:stg_company_intelligence__timeline_event]
+        role: Company identity with fact, filing and timeline counts. Replaces company_intelligence.v_company_profile.
+      - name: company_latest_financials
+        layer: marts
+        naming: canonical
+        grain: sec_code
+        depends_on: [ref:int_company_fact_history]
+        role: Latest annual actual financials per company, with every concept in facts_json. Replaces company_intelligence.v_latest_financials.
+      - name: company_source_conflict
+        layer: marts
+        naming: canonical
+        grain: reconciliation_issue_id
+        depends_on: [ref:stg_company_intelligence__reconciliation_issue, ref:stg_company_intelligence__company, ref:stg_company_intelligence__fact_concept, ref:stg_company_intelligence__fact]
+        role: Reconciliation issues with both compared values. Replaces company_intelligence.v_source_conflict.
+      - name: company_api_manifest
+        layer: marts
+        naming: canonical
+        grain: sec_code
+        depends_on: [ref:stg_company_intelligence__company]
+        role: Resource paths per active company. Replaces company_intelligence.v_api_manifest.
     seeds:
       - name: guardrail_status_map
         grain: policy_key
         role: Maps record type and status code to registry state, guardrail outcome, and TTL.
+      - name: interest_rates_sources
+        grain: source_key
+        role: Source registry copied from investor db/interest_rates/seeds/sources.csv.
+      - name: interest_rates_series
+        grain: series_key
+        role: Series registry copied from investor db/interest_rates/seeds/series.csv.
+      - name: interest_rates_observations
+        grain: series_key, observed_on, revision
+        role: Point observations copied from investor db/interest_rates/seeds/observations.csv.
+      - name: interest_rates_lineage
+        grain: derived_series_key, derived_observed_on, input_series_key, input_observed_on
+        role: Derivation lineage copied from investor db/interest_rates/seeds/lineage.csv.
+      - name: company_intelligence_source
+        grain: source_id
+        role: Source registry materialized from investor db/company_intelligence (001 schema, 003 seed, 004-007 facts) on PostgreSQL 18.4.
+      - name: company_intelligence_company
+        grain: company_id
+        role: Company identities materialized from investor db/company_intelligence on PostgreSQL 18.4.
+      - name: company_intelligence_fact_concept
+        grain: fact_concept_id
+        role: Canonical fact concept dictionary materialized from investor db/company_intelligence.
+      - name: company_intelligence_fact
+        grain: fact_id
+        role: Company facts materialized from investor db/company_intelligence on PostgreSQL 18.4.
+      - name: company_intelligence_filing
+        grain: filing_id
+        role: Filing records materialized from investor db/company_intelligence.
+      - name: company_intelligence_ingestion_run
+        grain: ingestion_run_id
+        role: Ingestion run records materialized from investor db/company_intelligence.
+      - name: company_intelligence_raw_document
+        grain: raw_document_id
+        role: Source snapshot metadata materialized from investor db/company_intelligence.
+      - name: company_intelligence_segment_fact
+        grain: segment_fact_id
+        role: Segment facts materialized from investor db/company_intelligence.
+      - name: company_intelligence_timeline_event
+        grain: timeline_event_id
+        role: Timeline events; header-only seed (no rows in the canonical state).
+      - name: company_intelligence_reconciliation_issue
+        grain: reconciliation_issue_id
+        role: Reconciliation issues; header-only seed (no rows in the canonical state).
     retired_models:
       - name: mart_ppt_unit_economics
         reason: Every cost and performance field was a null placeholder and no downstream consumer existed.

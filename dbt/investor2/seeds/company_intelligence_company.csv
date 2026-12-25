@@ -1,0 +1,4 @@
+company_id,edinet_code,sec_code,jcn,legal_name_ja,legal_name_en,industry_code,fiscal_year_end_month,fiscal_year_end_day,listed_market,active,metadata,created_at,updated_at
+1,E00435,2801,,キッコーマン株式会社,Kikkoman Corporation,FOOD,3,31,TSE Prime,t,"{""bootstrap"": ""food-analysis""}",2026-12-25 10:00:22.147036+00,2026-12-25 10:00:22.147036+00
+2,E00457,2897,,日清食品ホールディングス株式会社,"Nissin Foods Holdings Co., Ltd.",FOOD,3,31,TSE Prime,t,"{""bootstrap"": ""food-analysis""}",2026-12-25 10:00:22.147036+00,2026-12-25 10:00:22.147036+00
+3,,7011,,三菱重工業株式会社,"Mitsubishi Heavy Industries, Ltd.",MACHINERY,3,31,TSE/NSE/FSE/SSE,t,"{""bootstrap"": ""mhi-fy2026-q1"", ""company_profile_url"": ""https://www.mhi.com/jp/company/overview/profile"", ""stock_information_url"": ""https://www.mhi.com/jp/finance/stock/status""}",2026-12-25 10:00:22.749647+00,2026-12-25 10:00:22.749647+00

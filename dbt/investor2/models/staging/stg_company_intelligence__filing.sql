@@ -1,0 +1,20 @@
+select
+    cast(filing_id as bigint) as filing_id,
+    cast(company_id as bigint) as company_id,
+    cast(source_id as bigint) as source_id,
+    cast(raw_document_id as bigint) as raw_document_id,
+    cast(doc_id as varchar) as doc_id,
+    cast(doc_type_code as varchar) as doc_type_code,
+    cast(ordinance_code as varchar) as ordinance_code,
+    cast(form_code as varchar) as form_code,
+    cast(filing_name as varchar) as filing_name,
+    try_cast(submitted_at as timestamptz) as submitted_at,
+    cast(period_start as date) as period_start,
+    cast(period_end as date) as period_end,
+    cast(accounting_standard as varchar) as accounting_standard,
+    cast(consolidated as boolean) as consolidated,
+    cast(xbrl_available as boolean) as xbrl_available,
+    cast(csv_available as boolean) as csv_available,
+    cast(pdf_available as boolean) as pdf_available,
+    cast(metadata as varchar) as metadata_json
+from {{ ref('company_intelligence_filing') }}

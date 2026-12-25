@@ -1,0 +1,2 @@
+filing_id,company_id,source_id,raw_document_id,doc_id,doc_type_code,ordinance_code,form_code,filing_name,submitted_at,period_start,period_end,accounting_standard,consolidated,amendment_of_filing_id,withdrawal_status,xbrl_available,csv_available,pdf_available,metadata
+1,3,2,1,MHI-FY2026-Q1-2026-08-04,COMPANY_IR_Q1,,,2027年3月期 第1四半期決算短信〔IFRS〕（連結）,2026-08-03 15:00:00+00,2026-04-01,2026-06-30,IFRS,t,,,f,f,t,"{""quarter"": ""Q1"", ""fiscal_year_label"": ""FY2026"", ""presentation_external_id"": ""MHI-FY2026-Q1-PRESENTATION-2026-08-04""}"

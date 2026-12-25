@@ -189,6 +189,360 @@
         "naming": "canonical",
         "renamed_from": "mart_advent_calendar_articles",
         "role": "Latest version of each published Qiita Advent Calendar article."
+      },
+      {
+        "absorbs": [],
+        "consumers": [
+          "int_interest_rates_curve_observation"
+        ],
+        "depends_on": [
+          "ref:interest_rates_sources"
+        ],
+        "grain": "source_key",
+        "layer": "staging",
+        "name": "stg_interest_rates__sources",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Types the investor interest-rate source registry (official URLs and access methods) migrated from db/interest_rates."
+      },
+      {
+        "absorbs": [],
+        "consumers": [
+          "int_interest_rates_curve_observation"
+        ],
+        "depends_on": [
+          "ref:interest_rates_series"
+        ],
+        "grain": "series_key",
+        "layer": "staging",
+        "name": "stg_interest_rates__series",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Types the interest-rate series registry (curve family, tenor, unit, methodology) migrated from db/interest_rates."
+      },
+      {
+        "absorbs": [],
+        "consumers": [
+          "int_interest_rates_curve_observation",
+          "usdjpy_monthly_spread"
+        ],
+        "depends_on": [
+          "ref:interest_rates_observations"
+        ],
+        "grain": "series_key, observed_on, revision",
+        "layer": "staging",
+        "name": "stg_interest_rates__observations",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Types point observations with quality flags migrated from db/interest_rates."
+      },
+      {
+        "absorbs": [],
+        "consumers": [],
+        "depends_on": [
+          "ref:interest_rates_lineage"
+        ],
+        "grain": "derived_series_key, derived_observed_on, input_series_key, input_observed_on",
+        "layer": "staging",
+        "name": "stg_interest_rates__lineage",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Types derivation lineage for interpolated, proxy and calculated observations."
+      },
+      {
+        "absorbs": [],
+        "consumers": [
+          "latest_curve_point",
+          "us_japan_real_spread"
+        ],
+        "depends_on": [
+          "ref:stg_interest_rates__observations",
+          "ref:stg_interest_rates__series",
+          "ref:stg_interest_rates__sources"
+        ],
+        "grain": "series_key, observed_on, revision",
+        "layer": "intermediate",
+        "name": "int_interest_rates_curve_observation",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Joins each observation to its series and source. Replaces the PostgreSQL view market_data.v_curve_observation."
+      },
+      {
+        "absorbs": [],
+        "consumers": [],
+        "depends_on": [
+          "ref:int_interest_rates_curve_observation"
+        ],
+        "grain": "series_key",
+        "layer": "marts",
+        "name": "latest_curve_point",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Latest observation per curve series. Replaces market_data.v_latest_curve_point."
+      },
+      {
+        "absorbs": [],
+        "consumers": [],
+        "depends_on": [
+          "ref:int_interest_rates_curve_observation"
+        ],
+        "grain": "observed_on, tenor_years",
+        "layer": "marts",
+        "name": "us_japan_real_spread",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "U.S.-Japan real yield spread by tenor. Replaces market_data.v_us_japan_real_spread."
+      },
+      {
+        "absorbs": [],
+        "consumers": [],
+        "depends_on": [
+          "ref:stg_interest_rates__observations"
+        ],
+        "grain": "month",
+        "layer": "marts",
+        "name": "usdjpy_monthly_spread",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Monthly USD/JPY average with matching 2Y and 10Y nominal spreads. Replaces market_data.v_monthly_usdjpy_rate_spreads."
+      },
+      {
+        "absorbs": [],
+        "consumers": [
+          "int_company_fact_best"
+        ],
+        "depends_on": [
+          "ref:company_intelligence_source"
+        ],
+        "grain": "source_id",
+        "layer": "staging",
+        "name": "stg_company_intelligence__source",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Types the company-intelligence source registry with officiality and redistribution flags."
+      },
+      {
+        "absorbs": [],
+        "consumers": [
+          "company_api_manifest",
+          "company_profile",
+          "company_source_conflict",
+          "int_company_fact_history"
+        ],
+        "depends_on": [
+          "ref:company_intelligence_company"
+        ],
+        "grain": "company_id",
+        "layer": "staging",
+        "name": "stg_company_intelligence__company",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Types company identity records (EDINET and SEC codes, fiscal year end, listing)."
+      },
+      {
+        "absorbs": [],
+        "consumers": [
+          "company_source_conflict",
+          "int_company_fact_best"
+        ],
+        "depends_on": [
+          "ref:company_intelligence_fact_concept"
+        ],
+        "grain": "fact_concept_id",
+        "layer": "staging",
+        "name": "stg_company_intelligence__fact_concept",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Types the canonical fact concept dictionary."
+      },
+      {
+        "absorbs": [],
+        "consumers": [
+          "company_profile",
+          "company_source_conflict",
+          "int_company_fact_best"
+        ],
+        "depends_on": [
+          "ref:company_intelligence_fact"
+        ],
+        "grain": "fact_id",
+        "layer": "staging",
+        "name": "stg_company_intelligence__fact",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Types raw and normalized company facts with element, context, unit, dimensions and quality flags."
+      },
+      {
+        "absorbs": [],
+        "consumers": [],
+        "depends_on": [
+          "ref:company_intelligence_filing"
+        ],
+        "grain": "filing_id",
+        "layer": "staging",
+        "name": "stg_company_intelligence__filing",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Types filing records with document identifiers and availability flags."
+      },
+      {
+        "absorbs": [],
+        "consumers": [],
+        "depends_on": [
+          "ref:company_intelligence_ingestion_run"
+        ],
+        "grain": "ingestion_run_id",
+        "layer": "staging",
+        "name": "stg_company_intelligence__ingestion_run",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Types ingestion run records with status and counts."
+      },
+      {
+        "absorbs": [],
+        "consumers": [],
+        "depends_on": [
+          "ref:company_intelligence_raw_document"
+        ],
+        "grain": "raw_document_id",
+        "layer": "staging",
+        "name": "stg_company_intelligence__raw_document",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Types immutable source snapshot records with content hashes and export permission."
+      },
+      {
+        "absorbs": [],
+        "consumers": [],
+        "depends_on": [
+          "ref:company_intelligence_segment_fact"
+        ],
+        "grain": "segment_fact_id",
+        "layer": "staging",
+        "name": "stg_company_intelligence__segment_fact",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Types segment-level company facts."
+      },
+      {
+        "absorbs": [],
+        "consumers": [
+          "company_profile"
+        ],
+        "depends_on": [
+          "ref:company_intelligence_timeline_event"
+        ],
+        "grain": "timeline_event_id",
+        "layer": "staging",
+        "name": "stg_company_intelligence__timeline_event",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Types company timeline events (empty in the canonical state)."
+      },
+      {
+        "absorbs": [],
+        "consumers": [
+          "company_source_conflict"
+        ],
+        "depends_on": [
+          "ref:company_intelligence_reconciliation_issue"
+        ],
+        "grain": "reconciliation_issue_id",
+        "layer": "staging",
+        "name": "stg_company_intelligence__reconciliation_issue",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Types reconciliation issues between official and comparison facts (empty in the canonical state)."
+      },
+      {
+        "absorbs": [],
+        "consumers": [
+          "int_company_fact_history"
+        ],
+        "depends_on": [
+          "ref:stg_company_intelligence__fact",
+          "ref:stg_company_intelligence__fact_concept",
+          "ref:stg_company_intelligence__source"
+        ],
+        "grain": "company_id, fact_concept_id, element_id, period_end, consolidated, unit_id",
+        "layer": "intermediate",
+        "name": "int_company_fact_best",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Selects one preferred fact per company, concept, element, period, consolidation and unit by source priority, revision and insertion time. Replaces company_intelligence.v_best_fact."
+      },
+      {
+        "absorbs": [],
+        "consumers": [
+          "company_latest_financials"
+        ],
+        "depends_on": [
+          "ref:int_company_fact_best",
+          "ref:stg_company_intelligence__company"
+        ],
+        "grain": "fact_id",
+        "layer": "intermediate",
+        "name": "int_company_fact_history",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Adds company identity and unit to preferred facts. Replaces company_intelligence.v_financial_history."
+      },
+      {
+        "absorbs": [],
+        "consumers": [],
+        "depends_on": [
+          "ref:stg_company_intelligence__company",
+          "ref:stg_company_intelligence__fact",
+          "ref:stg_company_intelligence__timeline_event"
+        ],
+        "grain": "company_id",
+        "layer": "marts",
+        "name": "company_profile",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Company identity with fact, filing and timeline counts. Replaces company_intelligence.v_company_profile."
+      },
+      {
+        "absorbs": [],
+        "consumers": [],
+        "depends_on": [
+          "ref:int_company_fact_history"
+        ],
+        "grain": "sec_code",
+        "layer": "marts",
+        "name": "company_latest_financials",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Latest annual actual financials per company, with every concept in facts_json. Replaces company_intelligence.v_latest_financials."
+      },
+      {
+        "absorbs": [],
+        "consumers": [],
+        "depends_on": [
+          "ref:stg_company_intelligence__company",
+          "ref:stg_company_intelligence__fact",
+          "ref:stg_company_intelligence__fact_concept",
+          "ref:stg_company_intelligence__reconciliation_issue"
+        ],
+        "grain": "reconciliation_issue_id",
+        "layer": "marts",
+        "name": "company_source_conflict",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Reconciliation issues with both compared values. Replaces company_intelligence.v_source_conflict."
+      },
+      {
+        "absorbs": [],
+        "consumers": [],
+        "depends_on": [
+          "ref:stg_company_intelligence__company"
+        ],
+        "grain": "sec_code",
+        "layer": "marts",
+        "name": "company_api_manifest",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Resource paths per active company. Replaces company_intelligence.v_api_manifest."
       }
     ],
     "prerequisites": [
@@ -235,6 +589,76 @@
         "grain": "policy_key",
         "name": "guardrail_status_map",
         "role": "Maps record type and status code to registry state, guardrail outcome, and TTL."
+      },
+      {
+        "grain": "source_key",
+        "name": "interest_rates_sources",
+        "role": "Source registry copied from investor db/interest_rates/seeds/sources.csv."
+      },
+      {
+        "grain": "series_key",
+        "name": "interest_rates_series",
+        "role": "Series registry copied from investor db/interest_rates/seeds/series.csv."
+      },
+      {
+        "grain": "series_key, observed_on, revision",
+        "name": "interest_rates_observations",
+        "role": "Point observations copied from investor db/interest_rates/seeds/observations.csv."
+      },
+      {
+        "grain": "derived_series_key, derived_observed_on, input_series_key, input_observed_on",
+        "name": "interest_rates_lineage",
+        "role": "Derivation lineage copied from investor db/interest_rates/seeds/lineage.csv."
+      },
+      {
+        "grain": "source_id",
+        "name": "company_intelligence_source",
+        "role": "Source registry materialized from investor db/company_intelligence (001 schema, 003 seed, 004-007 facts) on PostgreSQL 18.4."
+      },
+      {
+        "grain": "company_id",
+        "name": "company_intelligence_company",
+        "role": "Company identities materialized from investor db/company_intelligence on PostgreSQL 18.4."
+      },
+      {
+        "grain": "fact_concept_id",
+        "name": "company_intelligence_fact_concept",
+        "role": "Canonical fact concept dictionary materialized from investor db/company_intelligence."
+      },
+      {
+        "grain": "fact_id",
+        "name": "company_intelligence_fact",
+        "role": "Company facts materialized from investor db/company_intelligence on PostgreSQL 18.4."
+      },
+      {
+        "grain": "filing_id",
+        "name": "company_intelligence_filing",
+        "role": "Filing records materialized from investor db/company_intelligence."
+      },
+      {
+        "grain": "ingestion_run_id",
+        "name": "company_intelligence_ingestion_run",
+        "role": "Ingestion run records materialized from investor db/company_intelligence."
+      },
+      {
+        "grain": "raw_document_id",
+        "name": "company_intelligence_raw_document",
+        "role": "Source snapshot metadata materialized from investor db/company_intelligence."
+      },
+      {
+        "grain": "segment_fact_id",
+        "name": "company_intelligence_segment_fact",
+        "role": "Segment facts materialized from investor db/company_intelligence."
+      },
+      {
+        "grain": "timeline_event_id",
+        "name": "company_intelligence_timeline_event",
+        "role": "Timeline events; header-only seed (no rows in the canonical state)."
+      },
+      {
+        "grain": "reconciliation_issue_id",
+        "name": "company_intelligence_reconciliation_issue",
+        "role": "Reconciliation issues; header-only seed (no rows in the canonical state)."
       }
     ]
   },

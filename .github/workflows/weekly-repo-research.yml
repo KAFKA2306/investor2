@@ -1,0 +1,21 @@
+name: Weekly Repository Research
+
+on:
+  workflow_dispatch:
+  # GitHub Actions evaluates cron in UTC (the `timezone` key is not used).
+  # 12:35 JST on Saturday = 03:35 UTC on Saturday.
+  schedule:
+    - cron: "35 3 * * 6"
+
+concurrency:
+  group: weekly-repo-research
+  cancel-in-progress: false
+
+jobs:
+  research:
+    permissions:
+      contents: write
+    # Pinned to the commit that last changed the reusable workflow (actions-safety requires a 40-char SHA).
+    uses: KAFKA2306/agent-resources/.github/workflows/reusable-weekly-repo-research.yml@1e061c5f72c85cfc453f7379219165ced95e50df
+    secrets:
+      XAI_API_KEY: ${{ secrets.XAI_API_KEY }}

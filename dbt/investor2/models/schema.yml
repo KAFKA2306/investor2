@@ -25,6 +25,200 @@ seeds:
               arguments:
                 values: [alive, disproved, stale, retired]
 
+  - name: interest_rates_sources
+    description: Source registry copied from the investor repository (db/interest_rates/seeds/sources.csv at b6ed3353). Each source row keeps the official URL and access method.
+    columns:
+      - name: source_key
+        data_tests: [not_null, unique]
+      - name: source_url
+        data_tests: [not_null]
+  - name: interest_rates_series
+    description: Curve and spread series registry copied from the investor repository (db/interest_rates/seeds/series.csv at b6ed3353).
+    columns:
+      - name: series_key
+        data_tests: [not_null, unique]
+      - name: measure
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [nominal_yield, real_yield, yield_spread, fx_rate]
+      - name: curve_family
+        data_tests: [not_null]
+      - name: source_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('interest_rates_sources')
+                field: source_key
+  - name: interest_rates_observations
+    description: Point observations copied from the investor repository (db/interest_rates/seeds/observations.csv at b6ed3353). Per-row retrieval time and file hashes are not present in the source; the seed file hash is recorded in the migration PR.
+    columns:
+      - name: series_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('interest_rates_series')
+                field: series_key
+      - name: observed_on
+        data_tests: [not_null]
+      - name: value
+        data_tests: [not_null]
+      - name: quality_flag
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [official, calculated, interpolated, proxy]
+  - name: interest_rates_lineage
+    description: Derivation lineage for interpolated, proxy and calculated observations (db/interest_rates/seeds/lineage.csv at b6ed3353).
+    columns:
+      - name: derived_series_key
+        data_tests: [not_null]
+      - name: input_series_key
+        data_tests: [not_null]
+      - name: relation
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [input, interpolation_lower, interpolation_upper, proxy_input]
+
+  - name: company_intelligence_source
+    description: Source registry copied from the investor repository db/company_intelligence (materialized by applying 001_schema, 003_seed and 004-007 to PostgreSQL 18.4 at b6ed3353). THE_SHASHI is secondary with redistribution_allowed=false and has no rows in this seed set.
+    columns:
+      - name: source_id
+        data_tests: [not_null, unique]
+      - name: source_key
+        data_tests: [not_null, unique]
+      - name: officiality
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [official, company_official, secondary, derived]
+  - name: company_intelligence_company
+    columns:
+      - name: company_id
+        data_tests: [not_null, unique]
+      - name: legal_name_ja
+        data_tests: [not_null]
+      - name: sec_code
+        data_tests: [unique]
+  - name: company_intelligence_fact_concept
+    columns:
+      - name: fact_concept_id
+        data_tests: [not_null, unique]
+      - name: concept_key
+        data_tests: [not_null, unique]
+      - name: statement_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [PL, BS, CF, KPI, WORKFORCE, SHAREHOLDER, SEGMENT, OTHER]
+  - name: company_intelligence_fact
+    config:
+      column_types:
+        value_numeric: "decimal(38,8)"
+    columns:
+      - name: fact_id
+        data_tests: [not_null, unique]
+      - name: company_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('company_intelligence_company')
+                field: company_id
+      - name: source_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('company_intelligence_source')
+                field: source_id
+      - name: quality_flag
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [official, company_official, secondary, derived, estimated, conflict]
+  - name: company_intelligence_filing
+    columns:
+      - name: filing_id
+        data_tests: [not_null, unique]
+      - name: company_id
+        data_tests: [not_null]
+  - name: company_intelligence_ingestion_run
+    columns:
+      - name: ingestion_run_id
+        data_tests: [not_null, unique]
+      - name: run_key
+        data_tests: [not_null, unique]
+      - name: status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [running, succeeded, partial, failed]
+  - name: company_intelligence_raw_document
+    description: Immutable source snapshots. payload holds the structured metadata and facts stored by the investor pipeline; no article or document body is stored here.
+    columns:
+      - name: raw_document_id
+        data_tests: [not_null, unique]
+      - name: source_id
+        data_tests: [not_null]
+      - name: canonical_url
+        data_tests: [not_null]
+      - name: content_sha256
+        data_tests: [not_null]
+  - name: company_intelligence_segment_fact
+    config:
+      column_types:
+        value_numeric: "decimal(38,8)"
+    columns:
+      - name: segment_fact_id
+        data_tests: [not_null, unique]
+      - name: company_id
+        data_tests: [not_null]
+  - name: company_intelligence_timeline_event
+    description: Empty in the canonical state (0 rows). Typed header-only seed so the profile mart can reference it.
+    config:
+      column_types:
+        timeline_event_id: bigint
+        company_id: bigint
+        source_id: bigint
+        raw_document_id: bigint
+        event_date: date
+        event_year: integer
+        event_type: varchar
+        title: varchar
+        description: varchar
+        significance: smallint
+        source_url: varchar
+        export_allowed: boolean
+        metadata: varchar
+  - name: company_intelligence_reconciliation_issue
+    description: Empty in the canonical state (0 rows). Typed header-only seed so the source-conflict mart can reference it.
+    config:
+      column_types:
+        reconciliation_issue_id: bigint
+        company_id: bigint
+        fact_concept_id: bigint
+        period_end: date
+        official_fact_id: bigint
+        comparison_fact_id: bigint
+        issue_type: varchar
+        absolute_difference: "decimal(38,8)"
+        relative_difference: "decimal(20,10)"
+        status: varchar
+        resolution_note: varchar
+        created_at: timestamp
+        resolved_at: timestamp
+
 models:
   - name: stg_docs_research__results
     columns:
@@ -166,3 +360,91 @@ models:
           - accepted_values:
               arguments:
                 values: [fresh, aging, stale, missing_date, not_accepted]
+  - name: stg_interest_rates__observations
+    columns:
+      - name: series_key
+        data_tests: [not_null]
+      - name: observed_on
+        data_tests: [not_null]
+  - name: stg_interest_rates__series
+    columns:
+      - name: series_key
+        data_tests: [not_null, unique]
+  - name: stg_interest_rates__sources
+    columns:
+      - name: source_key
+        data_tests: [not_null, unique]
+  - name: stg_interest_rates__lineage
+    columns:
+      - name: derived_series_key
+        data_tests: [not_null]
+  - name: int_interest_rates_curve_observation
+    columns:
+      - name: series_key
+        data_tests: [not_null]
+      - name: observed_on
+        data_tests: [not_null]
+      - name: value
+        data_tests: [not_null]
+  - name: latest_curve_point
+    columns:
+      - name: series_key
+        data_tests: [not_null, unique]
+      - name: observed_on
+        data_tests: [not_null]
+  - name: us_japan_real_spread
+    columns:
+      - name: observed_on
+        data_tests: [not_null]
+      - name: tenor_years
+        data_tests: [not_null]
+  - name: usdjpy_monthly_spread
+    columns:
+      - name: month
+        data_tests: [not_null, unique]
+      - name: usdjpy_monthly_average
+        data_tests: [not_null]
+  - name: stg_company_intelligence__fact
+    columns:
+      - name: fact_id
+        data_tests: [not_null, unique]
+  - name: stg_company_intelligence__company
+    columns:
+      - name: company_id
+        data_tests: [not_null, unique]
+  - name: int_company_fact_best
+    columns:
+      - name: fact_id
+        data_tests: [not_null, unique]
+      - name: company_id
+        data_tests: [not_null]
+      - name: element_id
+        data_tests: [not_null]
+  - name: int_company_fact_history
+    columns:
+      - name: fact_id
+        data_tests: [not_null, unique]
+      - name: sec_code
+        data_tests: [not_null]
+      - name: concept_key
+        data_tests: [not_null]
+  - name: company_profile
+    columns:
+      - name: company_id
+        data_tests: [not_null, unique]
+      - name: fact_count
+        data_tests: [not_null]
+  - name: company_latest_financials
+    columns:
+      - name: sec_code
+        data_tests: [not_null]
+      - name: period_end
+        data_tests: [not_null]
+  - name: company_source_conflict
+    columns:
+      - name: reconciliation_issue_id
+        data_tests: [not_null, unique]
+  - name: company_api_manifest
+    columns:
+      - name: sec_code
+        data_tests: [not_null, unique]
