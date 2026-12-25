@@ -1,0 +1,91 @@
+name: SQL and script checks
+
+on:
+  pull_request:
+    paths:
+      - "db/**"
+      - "ts-agent/scripts/**"
+      - ".github/workflows/sql-and-script-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-sql:
+    name: Apply db SQL on PostgreSQL 18.4
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Start PostgreSQL 18.4
+        run: |
+          set -euo pipefail
+          docker run -d --name pg \
+            -e POSTGRES_HOST_AUTH_METHOD=trust \
+            -e POSTGRES_DB=verify \
+            postgres:18.4-bookworm
+          for _ in $(seq 1 60); do
+            if docker exec pg pg_isready -U postgres >/dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs pg
+          exit 1
+
+      - name: Apply schema, views, seed and company smoke tests in order
+        run: |
+          set -euo pipefail
+          docker cp db pg:/tmp/db
+          psql_file() {
+            docker exec pg psql -v ON_ERROR_STOP=1 -q -U postgres -d verify -f "/tmp/db/$1"
+          }
+          for f in \
+            company_intelligence/001_schema.sql \
+            company_intelligence/002_views.sql \
+            company_intelligence/003_seed.sql \
+            company_intelligence/004_mhi_fy2026_q1.sql \
+            company_intelligence/005_mhi_company_profile_20260331.sql \
+            company_intelligence/006_mhi_workforce_20260331.sql \
+            company_intelligence/007_food_workforce_20260331.sql \
+            company_intelligence/900_smoke_test.sql \
+            company_intelligence/901_mhi_profile_smoke_test.sql \
+            company_intelligence/902_mhi_workforce_smoke_test.sql \
+            company_intelligence/903_food_workforce_smoke_test.sql \
+            interest_rates/001_schema.sql \
+            interest_rates/003_views.sql
+          do
+            echo "apply $f"
+            psql_file "$f"
+          done
+          # interest_rates/900_smoke_test.sql needs ingested rows (sources, series,
+          # observations) that are not part of this directory, so it is not run here.
+
+      - name: Remove PostgreSQL container
+        if: always()
+        run: docker rm -f pg >/dev/null 2>&1 || true
+
+  check-scripts:
+    name: Syntax-check ts-agent shell scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: bash -n on ts-agent/scripts/*.sh
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(ts-agent/scripts/*.sh)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "no scripts found" >&2
+            exit 1
+          fi
+          for f in "${files[@]}"; do
+            bash -n "$f"
+            echo "ok $f"
+          done
