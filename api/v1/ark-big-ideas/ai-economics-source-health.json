@@ -1,16 +1,16 @@
 {
   "authority_rule": "KAFKA2306/finAnalist is authoritative. investor2 stores locator and health/hash metadata only; it does not copy AI economics observations.",
   "canonical_url": "https://github.com/KAFKA2306/finAnalist/blob/main/api/v1/ai-economics/index.json",
-  "content_digest": "c9aefd858a6db54bc25c337bf3ec95d40120b33fecf245e0f319b9df586f5c17",
-  "index_sha256": "5b6f44b38d39bc867c72a954c95b28a0162488ce9ae10c1f108bb57906b9ca68",
+  "content_digest": "cd9c262b9b64818e059443cd83bc9433d763c35ca8f2f1b9a5300122a28fd7ad",
+  "index_sha256": "4a428bf2b560cc68d958313156fd5111db7c63f433cb942774128211392aa022",
   "issue_url": "https://github.com/KAFKA2306/finAnalist/issues/15",
   "live_check": "ok",
-  "manifest_sha256": "286efcb3b4185cf84e3ae1d1aaf4de1f32cca6924883fb7d813c2a307716dcf8",
+  "manifest_sha256": "dab0cc5ae356e4edb423f43608b81d637f02904127f3546810a99a540bcebb22",
   "manifest_url": "https://raw.githubusercontent.com/KAFKA2306/finAnalist/main/api/v1/ai-economics/manifest.json",
   "observation_count": 41,
   "raw_url": "https://raw.githubusercontent.com/KAFKA2306/finAnalist/main/api/v1/ai-economics/index.json",
   "repository": "KAFKA2306/finAnalist",
   "schema_version": 1,
   "theme": "AI Economics",
-  "updated_at": "2026-12-24T01:31:27Z"
+  "updated_at": "2026-12-25T01:24:51Z"
 }
