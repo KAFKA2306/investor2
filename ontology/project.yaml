@@ -112,3 +112,210 @@ operational_model:
       recorded_effect: "Record a promote, reject or review verdict with source IDs, protocol hash, outcome and time; never treat backtests as execution evidence."
       rollback_or_recovery: "Revoke eligibility or mark reproducibility required if source cutoff, protocol or OOS lineage fails."
   outcome_metrics: ["candidate_frozen_oos_count","oos_pass_count","unreproduced_promotion_count","decision_snapshot_evidence_coverage"]
+
+# ---------------------------------------------------------------------------
+# finance map and dbt model map
+# Generated into generated/finance-map/ by scripts/build_finance_map.py.
+# Do not hand-edit generated files; change this schema and regenerate.
+# ---------------------------------------------------------------------------
+finance_map:
+  schema_version: investor2.finance-map.v1
+  roles:
+    host: Owns the dbt transformation layer, canonical ledgers, hypotheses, and decision records.
+    producer: Publishes versioned artifacts that host imports only through a pinned commit and a registered snapshot.
+    consumer: Reads host or producer artifacts and never writes canonical ledgers.
+    personal: Holds personal financial records. Never ingested here, and not named in this public map.
+    governance: Shared working rules. Holds no finance data.
+    reference: Ontology or method source. Holds no finance data.
+    unclassified: Known to the workspace but not classified by evidence in this map.
+  archive_candidates: []
+  archive_candidate_note: No repository is marked archivable by evidence in this map. Archival is an owner decision.
+  repositories:
+    - id: investor2
+      repository: KAFKA2306/investor2
+      role: host
+      visibility: public
+      provides: [dbt analytics projection, input ledger snapshot_catalog.ndjson, hypothesis and decision records, ARK evidence catalogs]
+      evidence: [AGENTS.md, dbt/investor2/dbt_project.yml, data/input_ledger/source_registry.json]
+    - id: etf
+      repository: KAFKA2306/etf
+      role: producer
+      provides: [index and ETF price versioned artifacts]
+      wiring: documented_reference_only
+      evidence: [AGENTS.md]
+    - id: econalert
+      repository: KAFKA2306/econalert
+      role: producer
+      provides: [macro series versioned artifacts]
+      wiring: documented_reference_only
+      evidence: [AGENTS.md]
+    - id: finAnalist
+      repository: KAFKA2306/finAnalist
+      role: producer
+      provides: [AI economics canonical source index and manifest]
+      wiring: live_locator_health_check
+      evidence: [.github/workflows/ai-economics-source-health.yml]
+    - id: multiomics
+      repository: KAFKA2306/multiomics
+      role: producer
+      provides: [ARK Big Ideas theme primary data]
+      wiring: ark_repository_coverage_catalog
+      evidence: [data/ark-big-ideas/repository-coverage-catalog.json]
+    - id: space_launches
+      repository: KAFKA2306/space_launches
+      role: producer
+      provides: [ARK Big Ideas space-launches domain JSON]
+      wiring: ark_source_catalog
+      renamed_from: KAFKA2306/trahist
+      repository_id: 859536576
+      evidence: [data/ark-big-ideas/source-catalog.json]
+    - id: semiconductor-earnings-model
+      repository: KAFKA2306/semiconductor-earnings-model
+      role: producer
+      provides: [ARK evidence rows for semiconductor earnings]
+      wiring: ark_repository_coverage_catalog
+      lifecycle: legacy cross-repository publisher authority removal is open (issue 147)
+      evidence: [data/ark-big-ideas/repository-coverage-catalog.json]
+    - id: worldmonitor
+      repository: KAFKA2306/worldmonitor
+      role: unclassified
+      owner_status: in_progress_by_another_owner
+      evidence: []
+    - id: personal-finance-repository
+      repository: withheld_from_public_map
+      role: personal
+      ingest: prohibited
+      evidence: []
+    - id: kafstyler
+      repository: KAFKA2306/kafstyler
+      role: governance
+      evidence: [AGENTS.md]
+    - id: know
+      repository: KAFKA2306/know
+      role: reference
+      provides: [causal-evidence ontology referenced by project.core_ontology]
+      evidence: [ontology/project.yaml]
+  external_import_contracts:
+    external_repository_artifact:
+      registry_source: external_repository_artifact
+      registry_fragment: data/input_ledger/source_registry.d/external_repository_artifact.json
+      catalog: data/input_ledger/snapshot_catalog.ndjson
+      source_kind: api
+      required_provenance: [source_repository, source_commit_sha, source_path, query_or_scope, retrieved_at, source_urls]
+      manifest_fields:
+        supplier_repository: provenance.source_repository
+        commit_sha: provenance.source_commit_sha
+        file: artifact_path
+        sha256: artifact_sha256
+        record_count: record_count
+        retrieved_at: provenance.retrieved_at
+        schema_version: schema_version
+      failure_mode: fail-closed
+      status: registered_without_data
+      pending_wiring:
+        - id: tokenized_assets_monthly_jsonl
+          waits_for: W-B completion report
+          note: Not wired. No data is registered here.
+  dbt_models:
+    project: dbt/investor2
+    target: duckdb local disposable projection
+    build_command: task analytics:dbt
+    prerequisites:
+      - id: advent_calendar_feed
+        materialized_by: task analytics:advent-calendar
+        path: data/research/advent_calendar/*.json
+        failure: fail-closed when absent
+    models:
+      - name: stg_docs_research__results
+        layer: staging
+        naming: canonical
+        grain: record_key
+        depends_on: [source:canonical.research_results]
+        role: Types canonical research result JSON from docs/research/results and keeps one row per identity and payload.
+      - name: stg_hypothesis_lab__hypotheses
+        layer: staging
+        naming: canonical
+        grain: record_key
+        depends_on: [source:canonical.hypotheses]
+        role: Types registered hypothesis JSON from data/hypothesis_lab/hypotheses.
+      - name: stg_input_ledger__snapshots
+        layer: staging
+        naming: canonical
+        grain: snapshot_id
+        depends_on: [source:canonical.snapshot_catalog]
+        role: Types the external snapshot catalog and keeps the newest row per snapshot_id.
+      - name: stg_qiita__advent_calendar_articles
+        layer: staging
+        naming: canonical
+        grain: record_key
+        depends_on: [source:canonical.advent_calendar_feeds]
+        role: Explodes the Qiita Advent Calendar feed into one row per published entry.
+      - name: int_research_registry
+        layer: intermediate
+        naming: canonical
+        grain: record_key
+        depends_on: [ref:stg_docs_research__results, ref:stg_hypothesis_lab__hypotheses]
+        role: Unions research results and hypotheses into one registry shape.
+      - name: int_guardrail_decisions
+        layer: intermediate
+        naming: canonical
+        grain: record_key
+        depends_on: [ref:int_research_registry, ref:guardrail_status_map]
+        role: Applies the status map, identity, timing, and TTL checks to each registry row.
+      - name: int_llm_triage_queue
+        layer: intermediate
+        naming: canonical
+        grain: record_key
+        depends_on: [ref:int_guardrail_decisions]
+        role: Selects fresh alive CONDITION or USE rows that carry a follow-up statement.
+      - name: mart_knowledge_health
+        layer: marts
+        naming: legacy_untouched
+        grain: snapshot_key
+        depends_on: [ref:int_guardrail_decisions]
+        role: Daily knowledge state of passed records.
+      - name: mart_funnel_conversion
+        layer: marts
+        naming: legacy_untouched
+        grain: snapshot_key
+        depends_on: [ref:int_guardrail_decisions, ref:int_llm_triage_queue]
+        role: Daily stage counts from canonical records to the triage queue.
+      - name: mart_human_daily_digest
+        layer: marts
+        naming: legacy_untouched
+        grain: digest_date
+        depends_on: [ref:mart_funnel_conversion, ref:int_llm_triage_queue, ref:mart_knowledge_health, ref:int_guardrail_decisions]
+        role: One digest row per day for human review.
+      - name: snapshot_coverage
+        layer: marts
+        naming: canonical
+        grain: reuse_key
+        depends_on: [ref:stg_input_ledger__snapshots]
+        absorbs: [mart_snapshot_coverage, mart_snapshot_freshness]
+        role: Latest accepted snapshot per reuse key with freshness bucket.
+      - name: advent_calendar_articles
+        layer: marts
+        naming: canonical
+        grain: record_key
+        depends_on: [ref:stg_qiita__advent_calendar_articles]
+        renamed_from: mart_advent_calendar_articles
+        role: Latest version of each published Qiita Advent Calendar article.
+    seeds:
+      - name: guardrail_status_map
+        grain: policy_key
+        role: Maps record type and status code to registry state, guardrail outcome, and TTL.
+    retired_models:
+      - name: mart_ppt_unit_economics
+        reason: Every cost and performance field was a null placeholder and no downstream consumer existed.
+      - name: mart_snapshot_freshness
+        reason: Absorbed into snapshot_coverage, which has the same reuse_key grain.
+      - name: stg_hypotheses
+        reason: Renamed to stg_hypothesis_lab__hypotheses.
+      - name: stg_research_results
+        reason: Renamed to stg_docs_research__results.
+      - name: stg_advent_calendar_articles
+        reason: Renamed to stg_qiita__advent_calendar_articles.
+      - name: mart_advent_calendar_articles
+        reason: Renamed to advent_calendar_articles.
+      - name: mart_snapshot_coverage
+        reason: Renamed to snapshot_coverage.

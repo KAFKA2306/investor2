@@ -86,7 +86,7 @@ class ArkRepositoryCoverageTest(unittest.TestCase):
         self.assertNotIn("KAFKA2306/robot", repos)
         self.assertNotIn("KAFKA2306/space", repos)
         self.assertIn("KAFKA2306/factory", repos)
-        self.assertIn("KAFKA2306/trahist", repos)
+        self.assertIn("KAFKA2306/space_launches", repos)
 
     def test_csv_has_one_row_per_theme(self):
         result = self.build()

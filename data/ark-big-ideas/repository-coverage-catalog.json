@@ -126,9 +126,9 @@
       "components": [
         {
           "logical_repo": "space-launches",
-          "current_repo": "KAFKA2306/trahist",
+          "current_repo": "KAFKA2306/space_launches",
           "target_repo": "space-launches",
-          "implementation_issue_url": "https://github.com/KAFKA2306/trahist/issues/9"
+          "implementation_issue_url": "https://github.com/KAFKA2306/space_launches/issues/9"
         }
       ]
     },
