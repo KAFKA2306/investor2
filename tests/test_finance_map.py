@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import unittest
 from pathlib import Path
+from typing import override
 
 from scripts import build_finance_map as bfm
 
@@ -12,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class FinanceMapContractTest(unittest.TestCase):
+    @override
     def setUp(self) -> None:
         self.fmap = bfm.load_map()
 

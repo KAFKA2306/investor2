@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from scripts.snapshot_store import SOURCE_KINDS, load_registry  # noqa: E402
+
 ONTOLOGY = ROOT / "ontology" / "project.yaml"
 DBT_ROOT = ROOT / "dbt" / "investor2"
 DBT_MODELS = DBT_ROOT / "models"
@@ -162,7 +163,10 @@ def validate(
         for root_path in paths:
             files = [root_path] if root_path.is_file() else [p for p in root_path.rglob("*") if p.is_file()]
             for file_path in files:
-                if file_path.suffix not in {".sql", ".yml", ".yaml", ".csv", ".md", ""} and file_path.name != "Taskfile.yml":
+                if (
+                    file_path.suffix not in {".sql", ".yml", ".yaml", ".csv", ".md", ""}
+                    and file_path.name != "Taskfile.yml"
+                ):
                     continue
                 if pattern.search(file_path.read_text(encoding="utf-8", errors="ignore")):
                     raise MapError(f"retired model {name} still referenced in {file_path.relative_to(ROOT).as_posix()}")
@@ -243,9 +247,7 @@ def render_markdown(view: dict[str, Any]) -> str:
         "| --- | --- | --- | --- | --- | --- |",
     ]
     for repo in view["repositories"]:
-        status = "; ".join(
-            str(repo[key]) for key in ("wiring", "owner_status", "ingest", "lifecycle") if repo.get(key)
-        )
+        status = "; ".join(str(repo[key]) for key in ("wiring", "owner_status", "ingest", "lifecycle") if repo.get(key))
         lines.append(
             f"| {_cell(repo['id'])} | {_cell(repo['repository'])} | {_cell(repo['role'])} | "
             f"{_cell(status)} | {_cell(repo.get('provides'))} | {_cell(repo.get('evidence'))} |"
@@ -277,7 +279,9 @@ def render_markdown(view: dict[str, Any]) -> str:
         "",
     ]
     for item in dbt["prerequisites"]:
-        lines.append(f"- prerequisite `{item['id']}`: `{item['path']}` from `{item['materialized_by']}` ({item['failure']})")
+        lines.append(
+            f"- prerequisite `{item['id']}`: `{item['path']}` from `{item['materialized_by']}` ({item['failure']})"
+        )
     lines += [
         "",
         "| model | layer | naming | grain | depends_on | consumers | role |",
