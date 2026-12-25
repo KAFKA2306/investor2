@@ -8,7 +8,7 @@
 
 | 目的 | 最初に開く場所 | 実行コマンド |
 | --- | --- | --- |
-| 日次の仮説・鮮度・スナップショット確認 | `dbt/investor2/models/marts/`（`mart_human_daily_digest`, `mart_snapshot_freshness`, `mart_snapshot_coverage`） | `task analytics:dbt` |
+| 日次の仮説・鮮度・スナップショット確認 | `dbt/investor2/models/marts/`（`mart_human_daily_digest`, `snapshot_coverage`） | `task analytics:dbt` |
 | 仮説・判断履歴の正本 | `data/hypothesis_lab/` / [判断台帳](docs/ledger/decision-ledger/README.md) | `task run:newalphasearch` |
 | 外部データの来歴・再利用確認 | `data/input_ledger/snapshot_catalog.ndjson` / [外部スナップショット](docs/ledger/specs/external_snapshot_store.md) | `task data:snapshots:audit` |
 | 研究結果・論文再現の正本 | `docs/research/results/` / [文書台帳](docs/ledger/README.md) | `task research:catalog:validate` |

@@ -62,6 +62,23 @@ tasks:
       - uv sync --locked --python 3.12 --only-group analytics --no-install-project
       - uv run --python 3.12 --only-group analytics --no-sync dbt build --project-dir dbt/investor2 --profiles-dir dbt/investor2
 
+  ontology:map:
+    desc: Generate the finance map and dbt model map from ontology/project.yaml
+    env:
+      UV_PROJECT_ENVIRONMENT: .venv/dbt
+    cmds:
+      - uv sync --locked --python 3.12 --only-group analytics --no-install-project
+      - uv run --python 3.12 --only-group analytics --no-sync python scripts/build_finance_map.py
+
+  ontology:map:check:
+    desc: Fail when generated finance map files differ from the ontology schema
+    env:
+      UV_PROJECT_ENVIRONMENT: .venv/dbt
+    cmds:
+      - uv sync --locked --python 3.12 --only-group analytics --no-install-project
+      - uv run --python 3.12 --only-group analytics --no-sync python scripts/build_finance_map.py --check
+      - uv run --python 3.12 --only-group analytics --no-sync python -m unittest tests.test_finance_map
+
   analytics:advent-calendar:
     desc: Sync a public Qiita Advent Calendar feed into the local article catalogue without an LLM
     env:
@@ -72,7 +89,7 @@ tasks:
     cmds:
       - uv sync --locked --python 3.12 --only-group analytics --no-install-project
       - uv run --python 3.12 --only-group analytics --no-sync python scripts/sync_advent_calendar.py --year "{{.YEAR}}" --slug "{{.SLUG}}"
-      - uv run --python 3.12 --only-group analytics --no-sync dbt run --project-dir dbt/investor2 --profiles-dir dbt/investor2 --select stg_advent_calendar_articles mart_advent_calendar_articles
+      - uv run --python 3.12 --only-group analytics --no-sync dbt run --project-dir dbt/investor2 --profiles-dir dbt/investor2 --select stg_qiita__advent_calendar_articles advent_calendar_articles
 
   dashboard:dev:
     cmds:
@@ -102,6 +119,7 @@ tasks:
     cmds:
       - bun run test
       - uv run --no-sync python -m pytest -q tests/test_snapshot_store.py tests/test_build_pages_site.py
+      - task: ontology:map:check
   run:newalphasearch:
     desc: Validate a frozen real-data MCP hypothesis capture and deep-dive candidates
     cmds:

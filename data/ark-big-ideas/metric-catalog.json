@@ -112,9 +112,9 @@
       "feed_id": "space-launches-monthly-cadence",
       "logical_repo": "space-launches",
       "adapter": "space_launches_monthly",
-      "repository": "KAFKA2306/trahist",
+      "repository": "KAFKA2306/space_launches",
       "ref": "main",
-      "raw_url": "https://raw.githubusercontent.com/KAFKA2306/trahist/main/api/v1/space-launches/monthly-cadence.json"
+      "raw_url": "https://raw.githubusercontent.com/KAFKA2306/space_launches/main/api/v1/space-launches/monthly-cadence.json"
     },
     {
       "feed_id": "ark-etf-holdings-latest",

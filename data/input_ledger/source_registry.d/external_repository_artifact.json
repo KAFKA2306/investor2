@@ -1,0 +1,24 @@
+{
+  "schema_version": "investor2.input-source-registry.v1",
+  "sources": {
+    "external_repository_artifact": {
+      "enabled": true,
+      "adapter": "pinned_repository_artifact_materialization",
+      "primary_source": "Versioned artifact in a supplier repository, pinned by commit SHA",
+      "snapshot_required_provenance": [
+        "source_repository",
+        "source_commit_sha",
+        "source_path",
+        "query_or_scope",
+        "retrieved_at",
+        "source_urls"
+      ],
+      "canonical_timestamp_rule": "observed_at is the supplier's data observation date; provenance.retrieved_at is the UTC time the pinned commit was fetched. Never infer either value.",
+      "revision_pinning_rule": "Pin the supplier commit SHA and the artifact SHA-256. A new commit is a new catalog entry; an accepted entry is never overwritten.",
+      "retry_policy": "Fail closed on fetch errors, unpinned refs, or a record count that does not match the artifact. A failed fetch is not an empty or unchanged result.",
+      "rate_limit_policy": "Fetch the pinned raw content once per commit. Do not bypass provider limits or refetch unchanged commits to create extra rows.",
+      "schema_expectations": "Dataset-specific JSON or NDJSON declared by schema_version on each snapshot entry.",
+      "failure_mode": "fail-closed"
+    }
+  }
+}

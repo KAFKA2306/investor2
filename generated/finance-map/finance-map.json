@@ -1,0 +1,413 @@
+{
+  "archive_candidates": [],
+  "dbt": {
+    "build_command": "task analytics:dbt",
+    "models": [
+      {
+        "absorbs": [],
+        "consumers": [
+          "int_research_registry"
+        ],
+        "depends_on": [
+          "source:canonical.research_results"
+        ],
+        "grain": "record_key",
+        "layer": "staging",
+        "name": "stg_docs_research__results",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Types canonical research result JSON from docs/research/results and keeps one row per identity and payload."
+      },
+      {
+        "absorbs": [],
+        "consumers": [
+          "int_research_registry"
+        ],
+        "depends_on": [
+          "source:canonical.hypotheses"
+        ],
+        "grain": "record_key",
+        "layer": "staging",
+        "name": "stg_hypothesis_lab__hypotheses",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Types registered hypothesis JSON from data/hypothesis_lab/hypotheses."
+      },
+      {
+        "absorbs": [],
+        "consumers": [
+          "snapshot_coverage"
+        ],
+        "depends_on": [
+          "source:canonical.snapshot_catalog"
+        ],
+        "grain": "snapshot_id",
+        "layer": "staging",
+        "name": "stg_input_ledger__snapshots",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Types the external snapshot catalog and keeps the newest row per snapshot_id."
+      },
+      {
+        "absorbs": [],
+        "consumers": [
+          "advent_calendar_articles"
+        ],
+        "depends_on": [
+          "source:canonical.advent_calendar_feeds"
+        ],
+        "grain": "record_key",
+        "layer": "staging",
+        "name": "stg_qiita__advent_calendar_articles",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Explodes the Qiita Advent Calendar feed into one row per published entry."
+      },
+      {
+        "absorbs": [],
+        "consumers": [
+          "int_guardrail_decisions"
+        ],
+        "depends_on": [
+          "ref:stg_docs_research__results",
+          "ref:stg_hypothesis_lab__hypotheses"
+        ],
+        "grain": "record_key",
+        "layer": "intermediate",
+        "name": "int_research_registry",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Unions research results and hypotheses into one registry shape."
+      },
+      {
+        "absorbs": [],
+        "consumers": [
+          "int_llm_triage_queue",
+          "mart_funnel_conversion",
+          "mart_human_daily_digest",
+          "mart_knowledge_health"
+        ],
+        "depends_on": [
+          "ref:guardrail_status_map",
+          "ref:int_research_registry"
+        ],
+        "grain": "record_key",
+        "layer": "intermediate",
+        "name": "int_guardrail_decisions",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Applies the status map, identity, timing, and TTL checks to each registry row."
+      },
+      {
+        "absorbs": [],
+        "consumers": [
+          "mart_funnel_conversion",
+          "mart_human_daily_digest"
+        ],
+        "depends_on": [
+          "ref:int_guardrail_decisions"
+        ],
+        "grain": "record_key",
+        "layer": "intermediate",
+        "name": "int_llm_triage_queue",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Selects fresh alive CONDITION or USE rows that carry a follow-up statement."
+      },
+      {
+        "absorbs": [],
+        "consumers": [
+          "mart_human_daily_digest"
+        ],
+        "depends_on": [
+          "ref:int_guardrail_decisions"
+        ],
+        "grain": "snapshot_key",
+        "layer": "marts",
+        "name": "mart_knowledge_health",
+        "naming": "legacy_untouched",
+        "renamed_from": null,
+        "role": "Daily knowledge state of passed records."
+      },
+      {
+        "absorbs": [],
+        "consumers": [
+          "mart_human_daily_digest"
+        ],
+        "depends_on": [
+          "ref:int_guardrail_decisions",
+          "ref:int_llm_triage_queue"
+        ],
+        "grain": "snapshot_key",
+        "layer": "marts",
+        "name": "mart_funnel_conversion",
+        "naming": "legacy_untouched",
+        "renamed_from": null,
+        "role": "Daily stage counts from canonical records to the triage queue."
+      },
+      {
+        "absorbs": [],
+        "consumers": [],
+        "depends_on": [
+          "ref:int_guardrail_decisions",
+          "ref:int_llm_triage_queue",
+          "ref:mart_funnel_conversion",
+          "ref:mart_knowledge_health"
+        ],
+        "grain": "digest_date",
+        "layer": "marts",
+        "name": "mart_human_daily_digest",
+        "naming": "legacy_untouched",
+        "renamed_from": null,
+        "role": "One digest row per day for human review."
+      },
+      {
+        "absorbs": [
+          "mart_snapshot_coverage",
+          "mart_snapshot_freshness"
+        ],
+        "consumers": [],
+        "depends_on": [
+          "ref:stg_input_ledger__snapshots"
+        ],
+        "grain": "reuse_key",
+        "layer": "marts",
+        "name": "snapshot_coverage",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Latest accepted snapshot per reuse key with freshness bucket."
+      },
+      {
+        "absorbs": [],
+        "consumers": [],
+        "depends_on": [
+          "ref:stg_qiita__advent_calendar_articles"
+        ],
+        "grain": "record_key",
+        "layer": "marts",
+        "name": "advent_calendar_articles",
+        "naming": "canonical",
+        "renamed_from": "mart_advent_calendar_articles",
+        "role": "Latest version of each published Qiita Advent Calendar article."
+      }
+    ],
+    "prerequisites": [
+      {
+        "failure": "fail-closed when absent",
+        "id": "advent_calendar_feed",
+        "materialized_by": "task analytics:advent-calendar",
+        "path": "data/research/advent_calendar/*.json"
+      }
+    ],
+    "project": "dbt/investor2",
+    "retired_models": [
+      {
+        "name": "mart_ppt_unit_economics",
+        "reason": "Every cost and performance field was a null placeholder and no downstream consumer existed."
+      },
+      {
+        "name": "mart_snapshot_freshness",
+        "reason": "Absorbed into snapshot_coverage, which has the same reuse_key grain."
+      },
+      {
+        "name": "stg_hypotheses",
+        "reason": "Renamed to stg_hypothesis_lab__hypotheses."
+      },
+      {
+        "name": "stg_research_results",
+        "reason": "Renamed to stg_docs_research__results."
+      },
+      {
+        "name": "stg_advent_calendar_articles",
+        "reason": "Renamed to stg_qiita__advent_calendar_articles."
+      },
+      {
+        "name": "mart_advent_calendar_articles",
+        "reason": "Renamed to advent_calendar_articles."
+      },
+      {
+        "name": "mart_snapshot_coverage",
+        "reason": "Renamed to snapshot_coverage."
+      }
+    ],
+    "seeds": [
+      {
+        "grain": "policy_key",
+        "name": "guardrail_status_map",
+        "role": "Maps record type and status code to registry state, guardrail outcome, and TTL."
+      }
+    ]
+  },
+  "external_import_contracts": {
+    "external_repository_artifact": {
+      "catalog": "data/input_ledger/snapshot_catalog.ndjson",
+      "failure_mode": "fail-closed",
+      "manifest_fields": {
+        "commit_sha": "provenance.source_commit_sha",
+        "file": "artifact_path",
+        "record_count": "record_count",
+        "retrieved_at": "provenance.retrieved_at",
+        "schema_version": "schema_version",
+        "sha256": "artifact_sha256",
+        "supplier_repository": "provenance.source_repository"
+      },
+      "pending_wiring": [
+        {
+          "id": "tokenized_assets_monthly_jsonl",
+          "note": "Not wired. No data is registered here.",
+          "waits_for": "W-B completion report"
+        }
+      ],
+      "registry_fragment": "data/input_ledger/source_registry.d/external_repository_artifact.json",
+      "registry_source": "external_repository_artifact",
+      "required_provenance": [
+        "source_repository",
+        "source_commit_sha",
+        "source_path",
+        "query_or_scope",
+        "retrieved_at",
+        "source_urls"
+      ],
+      "source_kind": "api",
+      "status": "registered_without_data"
+    }
+  },
+  "repositories": [
+    {
+      "evidence": [
+        "AGENTS.md",
+        "dbt/investor2/dbt_project.yml",
+        "data/input_ledger/source_registry.json"
+      ],
+      "id": "investor2",
+      "provides": [
+        "dbt analytics projection",
+        "input ledger snapshot_catalog.ndjson",
+        "hypothesis and decision records",
+        "ARK evidence catalogs"
+      ],
+      "repository": "KAFKA2306/investor2",
+      "role": "host",
+      "visibility": "public"
+    },
+    {
+      "evidence": [
+        "AGENTS.md"
+      ],
+      "id": "etf",
+      "provides": [
+        "index and ETF price versioned artifacts"
+      ],
+      "repository": "KAFKA2306/etf",
+      "role": "producer",
+      "wiring": "documented_reference_only"
+    },
+    {
+      "evidence": [
+        "AGENTS.md"
+      ],
+      "id": "econalert",
+      "provides": [
+        "macro series versioned artifacts"
+      ],
+      "repository": "KAFKA2306/econalert",
+      "role": "producer",
+      "wiring": "documented_reference_only"
+    },
+    {
+      "evidence": [
+        ".github/workflows/ai-economics-source-health.yml"
+      ],
+      "id": "finAnalist",
+      "provides": [
+        "AI economics canonical source index and manifest"
+      ],
+      "repository": "KAFKA2306/finAnalist",
+      "role": "producer",
+      "wiring": "live_locator_health_check"
+    },
+    {
+      "evidence": [
+        "data/ark-big-ideas/repository-coverage-catalog.json"
+      ],
+      "id": "multiomics",
+      "provides": [
+        "ARK Big Ideas theme primary data"
+      ],
+      "repository": "KAFKA2306/multiomics",
+      "role": "producer",
+      "wiring": "ark_repository_coverage_catalog"
+    },
+    {
+      "evidence": [
+        "data/ark-big-ideas/source-catalog.json"
+      ],
+      "id": "space_launches",
+      "provides": [
+        "ARK Big Ideas space-launches domain JSON"
+      ],
+      "renamed_from": "KAFKA2306/trahist",
+      "repository": "KAFKA2306/space_launches",
+      "repository_id": 859536576,
+      "role": "producer",
+      "wiring": "ark_source_catalog"
+    },
+    {
+      "evidence": [
+        "data/ark-big-ideas/repository-coverage-catalog.json"
+      ],
+      "id": "semiconductor-earnings-model",
+      "lifecycle": "legacy cross-repository publisher authority removal is open (issue 147)",
+      "provides": [
+        "ARK evidence rows for semiconductor earnings"
+      ],
+      "repository": "KAFKA2306/semiconductor-earnings-model",
+      "role": "producer",
+      "wiring": "ark_repository_coverage_catalog"
+    },
+    {
+      "evidence": [],
+      "id": "worldmonitor",
+      "owner_status": "in_progress_by_another_owner",
+      "repository": "KAFKA2306/worldmonitor",
+      "role": "unclassified"
+    },
+    {
+      "evidence": [],
+      "id": "personal-finance-repository",
+      "ingest": "prohibited",
+      "repository": "withheld_from_public_map",
+      "role": "personal"
+    },
+    {
+      "evidence": [
+        "AGENTS.md"
+      ],
+      "id": "kafstyler",
+      "repository": "KAFKA2306/kafstyler",
+      "role": "governance"
+    },
+    {
+      "evidence": [
+        "ontology/project.yaml"
+      ],
+      "id": "know",
+      "provides": [
+        "causal-evidence ontology referenced by project.core_ontology"
+      ],
+      "repository": "KAFKA2306/know",
+      "role": "reference"
+    }
+  ],
+  "roles": {
+    "consumer": "Reads host or producer artifacts and never writes canonical ledgers.",
+    "governance": "Shared working rules. Holds no finance data.",
+    "host": "Owns the dbt transformation layer, canonical ledgers, hypotheses, and decision records.",
+    "personal": "Holds personal financial records. Never ingested here, and not named in this public map.",
+    "producer": "Publishes versioned artifacts that host imports only through a pinned commit and a registered snapshot.",
+    "reference": "Ontology or method source. Holds no finance data.",
+    "unclassified": "Known to the workspace but not classified by evidence in this map."
+  },
+  "schema_version": "investor2.finance-map.v1",
+  "source": "ontology/project.yaml#finance_map"
+}

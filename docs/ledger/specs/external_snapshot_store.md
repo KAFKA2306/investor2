@@ -44,3 +44,15 @@ python scripts/snapshot_store.py audit
 ```
 
 CIも同じコマンドを使う。本体の欠落、ハッシュ・件数の不一致、未登録・無効な取得元、取得元の厳格なエラー処理設定（fail-closed）や必須出典の不足、再計算した `snapshot_id` との不一致、同じ `reuse_key + observed_at` の重複で止まる。
+
+## 供給元リポジトリの成果物（pinned repository artifact）
+
+別リポジトリが版付きで公開する成果物を取り込むときは、専用の台帳を作らず、上記の正準カタログに同じ形式で登録する。
+
+- 登録元: `data/input_ledger/source_registry.d/external_repository_artifact.json`（source `external_repository_artifact`、fail-closed）。
+- `provenance.source_repository`（供給元リポジトリ）、`provenance.source_commit_sha`（完全な 40 桁の hex）、`provenance.source_path`（供給元内のファイル）、`provenance.query_or_scope`、`provenance.retrieved_at`（取得時刻）、`provenance.source_urls`（https のみ）を必須とする。
+- ファイルは `artifact_path` と `artifact_sha256`、件数は `record_count`、スキーマ版は `schema_version` で固定する。`source_kind` は `api` を使う。
+- 取得に失敗した場合は差分なしとして扱わない。commit が変わるまで既存の受理済みエントリを置き換えない。
+- 対応表は `ontology/project.yaml` の `finance_map.external_import_contracts` に持ち、`task ontology:map:check` が登録内容と一致することを確認する。
+- commit SHA の形式検査は現行の `snapshot_store` には未実装である。投入する取り込み実装が受理前に検査する。
+- 現時点では実データを登録していない。投入は取り込み先の担当が元データの完了報告を受けてから行う。

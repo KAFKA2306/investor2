@@ -26,11 +26,11 @@ seeds:
                 values: [alive, disproved, stale, retired]
 
 models:
-  - name: stg_research_results
+  - name: stg_docs_research__results
     columns:
       - name: record_key
         data_tests: [not_null, unique]
-  - name: stg_hypotheses
+  - name: stg_hypothesis_lab__hypotheses
     columns:
       - name: record_key
         data_tests: [not_null, unique]
@@ -93,28 +93,6 @@ models:
           - accepted_values:
               arguments:
                 values: [uninstrumented]
-  - name: mart_ppt_unit_economics
-    columns:
-      - name: record_key
-        data_tests:
-          - not_null
-          - unique
-          - relationships:
-              arguments:
-                to: ref('int_guardrail_decisions')
-                field: record_key
-      - name: cost_measurement_status
-        data_tests:
-          - not_null
-          - accepted_values:
-              arguments:
-                values: [uninstrumented]
-      - name: performance_metric_status
-        data_tests:
-          - not_null
-          - accepted_values:
-              arguments:
-                values: [heterogeneous_unmapped]
   - name: mart_knowledge_health
     columns:
       - name: snapshot_key
@@ -146,7 +124,7 @@ models:
         data_tests: [not_null]
       - name: quarantine_count
         data_tests: [not_null]
-  - name: stg_advent_calendar_articles
+  - name: stg_qiita__advent_calendar_articles
     columns:
       - name: record_key
         data_tests: [not_null]
@@ -154,7 +132,7 @@ models:
         data_tests: [not_null]
       - name: source_id
         data_tests: [not_null]
-  - name: mart_advent_calendar_articles
+  - name: advent_calendar_articles
     columns:
       - name: record_key
         data_tests: [not_null, unique]
@@ -174,7 +152,7 @@ models:
         data_tests: [not_null]
       - name: status_code
         data_tests: [not_null]
-  - name: mart_snapshot_coverage
+  - name: snapshot_coverage
     columns:
       - name: reuse_key
         data_tests: [not_null, unique]
@@ -182,10 +160,6 @@ models:
         data_tests: [not_null]
       - name: snapshot_count
         data_tests: [not_null]
-  - name: mart_snapshot_freshness
-    columns:
-      - name: reuse_key
-        data_tests: [not_null, unique]
       - name: freshness_bucket
         data_tests:
           - not_null

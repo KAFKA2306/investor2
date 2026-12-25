@@ -13,7 +13,7 @@ select
     source_path,
     payload_hash,
     payload_version_count
-from {{ ref('stg_research_results') }}
+from {{ ref('stg_docs_research__results') }}
 
 union all
 
@@ -30,4 +30,4 @@ select
     source_path,
     payload_hash,
     payload_version_count
-from {{ ref('stg_hypotheses') }}
+from {{ ref('stg_hypothesis_lab__hypotheses') }}
