@@ -60,7 +60,7 @@ tasks:
       UV_PROJECT_ENVIRONMENT: .venv/dbt
     cmds:
       - uv sync --locked --python 3.12 --only-group analytics --no-install-project
-      - uv run --python 3.12 --only-group analytics --no-sync dbt build --project-dir dbt/investor2 --profiles-dir dbt/investor2
+      - uv run --python 3.12 --only-group analytics --no-sync dbt build --project-dir dbt/investor2 --profiles-dir dbt/investor2 --exclude tag:advent_calendar
 
   ontology:map:
     desc: Generate the finance map and dbt model map from ontology/project.yaml

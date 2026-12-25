@@ -319,6 +319,8 @@ models:
       - name: quarantine_count
         data_tests: [not_null]
   - name: stg_qiita__advent_calendar_articles
+    config:
+      tags: [advent_calendar]
     columns:
       - name: record_key
         data_tests: [not_null]
@@ -327,6 +329,8 @@ models:
       - name: source_id
         data_tests: [not_null]
   - name: advent_calendar_articles
+    config:
+      tags: [advent_calendar]
     columns:
       - name: record_key
         data_tests: [not_null, unique]
