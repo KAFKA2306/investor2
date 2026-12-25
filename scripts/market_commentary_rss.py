@@ -1,11 +1,14 @@
 """公開発信のRSS・記事索引を既存入力台帳へ差分登録する。"""
+
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
+from collections.abc import Callable
 from datetime import UTC, datetime
 from html.parser import HTMLParser
+from typing import Any, override
 from urllib.error import HTTPError
 from urllib.parse import urljoin, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
@@ -47,7 +50,8 @@ class ArticleLinks(HTMLParser):
         self.prefix = prefix
         self.links: set[str] = set()
 
-    def handle_starttag(self, tag, attrs) -> None:
+    @override
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if tag != "a":
             return
         href = dict(attrs).get("href")
@@ -63,7 +67,7 @@ class ArticleLinks(HTMLParser):
             self.links.add(urlunsplit((p.scheme, p.netloc, p.path.rstrip("/") + "/", "", "")))
 
 
-def parse_article_index(raw: bytes, url: str, prefix: str) -> list[dict]:
+def parse_article_index(raw: bytes, url: str, prefix: str) -> list[dict[str, str]]:
     parser = ArticleLinks(url, prefix)
     parser.feed(raw.decode("utf-8"))
     if not parser.links:
@@ -72,21 +76,18 @@ def parse_article_index(raw: bytes, url: str, prefix: str) -> list[dict]:
     return [{"article_url": link} for link in sorted(parser.links)]
 
 
-
 EXIT_OK = 0
 EXIT_ERROR = 1
 EXIT_BLOCKED_HTTP_403 = 2
 
 
-def collect_source(source_id: str, *, fetch=None) -> dict:
+def collect_source(source_id: str, *, fetch: Callable[[str], bytes] | None = None) -> dict[str, Any]:
     name, url, prefix = SOURCES[source_id]
     try:
         if fetch is not None:
             raw = fetch(url)
         else:
-            with urlopen(
-                Request(url, headers={"User-Agent": "KAFKA2306/investor2"}), timeout=30
-            ) as response:
+            with urlopen(Request(url, headers={"User-Agent": "KAFKA2306/investor2"}), timeout=30) as response:
                 raw = response.read(4_000_001)
     except HTTPError as exc:
         if exc.code == 403:
@@ -119,6 +120,7 @@ def collect_source(source_id: str, *, fetch=None) -> dict:
             "error": f"RSS too large: {source_id}",
         }
     retrieved = datetime.now(UTC).isoformat()
+    payload: dict[str, Any]
     try:
         if prefix is None:
             feed = parse_rss(raw, source_feed_url=url, source_name=name, schema_version=SCHEMA)
@@ -133,8 +135,11 @@ def collect_source(source_id: str, *, fetch=None) -> dict:
         else:
             records = parse_article_index(raw, url, prefix)
             payload = {
-                "schema_version": INDEX_SCHEMA, "source_id": source_id,
-                "source": name, "source_url": url, "records": records,
+                "schema_version": INDEX_SCHEMA,
+                "source_id": source_id,
+                "source": name,
+                "source_url": url,
+                "records": records,
             }
             kind = "link-index"
     except Exception as exc:
@@ -200,7 +205,11 @@ def collect_source(source_id: str, *, fetch=None) -> dict:
     }
 
 
-def collect_all(source_ids: list[str] | None = None, *, collector=collect_source) -> tuple[dict, int]:
+def collect_all(
+    source_ids: list[str] | None = None,
+    *,
+    collector: Callable[[str], dict[str, Any]] = collect_source,
+) -> tuple[dict[str, Any], int]:
     targets = list(source_ids) if source_ids is not None else list(SOURCES)
     health = [collector(source_id) for source_id in targets]
     ok_count = sum(1 for item in health if item.get("status") == "ok")
