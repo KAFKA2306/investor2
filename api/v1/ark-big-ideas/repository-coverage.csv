@@ -1,10 +1,10 @@
 theme,canonical_repo,real_data,primary_source_provenance,reproducible,scheduled_workflow,latest_workflow_passed,public_view,investor2_integration,evidence_commit
-The Great Acceleration,KAFKA2306/investor2,true,true,true,true,false,false,true,
+The Great Acceleration,KAFKA2306/investor2,true,true,true,true,true,false,true,
 AI Infrastructure,KAFKA2306/semiconductor-earnings-model,true,true,true,true,true,false,true,"""13075faa213095c8f529dd3b07d50a739ae746a3"""
 The AI Consumer Operating System,KAFKA2306/finAnalist,true,true,false,true,true,false,true,"""48df1680ef3d3da4eecb21ba676b1343f673f28c"""
-AI Productivity,KAFKA2306/econalert,true,true,true,true,false,false,true,"""e269ec18f2842e9265336c61db0e46cf8073b70d"""
+AI Productivity,KAFKA2306/econalert,true,true,true,true,true,false,true,"""e269ec18f2842e9265336c61db0e46cf8073b70d"""
 Bitcoin,KAFKA2306/btc_dashboard + KAFKA2306/mstr + KAFKA2306/option,false,false,false,false,false,false,false,"[""1ed41b548f9387eb6a23ce8184c5b5150aecc54a"", ""39dc4ca8dad3e9b1547ac817441fd2bfb078ff89""]"
-Tokenized Assets,KAFKA2306/fx,true,true,true,true,true,false,true,"""c86b35f5aec5f89b8afde7779c26465c397d2372"""
+Tokenized Assets,KAFKA2306/fx,true,true,true,true,true,false,true,"""ad66018a43d825ec0170c9b584b681097b7d690c"""
 DeFi Applications,KAFKA2306/skew,true,true,false,true,false,false,true,"""1e5c2173bfde72a0b0d381eea1347ba0af09f07b"""
 Multiomics,KAFKA2306/multiomics,true,true,false,true,true,false,true,"""984d19a871607cb24b35500427ba436c04e8368b"""
 Reusable Rockets,KAFKA2306/trahist,true,true,true,true,true,false,true,"""4b3bb568da80237779daf1ff23f31bfe37329b67"""

@@ -164,10 +164,10 @@
       "logical_repo": "tokenized-assets",
       "projection": {
         "adapter": "tokenized_assets_issuer",
-        "artifact_path": "data/ark-big-ideas/snapshots/tokenized-assets-issuer/510383d5c73df2d1bd69ffb2ef3260d922d275fdd5ca1c1136c974bc3dd872af.json",
+        "artifact_path": "data/ark-big-ideas/snapshots/tokenized-assets-issuer/b6b1d81a385166484046f917d88eb91244adfc52664d464846b5aaad0960cf98.json",
         "feed_id": "tokenized-assets-issuer",
-        "mirror_sha256": "510383d5c73df2d1bd69ffb2ef3260d922d275fdd5ca1c1136c974bc3dd872af",
-        "mirror_snapshot_id": "3ff72db4960cce9288c2",
+        "mirror_sha256": "b6b1d81a385166484046f917d88eb91244adfc52664d464846b5aaad0960cf98",
+        "mirror_snapshot_id": "620d04694575db22132a",
         "row_count": 16
       },
       "status": "ready",
