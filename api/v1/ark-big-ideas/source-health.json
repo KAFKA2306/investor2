@@ -59,7 +59,7 @@
       "live_check": "ok",
       "logical_repo": "ai-consumer",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/finAnalist/main/api/v1/ai-consumer/metrics.json",
-      "sha256": "5787de73e77e4babc3efd88604d05638670072fc7ac16e263c98b122fe0dc0d2",
+      "sha256": "fa2c0c8f4edb8a831d5495f95fa052b9fbc025150a3a63ee3702df2e702fd9a2",
       "status": "ready",
       "theme": "AI Consumer Operating System",
       "top_level_keys": [
@@ -169,7 +169,7 @@
       "live_check": "ok",
       "logical_repo": "bitcoin-treasury",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/mstr/main/api/v1/bitcoin-treasury/index.json",
-      "sha256": "b8f1c82940139fe60183cf7e7bfe2b4d7fe30cf35077d6516d016219081c85c2",
+      "sha256": "db1aab3db3e3afb7fafebc163526152425020f02bea3f5d06293ff898ffa8669",
       "status": "ready",
       "theme": "Bitcoin / Treasury",
       "top_level_keys": [

@@ -40,10 +40,10 @@
       "logical_repo": "ai-consumer",
       "projection": {
         "adapter": "ai_consumer_metrics",
-        "artifact_path": "data/ark-big-ideas/snapshots/ai-consumer-metrics/5787de73e77e4babc3efd88604d05638670072fc7ac16e263c98b122fe0dc0d2.json",
+        "artifact_path": "data/ark-big-ideas/snapshots/ai-consumer-metrics/fa2c0c8f4edb8a831d5495f95fa052b9fbc025150a3a63ee3702df2e702fd9a2.json",
         "feed_id": "ai-consumer-metrics",
-        "mirror_sha256": "5787de73e77e4babc3efd88604d05638670072fc7ac16e263c98b122fe0dc0d2",
-        "mirror_snapshot_id": "a95f1b6884719f90f486",
+        "mirror_sha256": "fa2c0c8f4edb8a831d5495f95fa052b9fbc025150a3a63ee3702df2e702fd9a2",
+        "mirror_snapshot_id": "c5b3f3f96f20699f135e",
         "row_count": 18
       },
       "status": "ready",
@@ -88,10 +88,10 @@
       "logical_repo": "energy-supply",
       "projection": {
         "adapter": "ai_consumer_metrics",
-        "artifact_path": "data/ark-big-ideas/snapshots/energy-supply-metrics/72bcd43fc2ccbbc71aebf1e05df5cebbf4a1d3b4acbbd2c4fc1bd9503327bd8a.json",
+        "artifact_path": "data/ark-big-ideas/snapshots/energy-supply-metrics/30083a102965d41e5c04c38756024c77c31a0f756048577ecf1550fa628fa605.json",
         "feed_id": "energy-supply-metrics",
-        "mirror_sha256": "72bcd43fc2ccbbc71aebf1e05df5cebbf4a1d3b4acbbd2c4fc1bd9503327bd8a",
-        "mirror_snapshot_id": "b33f20db93ca114f5d25",
+        "mirror_sha256": "30083a102965d41e5c04c38756024c77c31a0f756048577ecf1550fa628fa605",
+        "mirror_snapshot_id": "f8eaefb6ef529bd59241",
         "row_count": 4
       },
       "status": "ready",
