@@ -1,0 +1,33 @@
+fact_concept_id,concept_key,statement_type,label_ja,label_en,value_type,canonical_unit,instant_or_duration,aggregation_rule,aliases,metadata
+1,revenue,PL,売上収益,Revenue,monetary,JPY,duration,none,"[""NetSales"", ""Revenue"", ""OperatingRevenue"", ""売上高"", ""売上収益""]",{}
+2,operating_profit,PL,営業利益,Operating profit,monetary,JPY,duration,none,"[""OperatingIncome"", ""OperatingProfitLoss"", ""営業利益""]",{}
+3,profit_attributable_to_owners,PL,親会社の所有者に帰属する利益,Profit attributable to owners,monetary,JPY,duration,none,"[""ProfitLossAttributableToOwnersOfParent"", ""NetIncomeLossAttributableToOwnersOfParent"", ""親会社株主に帰属する当期純利益""]",{}
+4,total_assets,BS,資産合計,Total assets,monetary,JPY,instant,none,"[""Assets"", ""TotalAssets"", ""資産合計""]",{}
+5,inventory,BS,棚卸資産,Inventories,monetary,JPY,instant,none,"[""Inventories"", ""棚卸資産"", ""商品及び製品"", ""原材料及び貯蔵品""]",{}
+6,property_plant_equipment,BS,有形固定資産,Property plant and equipment,monetary,JPY,instant,none,"[""PropertyPlantAndEquipment"", ""PropertyPlantAndEquipmentNet"", ""有形固定資産""]",{}
+7,goodwill,BS,のれん,Goodwill,monetary,JPY,instant,none,"[""Goodwill"", ""のれん""]",{}
+8,equity,BS,資本合計,Total equity,monetary,JPY,instant,none,"[""Equity"", ""TotalEquity"", ""純資産合計"", ""資本合計""]",{}
+9,equity_attributable_to_owners,BS,親会社の所有者に帰属する持分,Equity attributable to owners,monetary,JPY,instant,none,"[""EquityAttributableToOwnersOfParent"", ""ShareholdersEquity"", ""自己資本""]",{}
+10,cash_and_cash_equivalents,BS,現金及び現金同等物,Cash and cash equivalents,monetary,JPY,instant,none,"[""CashAndCashEquivalents"", ""CashAndDeposits"", ""現金及び現金同等物"", ""現金及び預金""]",{}
+11,interest_bearing_debt,BS,有利子負債,Interest-bearing debt,monetary,JPY,instant,sum_components,"[""InterestBearingDebt"", ""Borrowings"", ""BondsAndBorrowings"", ""有利子負債""]",{}
+12,operating_cash_flow,CF,営業活動によるキャッシュ・フロー,Cash flows from operating activities,monetary,JPY,duration,none,"[""NetCashProvidedByUsedInOperatingActivities"", ""CashFlowsFromUsedInOperatingActivities"", ""営業活動によるキャッシュフロー""]",{}
+13,investing_cash_flow,CF,投資活動によるキャッシュ・フロー,Cash flows from investing activities,monetary,JPY,duration,none,"[""NetCashProvidedByUsedInInvestingActivities"", ""CashFlowsFromUsedInInvestingActivities"", ""投資活動によるキャッシュフロー""]",{}
+14,financing_cash_flow,CF,財務活動によるキャッシュ・フロー,Cash flows from financing activities,monetary,JPY,duration,none,"[""NetCashProvidedByUsedInFinancingActivities"", ""CashFlowsFromUsedInFinancingActivities"", ""財務活動によるキャッシュフロー""]",{}
+15,employees,WORKFORCE,従業員数,Employees,count,persons,instant,none,"[""NumberOfEmployees"", ""従業員数""]",{}
+16,average_employee_age,WORKFORCE,平均年齢,Average employee age,ratio,years,instant,none,"[""AverageAgeOfEmployees"", ""平均年齢""]",{}
+17,average_employee_tenure,WORKFORCE,平均勤続年数,Average employee tenure,ratio,years,instant,none,"[""AverageLengthOfServiceYears"", ""平均勤続年数""]",{}
+18,average_annual_salary,WORKFORCE,平均年間給与,Average annual salary,monetary,JPY,duration,none,"[""AverageAnnualSalary"", ""平均年間給与""]",{}
+19,average_annual_salary_yoy_change,WORKFORCE,平均年間給与の対前事業年度増減率,Average annual salary year-over-year change,percentage,percent,duration,none,"[""AverageAnnualSalaryYearOverYearChange"", ""平均年間給与の対前事業年度増減率""]",{}
+20,order_intake,KPI,受注高,Order intake,monetary,JPY,duration,none,"[""OrdersReceived"", ""OrderIntake"", ""受注高""]",{}
+21,order_backlog,KPI,受注残高,Order backlog,monetary,JPY,instant,none,"[""OrderBacklog"", ""受注残高""]",{}
+22,business_profit,PL,事業利益,Profit from business activities,monetary,JPY,duration,none,"[""BusinessProfit"", ""ProfitFromBusinessActivities"", ""事業利益""]",{}
+23,profit_before_tax,PL,税引前利益,Profit before tax,monetary,JPY,duration,none,"[""ProfitLossBeforeTax"", ""ProfitBeforeTax"", ""税引前利益"", ""税引前四半期利益""]",{}
+24,profit_for_period,PL,当期利益,Profit for the period,monetary,JPY,duration,none,"[""ProfitLoss"", ""ProfitForThePeriod"", ""当期利益"", ""四半期利益""]",{}
+25,basic_eps,KPI,基本的1株当たり利益,Basic earnings per share,ratio,JPY_per_share,duration,none,"[""BasicEarningsLossPerShare"", ""BasicEPS"", ""基本的1株当たり利益""]",{}
+26,owners_equity_ratio,KPI,親会社所有者帰属持分比率,Ratio of equity attributable to owners,percentage,percent,instant,none,"[""RatioOfEquityAttributableToOwnersOfParent"", ""自己資本比率"", ""親会社所有者帰属持分比率""]",{}
+27,accounts_receivable,BS,売上債権,Trade receivables,monetary,JPY,instant,none,"[""TradeAndOtherReceivables"", ""AccountsReceivable"", ""売上債権""]",{}
+28,contract_assets,BS,契約資産,Contract assets,monetary,JPY,instant,none,"[""ContractAssets"", ""契約資産""]",{}
+29,contract_liabilities,BS,契約負債,Contract liabilities,monetary,JPY,instant,none,"[""ContractLiabilities"", ""契約負債""]",{}
+30,net_interest_bearing_debt,BS,純有利子負債,Net interest-bearing debt,monetary,JPY,instant,none,"[""NetInterestBearingDebt"", ""NetDebt"", ""純有利子負債""]",{}
+31,business_profit_margin,KPI,事業利益率,Business profit margin,percentage,percent,duration,none,"[""BusinessProfitMargin"", ""事業利益率""]",{}
+32,proceeds_from_business_disposals,CF,事業売却による収入,Proceeds from disposal of businesses,monetary,JPY,duration,none,"[""ProceedsFromDisposalOfBusinesses"", ""事業の売却による収入""]",{}

@@ -24,7 +24,11 @@ const changed = new Set([
   ...gitLines("diff", "--cached", "--name-only", "--diff-filter=ACMR"),
   ...gitLines("ls-files", "--others", "--exclude-standard"),
 ]);
-const maintained = [...changed].filter(existsSync);
+// ts-agent/ is the imported investor ts-agent tree. It keeps its own package and biome.json
+// and is not part of the root ratchet; its code is moved unchanged.
+const maintained = [...changed]
+  .filter(existsSync)
+  .filter((path) => !path.startsWith("ts-agent/"));
 const tsFiles = maintained.filter((path) => /\.(?:[cm]?[jt]sx?)$/.test(path));
 const pyFiles = maintained.filter((path) => path.endsWith(".py"));
 

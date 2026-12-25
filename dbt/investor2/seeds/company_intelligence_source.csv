@@ -1,0 +1,5 @@
+source_id,source_key,source_name,authority,base_url,officiality,redistribution_allowed,license_note,metadata,created_at
+1,EDINET_V2,EDINET API Version 2,金融庁,https://api.edinet-fsa.go.jp/api/v2,official,t,Public disclosure documents. API key required. Preserve document IDs and original URLs.,"{""auth"": ""Subscription-Key"", ""spec_updated"": ""2026-06-03"", ""preferred_download_type"": 5}",2026-12-25 10:00:22.147036+00
+2,COMPANY_IR,Company investor-relations disclosures,Issuing companies,https://,company_official,t,Company-specific terms may apply. Store canonical source URL and publication date.,{},2026-12-25 10:00:22.147036+00
+3,THE_SHASHI,The社史 public JSON API,The社史,https://the-shashi.com/api,secondary,f,Reference and reconciliation source only by default. Do not redistribute qualitative content without permission.,"{""cors"": true, ""authentication"": ""none"", ""default_export_allowed"": false}",2026-12-25 10:00:22.147036+00
+4,DERIVED,Investor normalized and calculated data,KAFKA2306/investor,https://github.com/KAFKA2306/investor,derived,t,Derived facts require fact_lineage and transformation metadata.,{},2026-12-25 10:00:22.147036+00

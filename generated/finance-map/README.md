@@ -51,10 +51,48 @@ Project `dbt/investor2`. Build: `task analytics:dbt`.
 | mart_human_daily_digest | marts | legacy_untouched | digest_date | ref:int_guardrail_decisions, ref:int_llm_triage_queue, ref:mart_funnel_conversion, ref:mart_knowledge_health |  | One digest row per day for human review. |
 | snapshot_coverage | marts | canonical | reuse_key | ref:stg_input_ledger__snapshots |  | Latest accepted snapshot per reuse key with freshness bucket. |
 | advent_calendar_articles | marts | canonical | record_key | ref:stg_qiita__advent_calendar_articles |  | Latest version of each published Qiita Advent Calendar article. |
+| stg_interest_rates__sources | staging | canonical | source_key | ref:interest_rates_sources | int_interest_rates_curve_observation | Types the investor interest-rate source registry (official URLs and access methods) migrated from db/interest_rates. |
+| stg_interest_rates__series | staging | canonical | series_key | ref:interest_rates_series | int_interest_rates_curve_observation | Types the interest-rate series registry (curve family, tenor, unit, methodology) migrated from db/interest_rates. |
+| stg_interest_rates__observations | staging | canonical | series_key, observed_on, revision | ref:interest_rates_observations | int_interest_rates_curve_observation, usdjpy_monthly_spread | Types point observations with quality flags migrated from db/interest_rates. |
+| stg_interest_rates__lineage | staging | canonical | derived_series_key, derived_observed_on, input_series_key, input_observed_on | ref:interest_rates_lineage |  | Types derivation lineage for interpolated, proxy and calculated observations. |
+| int_interest_rates_curve_observation | intermediate | canonical | series_key, observed_on, revision | ref:stg_interest_rates__observations, ref:stg_interest_rates__series, ref:stg_interest_rates__sources | latest_curve_point, us_japan_real_spread | Joins each observation to its series and source. Replaces the PostgreSQL view market_data.v_curve_observation. |
+| latest_curve_point | marts | canonical | series_key | ref:int_interest_rates_curve_observation |  | Latest observation per curve series. Replaces market_data.v_latest_curve_point. |
+| us_japan_real_spread | marts | canonical | observed_on, tenor_years | ref:int_interest_rates_curve_observation |  | U.S.-Japan real yield spread by tenor. Replaces market_data.v_us_japan_real_spread. |
+| usdjpy_monthly_spread | marts | canonical | month | ref:stg_interest_rates__observations |  | Monthly USD/JPY average with matching 2Y and 10Y nominal spreads. Replaces market_data.v_monthly_usdjpy_rate_spreads. |
+| stg_company_intelligence__source | staging | canonical | source_id | ref:company_intelligence_source | int_company_fact_best | Types the company-intelligence source registry with officiality and redistribution flags. |
+| stg_company_intelligence__company | staging | canonical | company_id | ref:company_intelligence_company | company_api_manifest, company_profile, company_source_conflict, int_company_fact_history | Types company identity records (EDINET and SEC codes, fiscal year end, listing). |
+| stg_company_intelligence__fact_concept | staging | canonical | fact_concept_id | ref:company_intelligence_fact_concept | company_source_conflict, int_company_fact_best | Types the canonical fact concept dictionary. |
+| stg_company_intelligence__fact | staging | canonical | fact_id | ref:company_intelligence_fact | company_profile, company_source_conflict, int_company_fact_best | Types raw and normalized company facts with element, context, unit, dimensions and quality flags. |
+| stg_company_intelligence__filing | staging | canonical | filing_id | ref:company_intelligence_filing |  | Types filing records with document identifiers and availability flags. |
+| stg_company_intelligence__ingestion_run | staging | canonical | ingestion_run_id | ref:company_intelligence_ingestion_run |  | Types ingestion run records with status and counts. |
+| stg_company_intelligence__raw_document | staging | canonical | raw_document_id | ref:company_intelligence_raw_document |  | Types immutable source snapshot records with content hashes and export permission. |
+| stg_company_intelligence__segment_fact | staging | canonical | segment_fact_id | ref:company_intelligence_segment_fact |  | Types segment-level company facts. |
+| stg_company_intelligence__timeline_event | staging | canonical | timeline_event_id | ref:company_intelligence_timeline_event | company_profile | Types company timeline events (empty in the canonical state). |
+| stg_company_intelligence__reconciliation_issue | staging | canonical | reconciliation_issue_id | ref:company_intelligence_reconciliation_issue | company_source_conflict | Types reconciliation issues between official and comparison facts (empty in the canonical state). |
+| int_company_fact_best | intermediate | canonical | company_id, fact_concept_id, element_id, period_end, consolidated, unit_id | ref:stg_company_intelligence__fact, ref:stg_company_intelligence__fact_concept, ref:stg_company_intelligence__source | int_company_fact_history | Selects one preferred fact per company, concept, element, period, consolidation and unit by source priority, revision and insertion time. Replaces company_intelligence.v_best_fact. |
+| int_company_fact_history | intermediate | canonical | fact_id | ref:int_company_fact_best, ref:stg_company_intelligence__company | company_latest_financials | Adds company identity and unit to preferred facts. Replaces company_intelligence.v_financial_history. |
+| company_profile | marts | canonical | company_id | ref:stg_company_intelligence__company, ref:stg_company_intelligence__fact, ref:stg_company_intelligence__timeline_event |  | Company identity with fact, filing and timeline counts. Replaces company_intelligence.v_company_profile. |
+| company_latest_financials | marts | canonical | sec_code | ref:int_company_fact_history |  | Latest annual actual financials per company, with every concept in facts_json. Replaces company_intelligence.v_latest_financials. |
+| company_source_conflict | marts | canonical | reconciliation_issue_id | ref:stg_company_intelligence__company, ref:stg_company_intelligence__fact, ref:stg_company_intelligence__fact_concept, ref:stg_company_intelligence__reconciliation_issue |  | Reconciliation issues with both compared values. Replaces company_intelligence.v_source_conflict. |
+| company_api_manifest | marts | canonical | sec_code | ref:stg_company_intelligence__company |  | Resource paths per active company. Replaces company_intelligence.v_api_manifest. |
 
 Seeds:
 
 - `guardrail_status_map` (grain `policy_key`): Maps record type and status code to registry state, guardrail outcome, and TTL.
+- `interest_rates_sources` (grain `source_key`): Source registry copied from investor db/interest_rates/seeds/sources.csv.
+- `interest_rates_series` (grain `series_key`): Series registry copied from investor db/interest_rates/seeds/series.csv.
+- `interest_rates_observations` (grain `series_key, observed_on, revision`): Point observations copied from investor db/interest_rates/seeds/observations.csv.
+- `interest_rates_lineage` (grain `derived_series_key, derived_observed_on, input_series_key, input_observed_on`): Derivation lineage copied from investor db/interest_rates/seeds/lineage.csv.
+- `company_intelligence_source` (grain `source_id`): Source registry materialized from investor db/company_intelligence (001 schema, 003 seed, 004-007 facts) on PostgreSQL 18.4.
+- `company_intelligence_company` (grain `company_id`): Company identities materialized from investor db/company_intelligence on PostgreSQL 18.4.
+- `company_intelligence_fact_concept` (grain `fact_concept_id`): Canonical fact concept dictionary materialized from investor db/company_intelligence.
+- `company_intelligence_fact` (grain `fact_id`): Company facts materialized from investor db/company_intelligence on PostgreSQL 18.4.
+- `company_intelligence_filing` (grain `filing_id`): Filing records materialized from investor db/company_intelligence.
+- `company_intelligence_ingestion_run` (grain `ingestion_run_id`): Ingestion run records materialized from investor db/company_intelligence.
+- `company_intelligence_raw_document` (grain `raw_document_id`): Source snapshot metadata materialized from investor db/company_intelligence.
+- `company_intelligence_segment_fact` (grain `segment_fact_id`): Segment facts materialized from investor db/company_intelligence.
+- `company_intelligence_timeline_event` (grain `timeline_event_id`): Timeline events; header-only seed (no rows in the canonical state).
+- `company_intelligence_reconciliation_issue` (grain `reconciliation_issue_id`): Reconciliation issues; header-only seed (no rows in the canonical state).
 
 ## Retired dbt models
 
