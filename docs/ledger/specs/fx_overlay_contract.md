@@ -1,6 +1,6 @@
 # USD/JPYの追加エクスポージャーを決める
 
-**いまの保有資産が持つドルへの感応度を先に計算し、為替取引では追加分だけを決める。** QQQなどを為替ポジションとして二重に数えない。計算の正本は [`src/decision/fx_overlay.ts`](../../../src/decision/fx_overlay.ts)、公開先は [`api/v1/portfolio/fx-overlay.json`](../../../api/v1/portfolio/fx-overlay.json)。finBIもこの出力を読み、独自に計算し直さない。[課題 #252](https://github.com/KAFKA2306/investor2/issues/252)
+**いまの保有資産が持つドルへの感応度を先に計算し、為替取引では追加分だけを決める。** QQQなどを為替ポジションとして二重に数えない。計算の正本は [`src/decision/fx_overlay.ts`](../../../src/decision/fx_overlay.ts)、公開先は [`api/v1/portfolio/fx-overlay.json`](../../../api/v1/portfolio/fx-overlay.json)。finBIは2026-12-25にarchive済み（読み取り専用）で、現在この出力を読んでいない。別のconsumerは、この出力を読むか、独自に計算し直さない。[課題 #252](https://github.com/KAFKA2306/investor2/issues/252)
 
 ## 何を入力にするか
 
