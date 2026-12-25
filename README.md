@@ -4,6 +4,29 @@
 
 研究結果は[公開ダッシュボード](https://kafka2306.github.io/investor2/)、調査を始めるなら[仮説探索](docs/ledger/research/hypothesis-lab.md)、仕様を探すなら[文書台帳](docs/ledger/README.md)を開いてください。研究データと実行結果はそれぞれの正本に残します。
 
+## 迷わず開く入口マップ
+
+| 目的 | 最初に開く場所 | 実行コマンド |
+| --- | --- | --- |
+| 日次の仮説・鮮度・スナップショット確認 | `dbt/investor2/models/marts/`（`mart_human_daily_digest`, `mart_snapshot_freshness`, `mart_snapshot_coverage`） | `task analytics:dbt` |
+| 仮説・判断履歴の正本 | `data/hypothesis_lab/` / [判断台帳](docs/ledger/decision-ledger/README.md) | `task run:newalphasearch` |
+| 外部データの来歴・再利用確認 | `data/input_ledger/snapshot_catalog.ndjson` / [外部スナップショット](docs/ledger/specs/external_snapshot_store.md) | `task data:snapshots:audit` |
+| 研究結果・論文再現の正本 | `docs/research/results/` / [文書台帳](docs/ledger/README.md) | `task research:catalog:validate` |
+| 公開ダッシュボード確認 | `pages/` / `api/v1/` | `task dashboard:dev` |
+| 品質ゲート（変更ファイル） | `Taskfile.yml` | `task check` |
+
+```text
+investor2/
+├── dbt/investor2/   # 分析SQL正本（staging → intermediate → marts + tests）
+├── data/            # 原本データ・スナップショット・入力台帳（snapshot_catalog.ndjson）
+├── docs/ledger/     # 文書台帳（設計・仕様・ADR・判断記録の唯一の入口）
+├── docs/research/   # 凍結済み研究結果・再現証拠（JSON/CSV）
+├── src/             # TypeScript CLI / ダッシュボード / IO
+├── scripts/         # Python 収集・検証・再現スクリプト
+├── api/v1/ pages/   # 公開API・GitHub Pages 出力
+└── Taskfile.yml     # すべての標準実行入口
+```
+
 [![Quality Gates](https://github.com/KAFKA2306/investor2/actions/workflows/quality.yml/badge.svg)](https://github.com/KAFKA2306/investor2/actions/workflows/quality.yml)
 [![Validate and deploy dashboard](https://github.com/KAFKA2306/investor2/actions/workflows/pages.yml/badge.svg)](https://github.com/KAFKA2306/investor2/actions/workflows/pages.yml)
 [![Verify deployed GitHub Pages](https://github.com/KAFKA2306/investor2/actions/workflows/live-pages-smoke.yml/badge.svg)](https://github.com/KAFKA2306/investor2/actions/workflows/live-pages-smoke.yml)

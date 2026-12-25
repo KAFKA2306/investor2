@@ -164,3 +164,31 @@ models:
         data_tests: [not_null]
       - name: article_url
         data_tests: [not_null]
+  - name: stg_input_ledger__snapshots
+    columns:
+      - name: snapshot_id
+        data_tests: [not_null, unique]
+      - name: reuse_key
+        data_tests: [not_null]
+      - name: source_name
+        data_tests: [not_null]
+      - name: status_code
+        data_tests: [not_null]
+  - name: mart_snapshot_coverage
+    columns:
+      - name: reuse_key
+        data_tests: [not_null, unique]
+      - name: latest_snapshot_id
+        data_tests: [not_null]
+      - name: snapshot_count
+        data_tests: [not_null]
+  - name: mart_snapshot_freshness
+    columns:
+      - name: reuse_key
+        data_tests: [not_null, unique]
+      - name: freshness_bucket
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [fresh, aging, stale, missing_date, not_accepted]

@@ -35,3 +35,14 @@ sources:
             data_type: json
           - name: filename
             data_type: varchar
+      - name: snapshot_catalog
+        description: Canonical external snapshot catalog with provenance and SHA-256 hashes.
+        config:
+          external_location: "read_ndjson_auto('data/input_ledger/snapshot_catalog.ndjson')"
+        columns:
+          - name: snapshot_id
+            data_type: varchar
+            data_tests: [not_null]
+          - name: reuse_key
+            data_type: varchar
+            data_tests: [not_null]
