@@ -15,6 +15,7 @@ jobs:
   research:
     permissions:
       contents: write
-    uses: KAFKA2306/agent-resources/.github/workflows/reusable-weekly-repo-research.yml@main
+    # Pinned to the commit that last changed the reusable workflow (actions-safety requires a 40-char SHA).
+    uses: KAFKA2306/agent-resources/.github/workflows/reusable-weekly-repo-research.yml@1e061c5f72c85cfc453f7379219165ced95e50df
     secrets:
       XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
