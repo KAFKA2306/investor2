@@ -158,8 +158,7 @@ def _location_cell(area: dict[str, Any]) -> str:
 
 def render(as_of: str, areas: list[dict[str, Any]]) -> str:
     lines = [
-        "<!-- 生成物。手で編集しない。ontology/project.yaml の data_map を直し、"
-        "`task ontology:map` で再生成する。 -->",
+        "<!-- 生成物。手で編集しない。ontology/project.yaml の data_map を直し、`task ontology:map` で再生成する。 -->",
         "",
         "# データの地図",
         "",
