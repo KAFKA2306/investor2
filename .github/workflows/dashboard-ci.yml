@@ -1,0 +1,105 @@
+# Dashboard changes must be validated as rendered output, not source code alone.
+name: Dashboard CI
+
+on:
+  pull_request:
+    paths:
+      - "ts-agent/src/dashboard/**"
+      - ".github/workflows/dashboard-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Build and render the dashboard
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: ts-agent/src/dashboard
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: "1.3.13"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Test published-data manifest resolution
+        run: bun test scripts/listUnifiedLogFiles.test.mjs
+
+      - name: Enforce UI copy contract
+        run: bun run check:copy
+
+      - name: Build dashboard
+        run: bun run build
+
+      - name: Render desktop and mobile evidence
+        run: |
+          set -euo pipefail
+          rm -rf preview-root
+          mkdir -p preview-root/investor
+          cp -R dist/. preview-root/investor/
+
+          python3 -m http.server 4173 \
+            --bind 127.0.0.1 \
+            --directory preview-root \
+            > "$RUNNER_TEMP/dashboard-preview.log" 2>&1 &
+          preview_pid=$!
+          trap 'kill "$preview_pid" >/dev/null 2>&1 || true' EXIT
+
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent --show-error http://127.0.0.1:4173/investor/ >/dev/null; then
+              break
+            fi
+            if [ "$attempt" -eq 30 ]; then
+              cat "$RUNNER_TEMP/dashboard-preview.log"
+              exit 1
+            fi
+            sleep 1
+          done
+
+          chrome="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
+          if [ -z "$chrome" ]; then
+            echo "Chromium-compatible browser not found"
+            exit 1
+          fi
+
+          mkdir -p artifacts
+          "$chrome" \
+            --headless=new \
+            --no-sandbox \
+            --disable-gpu \
+            --hide-scrollbars \
+            --force-device-scale-factor=1 \
+            --virtual-time-budget=5000 \
+            --window-size=1440,1100 \
+            --screenshot=artifacts/dashboard-desktop.png \
+            http://127.0.0.1:4173/investor/
+          "$chrome" \
+            --headless=new \
+            --no-sandbox \
+            --disable-gpu \
+            --hide-scrollbars \
+            --force-device-scale-factor=1 \
+            --virtual-time-budget=5000 \
+            --window-size=375,812 \
+            --screenshot=artifacts/dashboard-mobile-375.png \
+            http://127.0.0.1:4173/investor/
+
+          test -s artifacts/dashboard-desktop.png
+          test -s artifacts/dashboard-mobile-375.png
+
+      - name: Upload dashboard screenshots
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dashboard-screenshots
+          path: ts-agent/src/dashboard/artifacts/*.png
+          if-no-files-found: error
+          retention-days: 14
