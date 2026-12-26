@@ -22,5 +22,6 @@ generated:
 - [判断スナップショットの契約](decision-ledger/README.md)
 - [構造上の判断記録](adr/005-modular-external-data-sources.md)
 - [正本の境界と Pages の所在](adr/006-investor2-canonical-and-pages-boundary.md)
+- [データの地図（生成物）](data-map.md)
 
 標準の操作入口としてリポジトリ直下の `README.md`・`AGENTS.md`、スキル定義の `SKILL.md` は残す。文書の新規作成・更新は `docs/ledger/` に置く。[移設記録 #460](https://github.com/KAFKA2306/investor2/issues/460)。
