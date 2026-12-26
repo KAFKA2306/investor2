@@ -1,0 +1,131 @@
+name: Company intelligence service
+
+on:
+  pull_request:
+    paths:
+      - "compose.company-intelligence.yaml"
+      - "db/company_intelligence/**"
+      - "services/company-intelligence/**"
+      - ".github/workflows/company-intelligence.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  service:
+    name: Test company intelligence API against PostgreSQL 18.4
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      COMPANY_API_DATABASE_URL: postgresql://postgres@localhost:55433/verify
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+
+      - name: Validate Compose configuration
+        env:
+          CANONICAL_DB_PASSWORD: test-only-password
+        run: docker compose -f compose.company-intelligence.yaml config --quiet
+
+      - name: Start PostgreSQL 18.4 for the API
+        run: |
+          set -euo pipefail
+          docker run -d --name pg-api \
+            -p 55433:5432 \
+            -e POSTGRES_HOST_AUTH_METHOD=trust \
+            -e POSTGRES_DB=verify \
+            postgres:18.4-bookworm
+          ready=0
+          for _ in $(seq 1 90); do
+            if docker exec pg-api psql -U postgres -d verify -Atc 'select 1' >/dev/null 2>&1; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            docker logs pg-api
+            exit 1
+          fi
+          sleep 2
+          docker exec pg-api psql -U postgres -d verify -Atc 'select 1' >/dev/null
+
+      - name: Apply company intelligence schema, views, and seed
+        run: |
+          set -euo pipefail
+          docker cp db pg-api:/tmp/db
+          for f in \
+            company_intelligence/001_schema.sql \
+            company_intelligence/002_views.sql \
+            company_intelligence/003_seed.sql \
+            company_intelligence/004_mhi_fy2026_q1.sql \
+            company_intelligence/005_mhi_company_profile_20260331.sql \
+            company_intelligence/006_mhi_workforce_20260331.sql \
+            company_intelligence/007_food_workforce_20260331.sql
+          do
+            echo "apply $f"
+            docker exec pg-api psql -v ON_ERROR_STOP=1 -q -U postgres -d verify -f "/tmp/db/$f"
+          done
+
+      - name: Install and test service
+        working-directory: services/company-intelligence
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          npm test
+          node --check src/server.js
+          node --check src/cli.js
+
+      - name: API smoke test
+        working-directory: services/company-intelligence
+        env:
+          DATABASE_URL: ${{ env.COMPANY_API_DATABASE_URL }}
+          PORT: "8080"
+        run: |
+          set -euo pipefail
+          node src/server.js > "$RUNNER_TEMP/company-api.log" 2>&1 &
+          API_PID=$!
+          trap 'kill "$API_PID" 2>/dev/null || true' EXIT
+          up=0
+          for _ in $(seq 1 20); do
+            if curl -fsS http://localhost:8080/v1/health >/dev/null 2>&1; then
+              up=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$up" -ne 1 ]; then
+            cat "$RUNNER_TEMP/company-api.log"
+            exit 1
+          fi
+          expect() {
+            local label=$1 url=$2 pattern=$3 body
+            body=$(curl -fsS "$url")
+            if grep -q -- "$pattern" <<<"$body"; then
+              echo "$label OK"
+            else
+              echo "$label FAILED ($url)"
+              exit 1
+            fi
+          }
+          expect "health" "http://localhost:8080/v1/health" '"status"'
+          expect "companies 2801" "http://localhost:8080/api/companies.json" '2801'
+          expect "companies 7011" "http://localhost:8080/api/companies.json" '7011'
+          expect "manifest 2801" "http://localhost:8080/api/2801/manifest.json" 'financials'
+          expect "financials 7011" "http://localhost:8080/api/7011/financials.json" 'business_profit'
+          expect "backlog 7011" "http://localhost:8080/v1/companies/7011/facts?concept=order_backlog" '14103000000000'
+          expect "employees 7011" "http://localhost:8080/v1/companies/7011/facts?concept=employees" '78793'
+          expect "salary 7011" "http://localhost:8080/v1/companies/7011/facts?concept=average_annual_salary" '10724514'
+          expect "salary 2801" "http://localhost:8080/v1/companies/2801/facts?concept=average_annual_salary" '8210646'
+          expect "salary 2897" "http://localhost:8080/v1/companies/2897/facts?concept=average_annual_salary" '8425365'
+          expect "openapi" "http://localhost:8080/openapi.yaml" 'Investor Company Intelligence API'
+
+      - name: Remove PostgreSQL container
+        if: always()
+        run: docker rm -f pg-api >/dev/null 2>&1 || true
