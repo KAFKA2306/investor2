@@ -47,6 +47,24 @@ jobs:
         working-directory: ts-agent
         run: bun run lint
 
+      # config/default.yaml points every root at /mnt/d, which runners do not have (issue #485).
+      # The UQTL_*_ROOT variables override those defaults, so the tests use empty runner-local roots.
+      - name: Prepare runtime roots
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/uqtl"
+          for name in data logs cache verification edinet preprocessed; do
+            mkdir -p "$root/$name"
+          done
+          {
+            echo "UQTL_DATA_ROOT=$root/data"
+            echo "UQTL_LOGS_ROOT=$root/logs"
+            echo "UQTL_CACHE_ROOT=$root/cache"
+            echo "UQTL_VERIFICATION_ROOT=$root/verification"
+            echo "UQTL_EDINET_ROOT=$root/edinet"
+            echo "UQTL_PREPROCESSED_ROOT=$root/preprocessed"
+          } >> "$GITHUB_ENV"
+
       - name: Test
         working-directory: ts-agent
         run: bun test tests
