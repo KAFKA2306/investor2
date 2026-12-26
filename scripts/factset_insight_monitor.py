@@ -91,8 +91,11 @@ def _validate_feed(feed: dict[str, Any]) -> dict[str, Any]:
 
 
 def parse_rss(
-    payload: bytes, *, source_feed_url: str = FEED_URL,
-    source_name: str = "FactSet Insight", schema_version: str = SCHEMA_VERSION,
+    payload: bytes,
+    *,
+    source_feed_url: str = FEED_URL,
+    source_name: str = "FactSet Insight",
+    schema_version: str = SCHEMA_VERSION,
 ) -> dict[str, Any]:
     try:
         root = ET.fromstring(payload)

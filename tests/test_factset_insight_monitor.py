@@ -64,8 +64,10 @@ class FactSetInsightMonitorTest(unittest.TestCase):
 
     def test_other_publisher_metadata_does_not_masquerade_as_factset(self) -> None:
         feed = monitor.parse_rss(
-            RSS, source_feed_url="https://example.com/feed",
-            source_name="Other publisher", schema_version="market-feed.v1",
+            RSS,
+            source_feed_url="https://example.com/feed",
+            source_name="Other publisher",
+            schema_version="market-feed.v1",
         )
         self.assertEqual(feed["source"], "Other publisher")
         self.assertEqual(feed["source_feed_url"], "https://example.com/feed")
@@ -86,6 +88,7 @@ class FactSetInsightMonitorTest(unittest.TestCase):
     def test_collect_source_reports_blocked_http_403(self) -> None:
         from email.message import Message
         from urllib.error import HTTPError
+
         from scripts.market_commentary_rss import collect_source
 
         def raise_403(url: str) -> bytes:
