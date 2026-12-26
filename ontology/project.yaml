@@ -505,3 +505,254 @@ finance_map:
         reason: Renamed to advent_calendar_articles.
       - name: mart_snapshot_coverage
         reason: Renamed to snapshot_coverage.
+data_map:
+  schema_version: 1
+  as_of: "2026-12-27"
+  areas:
+    - id: factset_insight
+      title: FactSet Insight RSS
+      location: {kind: repo, path: data/factset_insight}
+      updater: [factset-insight.yml]
+      update_path: 定時、push（main）、dispatch。取得結果に変更があった時だけ commit する
+      schedule: "0 0 * * *"
+      source: https://insight.factset.com/rss.xml
+      rebuild: gh workflow run factset-insight.yml
+      notes: 受理された snapshot は data/input_ledger に登録する
+    - id: treasury_rates
+      title: U.S. Treasury yield curves
+      location: {kind: repo, path: data/treasury_rates}
+      updater: [treasury-rates.yml]
+      update_path: 定時、push（main）、dispatch。変更があった時だけ commit する
+      schedule: "17 22 * * *"
+      source: home.treasury.gov の年次 par yield curve CSV（名目と実質）
+      rebuild: gh workflow run treasury-rates.yml
+    - id: ark_big_ideas_evidence
+      title: ARK Big Ideas evidence
+      location: {kind: repo, path: data/ark-big-ideas}
+      updater: [ark-big-ideas-source-health.yml, ai-economics-source-health.yml]
+      update_path: 定時（平日）、push（main）、dispatch。main 上で commit する
+      schedule: "40 14 * * 1-5"
+      source: 不明（上流 ARK の URL は未確認。canonical_url は GitHub の KAFKA2306 配下に限る）
+      rebuild: gh workflow run ark-big-ideas-source-health.yml
+    - id: ai_economics_source
+      title: AI economics source health
+      location: {kind: repo, path: data/ark-big-ideas/ai-economics-source.json}
+      updater: [ai-economics-source-health.yml]
+      update_path: 定時（平日）、push（main）、dispatch。hash が変わった時だけ commit する
+      schedule: "37 21 * * 1-5"
+      source: 不明（finAnalist の canonical authority。公開 URL は未確認）
+      rebuild: gh workflow run ai-economics-source-health.yml
+    - id: api_ark_big_ideas
+      title: ARK Big Ideas の公開 API
+      location: {kind: repo, path: api/v1/ark-big-ideas}
+      updater: [ark-big-ideas-source-health.yml, ai-economics-source-health.yml]
+      update_path: data/ark-big-ideas と同じ workflow が生成する
+      schedule: "40 14 * * 1-5"
+      source: data/ark-big-ideas と同じ（上流は不明）
+      rebuild: gh workflow run ark-big-ideas-source-health.yml
+    - id: input_ledger
+      title: 外部 snapshot の台帳（input ledger）
+      location: {kind: repo, path: data/input_ledger}
+      updater: [factset-insight.yml, treasury-rates.yml, ark-big-ideas-source-health.yml]
+      update_path: 上の各 workflow が scripts/snapshot_store.py で登録する。定時の独立 run はない
+      schedule: null
+      source: 登録された各 snapshot の出典（data/input_ledger/source_registry.json を参照）
+      rebuild: task data:snapshots:audit
+      notes: task は監査のみ。再取得は上の各 workflow を gh workflow run で起動する
+    - id: archives
+      title: 外部 snapshot の月次アーカイブ
+      location: {kind: repo, path: data/archives}
+      updater: [factset-insight.yml, treasury-rates.yml, ark-big-ideas-source-health.yml]
+      update_path: 上の各 workflow が scripts/snapshot_archive.py で圧縮する
+      schedule: null
+      source: 上の各 snapshot の複製
+      rebuild: 不明
+    - id: snapshots
+      title: 外部 snapshot の本体
+      location: {kind: repo, path: data/snapshots}
+      updater: [factset-insight.yml, treasury-rates.yml, scripts/japan_equity_monitor.py]
+      update_path: 上の各 workflow と script が登録する
+      schedule: null
+      source: 各 snapshot の出典（data/input_ledger を参照）
+      rebuild: 不明
+    - id: market_data
+      title: 市場データ（EDINET、GDELT、Alpha Vantage など）
+      location: {kind: repo, path: data/market}
+      updater: [scripts/fetch_edinet_filings.py, scripts/ingest_gdelt_news.py, scripts/verify_alpha_vantage.py, scripts/build_edinet_issuer_master.py]
+      update_path: script を手動で実行する。定時の workflow はない
+      schedule: null
+      source: EDINET、GDELT、Alpha Vantage（取得時点は不明）
+      rebuild: 不明
+      notes: input-ledger-integrity.yml が検査する
+    - id: market_snapshots
+      title: 市場データの snapshot
+      location: {kind: repo, path: data/market_snapshots}
+      updater: [input-ledger-integrity.yml]
+      update_path: 不明（書き込み元は未確認。workflow は検査のみ）
+      schedule: null
+      source: 不明
+      rebuild: 不明
+    - id: hypothesis_lab
+      title: 仮説台帳（hypothesis lab）
+      location: {kind: repo, path: data/hypothesis_lab}
+      updater: [src/commands/hypothesis_lab_run.ts]
+      update_path: 手動の command で更新する。hypothesis-lab-integrity.yml が検査する
+      schedule: null
+      source: 研究の出力（各仮説の記録に従う）
+      rebuild: 不明
+    - id: benchmarks
+      title: ベンチマーク
+      location: {kind: repo, path: data/benchmarks}
+      updater: [不明]
+      update_path: 書き込み元は未確認。src/io/frozen_split.py が読む
+      schedule: null
+      source: 不明
+      rebuild: 不明
+    - id: research
+      title: 研究の中間データ
+      location: {kind: repo, path: data/research}
+      updater: [scripts/verify_memenote_research.py]
+      update_path: 手動の script。書き込み元は一部のみ確認
+      schedule: null
+      source: 不明
+      rebuild: 不明
+    - id: wealth_consumption
+      title: 家計消費の公開データ
+      location: {kind: repo, path: data/wealth-consumption}
+      updater: [不明]
+      update_path: 書き込み元は未確認。scripts/verify_wealth_pages_ui.py が参照する
+      schedule: null
+      source: 不明
+      rebuild: 不明
+    - id: bls_labor_productivity
+      title: BLS 労働生産性
+      location: {kind: repo, path: data/bls_labor_productivity}
+      updater: [不明]
+      update_path: 書き込み元は未確認
+      schedule: null
+      source: U.S. Bureau of Labor Statistics（docs/ledger/data-sources/bls-labor-productivity.md を参照）
+      rebuild: 不明
+    - id: api_portfolio
+      title: 公開 API の portfolio（fx overlay）
+      location: {kind: repo, path: api/v1/portfolio}
+      updater: [不明]
+      update_path: 書き込み元は未確認
+      schedule: null
+      source: 不明
+      rebuild: 不明
+    - id: dbt_seeds
+      title: dbt の seed（CSV）
+      location: {kind: repo, path: dbt/investor2/seeds}
+      updater: [manual]
+      update_path: PR で commit する
+      schedule: null
+      source: seed ごとに異なる（不明。項目別に確認が必要）
+      rebuild: task analytics:dbt
+    - id: interest_rate_seed
+      title: 金利 database（seed と 002 loader）
+      location: {kind: repo, path: db/interest_rates}
+      updater: [manual]
+      update_path: PR で commit する。sql-and-script-check.yml が検査する
+      schedule: null
+      source: US Treasury、MOF、JSDA、BOJ、DERIVED_OFFICIAL（db/interest_rates/seeds/sources.csv を参照）
+      rebuild: compose.interest-rates.yaml で PostgreSQL を起動し、db/interest_rates/002_load_seed.sh を実行する
+    - id: company_intelligence_db
+      title: 企業情報の database（schema と migration）
+      location: {kind: repo, path: db/company_intelligence}
+      updater: [manual]
+      update_path: PR で commit する。投入経路は不明
+      schedule: null
+      source: 不明（投入元は未確認）
+      rebuild: compose.company-intelligence.yaml で起動し、001〜007 を順に適用する
+    - id: company_intelligence_service
+      title: 企業情報の API service
+      location: {kind: repo, path: services/company-intelligence}
+      updater: [company-intelligence.yml]
+      update_path: CI は検査のみ。取り込みは手動の CLI。定時の取り込みはない
+      schedule: null
+      source: EDINET API（api.edinet-fsa.go.jp）と the-shashi.com API（第三者。利用条件は不明）
+      rebuild: services/company-intelligence/README.md の手順で起動する
+    - id: finance_map_generated
+      title: 財務マップ（生成物）
+      location: {kind: repo, path: generated/finance-map}
+      updater: [scripts/build_finance_map.py]
+      update_path: ontology/project.yaml から生成する
+      schedule: null
+      source: ontology/project.yaml の finance_map
+      rebuild: task ontology:map
+    - id: data_map_generated
+      title: データの地図（生成物）
+      location: {kind: repo, path: docs/ledger/data-map.md}
+      generated: true
+      updater: [scripts/build_data_map.py]
+      update_path: ontology/project.yaml の data_map から生成する
+      schedule: null
+      source: ontology/project.yaml の data_map
+      rebuild: task ontology:map
+    - id: research_results
+      title: 研究の結果（summary や manifest）
+      location: {kind: repo, path: docs/research/results}
+      updater: [scripts/alphazerobeta_empirical_run.py, scripts/verify_memenote_research.py]
+      update_path: 研究ごとの script を手動で実行する
+      schedule: null
+      source: 研究ごとに異なる（各 summary.json を参照）
+      rebuild: 不明
+    - id: trump_daily_chart
+      title: 日次チャートの生成物
+      location: {kind: repo, path: generated/trump-daily-chart}
+      updater: [scripts/daily_trump_chart.py]
+      update_path: 手動の script。定時の workflow はない
+      schedule: null
+      source: 不明
+      rebuild: 不明
+    - id: advent_calendar_local
+      title: Qiita Advent Calendar の記事一覧（ローカルのみ）
+      location: {kind: local, note: gitignore 済みのローカル作業コピーにのみ存在する}
+      updater: [task analytics:advent-calendar]
+      update_path: 手動の task で同期する
+      schedule: null
+      source: Qiita Advent Calendar の公開 feed
+      rebuild: task analytics:advent-calendar
+      notes: 内容は本 map に含めない
+    - id: weekly_repo_research
+      title: Weekly Repository Research
+      location: {kind: repo, path: .github/workflows/weekly-repo-research.yml}
+      updater: [weekly-repo-research.yml]
+      update_path: 定時（土）と dispatch。出力先は不明
+      schedule: "35 3 * * 6"
+      source: 不明（上流は未確認）
+      rebuild: gh workflow run weekly-repo-research.yml
+    - id: jquants_hf_publish
+      title: J-Quants の Hugging Face 公開
+      location: {kind: external, note: Hugging Face dataset（外部）}
+      updater: [jquants-hf-publish.yml]
+      update_path: 定時（平日）、push、dispatch。authorization が無いと fail-closed で止まる
+      schedule: "0 11 * * 1-5"
+      source: J-Quants API（jquants-api-client）
+      rebuild: gh workflow run jquants-hf-publish.yml
+      notes: 公開の実績は不明
+    - id: pages_investor2
+      title: investor2 の Pages（evidence browser）
+      location: {kind: external, note: GitHub Pages（kafka2306.github.io/investor2）}
+      updater: [pages.yml]
+      update_path: push（main）、dispatch。定時はない
+      schedule: null
+      source: investor2 の commit 内容
+      rebuild: gh workflow run pages.yml
+    - id: pages_investor
+      title: investor の Pages（dashboard、archive 済み）
+      location: {kind: external, note: GitHub Pages（kafka2306.github.io/investor、investor は 2026-12-27 に archive 済み）}
+      updater: [manual]
+      update_path: investor の pages-dashboard.yml（push と dispatch。定時はない）
+      schedule: null
+      source: investor の committed logs（logs/daily、logs/unified）。両 manifest は空の配列
+      rebuild: 不明
+    - id: owner_private_data
+      title: オーナー保管の非公開データ
+      location: {kind: private, note: 非公開。オーナー管理。この repo の外}
+      personal: true
+      updater: [不明]
+      update_path: 不明（オーナー確認）
+      schedule: null
+      source: 不明
+      rebuild: 不明（オーナー確認）

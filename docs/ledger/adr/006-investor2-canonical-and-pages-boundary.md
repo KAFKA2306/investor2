@@ -1,6 +1,6 @@
 # ADR 006: investor2 を正本にし、investor を読み取り専用の保管先とし、Pages は investor に残す
 
-- Status: Accepted（正本の境界）。investor のアーカイブ化は未実施で、オーナーの別途確認を待つ。
+- Status: Accepted（正本の境界）。2026-12-27 に investor の archive を実施（オーナー承認）。
 - Date: 2026-12-27
 - Related: Item 465（代替のない検査の移行）、PR #488 / #489 / #490 / #491 / #492、Issue #479、Issue #485
 
@@ -11,7 +11,7 @@ investor と investor2 で同じ検査とデータ更新が二重に動いてい
 ## Decision
 
 1. **investor2 を正本とする。** 新しい検査、データ更新、ADR は investor2 に置く。
-2. **investor は読み取り専用の保管先とする。** ただし本 ADR では archive、可視性の変更、workflow の停止を行わない。これらはオーナーの別途確認を要する。
+2. **investor は読み取り専用の保管先とする。** archive は 2026-12-27 にオーナー承認のもとで実施した（公開範囲は public のまま）。本 ADR では可視性の変更と workflow の停止を行わない。
 3. **Pages（investor の `Deploy Dashboard to GitHub Pages`）は investor に残す。** 理由: investor 側の workflow が公開 URL を検証し、結果を investor の issue #8 に記録する既存の証跡を持つため。Pages を移すと公開 URL と検証の連鎖が変わる。
 
 ## Migration record

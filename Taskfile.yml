@@ -63,21 +63,23 @@ tasks:
       - uv run --python 3.12 --only-group analytics --no-sync dbt build --project-dir dbt/investor2 --profiles-dir dbt/investor2 --exclude tag:advent_calendar
 
   ontology:map:
-    desc: Generate the finance map and dbt model map from ontology/project.yaml
+    desc: Generate the finance map, dbt model map, and data map from ontology/project.yaml
     env:
       UV_PROJECT_ENVIRONMENT: .venv/dbt
     cmds:
       - uv sync --locked --python 3.12 --only-group analytics --no-install-project
       - uv run --python 3.12 --only-group analytics --no-sync python scripts/build_finance_map.py
+      - uv run --python 3.12 --only-group analytics --no-sync python scripts/build_data_map.py
 
   ontology:map:check:
-    desc: Fail when generated finance map files differ from the ontology schema
+    desc: Fail when generated finance and data maps differ from the ontology schema
     env:
       UV_PROJECT_ENVIRONMENT: .venv/dbt
     cmds:
       - uv sync --locked --python 3.12 --only-group analytics --no-install-project
       - uv run --python 3.12 --only-group analytics --no-sync python scripts/build_finance_map.py --check
-      - uv run --python 3.12 --only-group analytics --no-sync python -m unittest tests.test_finance_map
+      - uv run --python 3.12 --only-group analytics --no-sync python scripts/build_data_map.py --check
+      - uv run --python 3.12 --only-group analytics --no-sync python -m unittest tests.test_finance_map tests.test_data_map
 
   analytics:advent-calendar:
     desc: Sync a public Qiita Advent Calendar feed into the local article catalogue without an LLM
