@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "db/**"
+      - "compose.interest-rates.yaml"
       - "ts-agent/scripts/**"
       - ".github/workflows/sql-and-script-check.yml"
   workflow_dispatch:
@@ -19,6 +20,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Validate interest-rate Compose configuration
+        env:
+          CANONICAL_DB_PASSWORD: test-only-password
+        run: docker compose -f compose.interest-rates.yaml config --quiet
 
       - name: Start PostgreSQL 18.4
         run: |
@@ -61,8 +67,11 @@ jobs:
             echo "apply $f"
             psql_file "$f"
           done
-          # interest_rates/900_smoke_test.sql needs ingested rows (sources, series,
-          # observations) that are not part of this directory, so it is not run here.
+      - name: Load interest-rate seed and run its smoke test
+        run: |
+          set -euo pipefail
+          docker exec -e POSTGRES_USER=postgres -e POSTGRES_DB=verify pg bash /tmp/db/interest_rates/002_load_seed.sh
+          docker exec pg psql -v ON_ERROR_STOP=1 -q -U postgres -d verify -f /tmp/db/interest_rates/900_smoke_test.sql
 
       - name: Re-apply the same SQL on the same database
         run: |
@@ -84,6 +93,8 @@ jobs:
             echo "re-apply $f"
             psql_file "$f"
           done
+          docker exec -e POSTGRES_USER=postgres -e POSTGRES_DB=verify pg bash /tmp/db/interest_rates/002_load_seed.sh
+          docker exec pg psql -v ON_ERROR_STOP=1 -q -U postgres -d verify -f /tmp/db/interest_rates/900_smoke_test.sql
 
       - name: Verify market_data and company_intelligence coexistence
         run: |
