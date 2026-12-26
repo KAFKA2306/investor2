@@ -53,3 +53,12 @@ jobs:
           task setup:quality
       - name: Run canonical quality gate
         run: task check
+      - name: Verify clean checkout
+        shell: bash
+        run: |
+          status="$(git status --porcelain --untracked-files=all)"
+          if [ -n "$status" ]; then
+            printf '%s\n' "$status"
+            git diff --stat
+            exit 1
+          fi
