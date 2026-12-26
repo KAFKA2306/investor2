@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 import xml.etree.ElementTree as ET
 from datetime import UTC
@@ -14,6 +15,14 @@ from typing import Any
 SCHEMA_VERSION = "investor2.factset-insight-feed.v1"
 DELIVERY_STATE_SCHEMA = "investor2.factset-insight-delivery-state.v1"
 FEED_URL = "https://insight.factset.com/rss.xml"
+CONTACT_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+
+
+def strip_contact_emails(value: str | None) -> str | None:
+    """Remove e-mail address strings from article text; other text and structure are kept."""
+    if value is None:
+        return None
+    return CONTACT_EMAIL_RE.sub("", value)
 
 
 def _text(element: ET.Element | None) -> str | None:
@@ -65,8 +74,8 @@ def _validate_feed(feed: dict[str, Any]) -> dict[str, Any]:
                 "article_id": identity,
                 "guid": article.get("guid"),
                 "article_url": str(article["article_url"]),
-                "title": str(article["title"]),
-                "author": article.get("author"),
+                "title": strip_contact_emails(str(article["title"])),
+                "author": strip_contact_emails(article.get("author")),
                 "published_at": str(article["published_at"]),
             }
         )
@@ -140,8 +149,8 @@ def parse_rss(
                 "article_id": identity,
                 "guid": guid,
                 "article_url": article_url,
-                "title": title,
-                "author": author,
+                "title": strip_contact_emails(title),
+                "author": strip_contact_emails(author),
                 "published_at": _parse_published_at(pub_date),
             }
         )

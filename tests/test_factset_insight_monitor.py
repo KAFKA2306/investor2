@@ -190,5 +190,62 @@ class FactSetInsightMonitorTest(unittest.TestCase):
             self.assertEqual(latest.read_text(encoding="utf-8"), serialized)
 
 
+CONTACT_RSS = b"""<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>FactSet Insight</title>
+    <item>
+      <title>Contact analyst@example.com for details</title>
+      <link>https://insight.factset.com/contact</link>
+      <guid>factset-contact</guid>
+      <dc:creator>Analyst C &lt;analyst@example.com&gt;</dc:creator>
+      <pubDate>Sat, 29 Aug 2026 02:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>
+"""
+
+
+class ContactEmailStripTest(unittest.TestCase):
+    def test_strip_removes_only_the_address_string(self) -> None:
+        self.assertEqual(monitor.strip_contact_emails("Analyst C <analyst@example.com>"), "Analyst C <>")
+        self.assertEqual(
+            monitor.strip_contact_emails("Contact analyst@example.com for details"),
+            "Contact  for details",
+        )
+        self.assertIsNone(monitor.strip_contact_emails(None))
+        self.assertEqual(monitor.strip_contact_emails("No address here"), "No address here")
+        self.assertEqual(monitor.strip_contact_emails(monitor.strip_contact_emails("a@example.com")), "")
+
+    def test_parse_rss_strips_addresses_and_keeps_identity_fields(self) -> None:
+        article = monitor.parse_rss(CONTACT_RSS)["articles"][0]
+        self.assertEqual(article["author"], "Analyst C <>")
+        self.assertEqual(article["title"], "Contact  for details")
+        self.assertEqual(article["article_id"], "factset-contact")
+        self.assertEqual(article["guid"], "factset-contact")
+        self.assertEqual(article["article_url"], "https://insight.factset.com/contact")
+        self.assertEqual(article["published_at"], "2026-08-29T02:00:00Z")
+
+    def test_feed_json_path_also_strips_addresses(self) -> None:
+        feed = {
+            "schema_version": monitor.SCHEMA_VERSION,
+            "source_feed_url": monitor.FEED_URL,
+            "feed_title": "FactSet Insight",
+            "articles": [
+                {
+                    "article_id": "factset-contact",
+                    "article_url": "https://insight.factset.com/contact",
+                    "title": "Title with analyst@example.com",
+                    "author": "Analyst D <analyst@example.com>",
+                    "published_at": "2026-08-29T02:00:00Z",
+                }
+            ],
+        }
+        article = monitor._validate_feed(feed)["articles"][0]
+        self.assertEqual(article["title"], "Title with ")
+        self.assertEqual(article["author"], "Analyst D <>")
+        self.assertEqual(article["article_id"], "factset-contact")
+
+
 if __name__ == "__main__":
     unittest.main()
