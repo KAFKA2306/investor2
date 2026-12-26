@@ -64,6 +64,52 @@ jobs:
           # interest_rates/900_smoke_test.sql needs ingested rows (sources, series,
           # observations) that are not part of this directory, so it is not run here.
 
+      - name: Re-apply the same SQL on the same database
+        run: |
+          set -euo pipefail
+          psql_file() {
+            docker exec pg psql -v ON_ERROR_STOP=1 -q -U postgres -d verify -f "/tmp/db/$1"
+          }
+          for f in \
+            company_intelligence/001_schema.sql \
+            company_intelligence/002_views.sql \
+            company_intelligence/003_seed.sql \
+            company_intelligence/004_mhi_fy2026_q1.sql \
+            company_intelligence/005_mhi_company_profile_20260331.sql \
+            company_intelligence/006_mhi_workforce_20260331.sql \
+            company_intelligence/007_food_workforce_20260331.sql \
+            interest_rates/001_schema.sql \
+            interest_rates/003_views.sql
+          do
+            echo "re-apply $f"
+            psql_file "$f"
+          done
+
+      - name: Verify market_data and company_intelligence coexistence
+        run: |
+          set -euo pipefail
+          docker exec -i pg psql -v ON_ERROR_STOP=1 -q -U postgres -d verify <<'SQL'
+          DO $$
+          BEGIN
+            IF to_regclass('market_data.observation') IS NULL THEN
+              RAISE EXCEPTION 'market_data.observation is missing';
+            END IF;
+            IF to_regclass('market_data.observation_lineage') IS NULL THEN
+              RAISE EXCEPTION 'market_data.observation_lineage is missing';
+            END IF;
+            IF to_regclass('company_intelligence.company') IS NULL THEN
+              RAISE EXCEPTION 'company_intelligence.company is missing';
+            END IF;
+            IF to_regclass('company_intelligence.fact') IS NULL THEN
+              RAISE EXCEPTION 'company_intelligence.fact is missing';
+            END IF;
+            IF to_regclass('company_intelligence.fact_lineage') IS NULL THEN
+              RAISE EXCEPTION 'company_intelligence.fact_lineage is missing';
+            END IF;
+          END
+          $$;
+          SQL
+
       - name: Remove PostgreSQL container
         if: always()
         run: docker rm -f pg >/dev/null 2>&1 || true
