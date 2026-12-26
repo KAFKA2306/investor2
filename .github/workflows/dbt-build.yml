@@ -1,0 +1,52 @@
+name: dbt build
+
+on:
+  pull_request:
+    paths:
+      - "dbt/**"
+      - "ontology/project.yaml"
+      - "pyproject.toml"
+      - "uv.lock"
+      - "Taskfile.yml"
+      - ".github/workflows/dbt-build.yml"
+  push:
+    branches: ["main"]
+    paths:
+      - "dbt/**"
+      - "ontology/project.yaml"
+      - "pyproject.toml"
+      - "uv.lock"
+      - "Taskfile.yml"
+      - ".github/workflows/dbt-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dbt-build:
+    name: Build dbt models and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        with:
+          version: "0.11.32"
+
+      - name: Set up Task
+        uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2
+        with:
+          version: "3.52.0"
+
+      # Same command as the canonical task; advent_calendar is excluded because it is local-only data.
+      - name: Build dbt project
+        run: task analytics:dbt
