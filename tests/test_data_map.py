@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -72,6 +75,55 @@ class DataMapSchemaTest(unittest.TestCase):
         ]
         with self.assertRaises(bdm.DataMapError):
             bdm.validate(areas, tasks=set())
+
+
+class PrivateMapTest(unittest.TestCase):
+    SOURCE = (
+        "data_map_private:\n"
+        "  as_of: '2026-12-27'\n"
+        "  areas:\n"
+        "    - id: sample\n"
+        "      title: sample private area\n"
+        "      location: {kind: private, logical: '<private-store>/sample'}\n"
+        "      personal: true\n"
+        "      updater: ['不明']\n"
+        "      schedule: null\n"
+        "      rebuild: 'not rebuildable'\n"
+    )
+
+    def test_private_root_is_required(self) -> None:
+        with self.assertRaises(bdm.DataMapError):
+            bdm.private_root_from_env({})
+
+    def test_private_root_inside_repository_is_refused(self) -> None:
+        with self.assertRaises(bdm.DataMapError):
+            bdm.private_root_from_env({bdm.PRIVATE_ENV: str(ROOT / "docs")})
+
+    def test_private_map_is_written_outside_repository_and_checked(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / bdm.PRIVATE_SOURCE).write_text(self.SOURCE, encoding="utf-8")
+            with mock.patch.dict(os.environ, {bdm.PRIVATE_ENV: tmp}):
+                self.assertEqual(bdm.main(["--private"]), 0)
+                self.assertEqual(bdm.main(["--private", "--check"]), 0)
+            text = (root / bdm.PRIVATE_OUT).read_text(encoding="utf-8")
+            self.assertIn("sample private area", text)
+            self.assertIn("<private-store>/sample", text)
+
+    def test_private_source_missing_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.dict(os.environ, {bdm.PRIVATE_ENV: tmp}):
+                with self.assertRaises(bdm.DataMapError):
+                    bdm.main(["--private"])
+
+
+class PublicPlaceholderTest(unittest.TestCase):
+    def test_public_map_keeps_placeholder_and_no_private_source(self) -> None:
+        _, areas = bdm.load_areas()
+        ids = [area["id"] for area in areas]
+        self.assertIn("personal_private_map", ids)
+        public_text = bdm.OUT.read_text(encoding="utf-8")
+        self.assertIn("個人データ（非公開の地図で管理）", public_text)
 
 
 if __name__ == "__main__":
