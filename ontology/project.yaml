@@ -179,11 +179,11 @@ finance_map:
       lifecycle: legacy cross-repository publisher authority removal is open (issue 147)
       evidence: [data/ark-big-ideas/repository-coverage-catalog.json]
     - id: worldmonitor
-      repository: KAFKA2306/worldmonitor
+      repository: koala73/worldmonitor
       role: unclassified
       owner_status: in_progress_by_another_owner
-      lifecycle: "Item 439 で扱う"
-      evidence: []
+      lifecycle: "外部 clone。origin は github.com の koala73/worldmonitor（ローカル git の設定から確認）。KAFKA2306/worldmonitor は GitHub で 404（2026-12-27）。Item 439 の時点でローカル clone は origin/main と一致し、ローカル config は core.fileMode=false。判断は Item 439 で扱う"
+      evidence: ["ローカル clone の git remote（host と owner/repo のみ記録）", "GitHub koala73/worldmonitor は公開・非 archive（2026-12-27 確認）"]
     - id: personal-finance-repository
       repository: withheld_from_public_map
       role: personal
@@ -206,7 +206,7 @@ finance_map:
       role: unclassified
       visibility: public
       provides: ["Pages（dashboard）。配信のデータ本体は無い"]
-      lifecycle: "archived 2026-12-27（読み取り専用）。検査と週次研究は investor2 へ統合済み。Pages は残す"
+      lifecycle: "archived 2026-12-27（読み取り専用）。検査と週次研究は investor2 へ統合済み。Pages は残す。ローカル checkout は削除済み（Item 444）。固有データは `<private-store>` へ移し、フォルダごとに MANIFEST を置いた"
       evidence: ["GitHub API で archived true を確認（2026-12-27）"]
     - id: tokenized_assets
       repository: KAFKA2306/tokenized_assets
@@ -243,10 +243,10 @@ finance_map:
       lifecycle: "ローカル checkout は `<finance-root>` 直下"
       evidence: ["item 458 処分表（2026-12-27 版）"]
     - id: dexter-jp
-      repository: "不明（KAFKA2306 配下には無い。外部 clone）"
+      repository: "不明（GitHub の KAFKA2306/dexter-jp は 404。外部 clone の origin は未確認）"
       role: unclassified
-      lifecycle: "ローカル clone を縮小。個人性の高いファイル 2 件は `<private-store>` へ退避（一致確認済み）。remote の扱いは不明"
-      evidence: ["item 458 処分表（2026-12-27 版）"]
+      lifecycle: "ローカル checkout は削除済み（Item 444）。.env と chat 履歴は `<private-store>/dexter-jp` へ退避（2 件とも一致確認済み）。同フォルダに MANIFEST あり。同フォルダに git メタデータは無く、remote は不明"
+      evidence: ["item 458 処分表（2026-12-27 版）", "item 444（Done）", "`<private-store>/dexter-jp` の名前のみの確認（git メタデータ 0 件）"]
     - id: lorcana
       repository: "GitHub に無し（非 git）"
       role: unclassified
@@ -315,6 +315,21 @@ finance_map:
           - step: Item 593 の author 名の書換えを残りの repository に適用する
             status: pending
             evidence: 上の判断に依存する
+      - id: item444-local-checkouts
+        repository: "investor、dexter-jp、旧名 trahist の checkout、個人家計系 1 件（名称は記載しない）"
+        decision: ローカル checkout を削除し、固有データを `<private-store>` へ移す
+        basis: Item 444（Done）
+        parts:
+          - step: 固有データを `<private-store>` へ移し、フォルダごとに MANIFEST を置く
+            status: done
+            executed_on: "未記録"
+            evidence: "Item 444（Done）。dexter-jp の保管先に MANIFEST.txt があることを名前のみで確認"
+            used_in: "`<private-store>` の各フォルダ（MANIFEST 付き）"
+          - step: ローカル checkout を削除する
+            status: done
+            executed_on: "未記録"
+            evidence: "Item 444（Done）。investor、旧名 trahist、dexter-jp の名前の checkout が `<finance-root>` 直下に無いことを名前のみで確認"
+            used_in: "`<finance-root>` 直下"
   external_import_contracts:
     external_repository_artifact:
       registry_source: external_repository_artifact
@@ -878,7 +893,7 @@ data_map:
       rebuild: 不明（オーナー確認）
     - id: private_store
       title: 非公開の個人記録（保管領域）
-      location: {kind: private, logical: "<private-store>", note: "`<finance-root>` 直下の非 git 領域（約 3.8 MB）。現状のまま保持（オーナー判断）。旧原本 3 系統（docs 系、個人記録系、dashboard 系）は docs 領域へ移し、SHA-256 で一致を確認済み。内容は記載しない"}
+      location: {kind: private, logical: "<private-store>", note: "`<finance-root>` 直下の非 git 領域（約 3.8 MB）。現状のまま保持（オーナー判断）。旧原本 3 系統（docs 系、個人記録系、dashboard 系）は docs 領域へ移し、SHA-256 で一致を確認済み。Item 444 で移した固有データも、フォルダごとの MANIFEST 付きでここにある。内容は記載しない"}
       personal: true
       updater: [不明]
       update_path: 不明
@@ -893,36 +908,37 @@ data_map:
       schedule: null
       source: 不明
       rebuild: 不明
-      notes: "読み手は ts-agent/src/config/default.yaml（cacheMarketdataSqlite）と ts-agent/src/system/runtime_config.ts（marketdataSqlite）。cache root は環境変数 UQTL_CACHE_ROOT で変わる（既定は paths.cache）。既定の paths.cache が指す場所とこの配置の対応は未確認"
+      notes: "読み手は ts-agent/src/config/default.yaml（cacheMarketdataSqlite）と ts-agent/src/system/runtime_config.ts（marketdataSqlite）。writer は未発見。ts-agent/src/providers/cache_providers.ts の MarketdataDbCache は md_unified を読むだけで、作成や書込みの処理は無い。読み取りのみの検索（marketdata.sqlite、md_unified、UQTL_CACHE_ROOT、paths.cache）は、finance 直下の local repo 群と investor2 を対象に行った。cache root は環境変数 UQTL_CACHE_ROOT で変わり、プロセス環境では未設定（.env は読んでいない）。既定の paths.cache（ts-agent/src/config/default.yaml の絶対パス）はこの機に存在しないため、既定の解決先は `<finance-root>/logs/cache` ではない。この配置の経緯は未確認"
     - id: finance_logs
-      title: 実行ログ（finance 直下）
+      title: logs（finance 直下。ログファイルは無く、cache/ のみ）
       location: {kind: local, logical: "<finance-root>/logs", note: "リポジトリ外・非 git。約 151 KB"}
       updater: [不明]
       update_path: 不明
       schedule: null
       source: 不明
       rebuild: 不明
+      notes: "直下にログファイルは無く、ファイルは cache/marketdata.sqlite（143,360 バイト、最終更新 2026-02-23）だけ。ファイル名で検索した範囲（finance 直下の local repo 群と investor2 の ts-agent・scripts・.github・Taskfile.yml）では writer を見つけなかった。詳細は市場データのキャッシュの項"
     - id: finance_expense
-      title: expense（ローカルのみ）
-      location: {kind: local, logical: "<finance-root>/expense", note: "非 git。約 12 KB"}
+      title: expense（GitHub の KAFKA2306/expense、archived）
+      location: {kind: local, logical: "<finance-root>/expense", note: "clone は削除済み（Item 440）。残るのは .venv/ の残骸（bin と lib64。Windows の Python リンクが壊れていて削除できなかった）。非 git。Orca の登録は非表示"}
       updater: [不明]
-      update_path: 不明
+      update_path: "ローカルの clone は削除済み。未 commit の変更とデータはリポジトリ外に退避済み（SHA-256 で検証）"
       schedule: null
-      source: 不明
-      rebuild: 不明
-      notes: "処分は Item 440 で扱う"
+      source: "個人データ（家計の取引データ）。リポジトリ外の退避先にのみ存在し、内容は記載しない"
+      rebuild: "https://github.com/KAFKA2306/expense から clone し直す。個人データは退避先から戻す"
+      notes: "処分は Item 440（Done）。記録上の HEAD a3f6e60 は origin/main に含まれるとされるが、2026-12-27 の GitHub 確認では KAFKA2306/expense に main は無く（branch は develop のみ）、a3f6e60 も見つからなかった。clone 後にこの差を確認する"
     - id: finance_mitsui_competition
       title: mitsui-commodity-prediction-challenge（Kaggle の競技リポ、非 git）
-      location: {kind: local, logical: "<finance-root>/mitsui-commodity-prediction-challenge", note: "非 git。約 1.3 GB"}
+      location: {kind: local, logical: "<finance-root>/mitsui-commodity-prediction-challenge", note: "clone は削除済み（Item 441）。残るのは .venv/（約 1.3 GB）。再取得の費用が大きいため意図して残す。非 git"}
       updater: [不明]
-      update_path: 不明
+      update_path: "ローカルの clone は削除済み。未 commit の変更と .claude/ はリポジトリ外に退避済み（SHA-256 で検証）"
       schedule: null
       source: Kaggle の競技（処分表の記録による）
-      rebuild: 不明
-      notes: "処分は Item 441 で扱う"
+      rebuild: "KAFKA2306/mitsuikaggle（public）を clone し、HEAD db82900 に切り替える。uv sync は未確認。db82900 の直下に pyproject.toml と lockfile が無いため"
+      notes: "処分は Item 441（Done）。HEAD db82900 は KAFKA2306/mitsuikaggle の履歴に含まれる（SHA の一致による対応付け。2026-12-27 確認）。同リポジトリの main の現在の head は 8c0620d。lockfile 名は db82900 の直下に無いため確認できなかった"
     - id: backup_root
       title: 退避原本（finance の外の退避先）
-      location: {kind: local, logical: "<backup-root>", note: "どの repo の外にもある。worktree 退避（finance-dbt-host の feed JSON、無視ファイル一覧、SHA256SUMS）、2026-12-27 の snapshot 原本 3 件（SHA256SUMS 付き）、未 merge の tokenized 作業ブランチの退避（manifest 付き）、古い処分の控え"}
+      location: {kind: local, logical: "<backup-root>", note: "どの repo の外にもある。worktree 退避（finance-dbt-host の feed JSON、無視ファイル一覧、SHA256SUMS）、2026-12-27 の snapshot 原本 3 件（SHA256SUMS 付き）、未 merge の tokenized 作業ブランチの退避（manifest 付き）、古い処分の控え、Item 440・441 の未 commit の変更（mitsui は .claude/ を含む）"}
       updater: [不明]
       update_path: 不明
       schedule: null
@@ -988,4 +1004,4 @@ data_map:
       update_path: 不明
       schedule: null
       source: 不明
-      rebuild: 不明（オーナーの private copy）
+      rebuild: "secret 値は再生成できない。失われた場合は、各サービスのコンソールで各キーを再発行し、ファイルを作り直す"
