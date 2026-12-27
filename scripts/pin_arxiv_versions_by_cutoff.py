@@ -8,11 +8,10 @@ from pathlib import Path
 from typing import Any
 
 from pin_arxiv_versions import (
-    ROOT,
     canonical_json_bytes,
     fetch_specific_versions,
-    sha256_file,
     selected_candidates,
+    sha256_file,
 )
 
 SCHEMA_VERSION = "investor2.arxiv-version-pins-by-cutoff.v1"
@@ -60,10 +59,7 @@ def build_pin(
             }
         )
 
-    eligible = [
-        row for row in versions
-        if isinstance(row.get("updated"), str) and row["updated"] <= cutoff
-    ]
+    eligible = [row for row in versions if isinstance(row.get("updated"), str) and row["updated"] <= cutoff]
     selected = eligible[-1] if eligible else None
     status = "VERIFIED"
     reasons: list[str] = []
@@ -75,10 +71,11 @@ def build_pin(
         reasons.append("NO_VERSION_PUBLIC_BY_CUTOFF")
 
     first = next((row for row in versions if row["version"] == "v1"), None)
-    later = [] if selected is None else [
-        row["version"] for row in versions
-        if int(row["version"][1:]) > int(selected["version"][1:])
-    ]
+    later = (
+        []
+        if selected is None
+        else [row["version"] for row in versions if int(row["version"][1:]) > int(selected["version"][1:])]
+    )
     return {
         "arxiv_id": arxiv_id,
         "title": candidate.get("title"),
