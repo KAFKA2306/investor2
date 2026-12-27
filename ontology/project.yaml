@@ -164,10 +164,12 @@ finance_map:
     - id: space_launches
       repository: KAFKA2306/space_launches
       role: producer
+      visibility: public
       provides: [ARK Big Ideas space-launches domain JSON]
       wiring: ark_source_catalog
       renamed_from: KAFKA2306/trahist
       repository_id: 859536576
+      lifecycle: "history cleaned。日次収集は 05:20 JST。ローカル checkout は `<finance-root>` 直下。旧名 trahist 由来の退避分は `<private-store>` にある"
       evidence: [data/ark-big-ideas/source-catalog.json]
     - id: semiconductor-earnings-model
       repository: KAFKA2306/semiconductor-earnings-model
@@ -180,11 +182,13 @@ finance_map:
       repository: KAFKA2306/worldmonitor
       role: unclassified
       owner_status: in_progress_by_another_owner
+      lifecycle: "Item 439 で扱う"
       evidence: []
     - id: personal-finance-repository
       repository: withheld_from_public_map
       role: personal
       ingest: prohibited
+      lifecycle: "private。月次の締め（Item 46）で扱う。個人家計系の repository は名称を記載しない"
       evidence: []
     - id: kafstyler
       repository: KAFKA2306/kafstyler
@@ -194,9 +198,60 @@ finance_map:
       repository: KAFKA2306/know
       role: reference
       visibility: private
-      lifecycle: private since 2026-12-27; core_ontology and schema are marked unavailable in project
+      lifecycle: "private since 2026-12-27; core_ontology and schema are marked unavailable in project。history cleaned。ローカル checkout なし。公開ページからの文書リンク 5 件が切れている（扱いはオーナー判断）"
       provides: [causal-evidence ontology (private; not readable from this public repository)]
       evidence: [ontology/project.yaml]
+    - id: investor
+      repository: KAFKA2306/investor
+      role: unclassified
+      visibility: public
+      provides: ["Pages（dashboard）。配信のデータ本体は無い"]
+      lifecycle: "archived 2026-12-27（読み取り専用）。検査と週次研究は investor2 へ統合済み。Pages は残す"
+      evidence: ["GitHub API で archived true を確認（2026-12-27）"]
+    - id: tokenized_assets
+      repository: KAFKA2306/tokenized_assets
+      role: producer
+      visibility: public
+      provides: ["monthly JSONL archive（PR 14）", "api/v1（archive から再構築）"]
+      wiring: not_wired_to_host
+      lifecycle: "未 merge の作業ブランチは退避してから削除済み。ローカル checkout あり（場所は非公開記録）"
+      evidence: ["repository_dispositions.tokenized_assets", "external_import_contracts.external_repository_artifact.pending_wiring"]
+    - id: finBI
+      repository: KAFKA2306/finBI
+      role: unclassified
+      visibility: public
+      lifecycle: "archived 2026-12-25。statements は finAnalist の statements.html と重複するため移行なし"
+      evidence: ["GitHub API で archived true を確認（2026-12-27）"]
+    - id: nonfarmpayroll
+      repository: KAFKA2306/nonfarmpayroll
+      role: unclassified
+      visibility: public
+      renamed_from: KAFKA2306/payrollstats
+      lifecycle: "archived。旧名 payrollstats。最終 push 2026-11-15。ローカル mirror は削除済み。investor2 から参照なし"
+      evidence: ["GitHub API で archived true を確認（2026-12-27）"]
+    - id: nk225seasonality
+      repository: KAFKA2306/nk225seasonality
+      role: unclassified
+      visibility: public
+      lifecycle: "reuse check が終わるまで保持（判断待ち）。ローカル checkout なし"
+      evidence: ["item 458 処分表（2026-12-27 版）"]
+    - id: aschenbrenner
+      repository: KAFKA2306/aschenbrenner
+      role: unclassified
+      visibility: public
+      owner_status: "別の bot が保守。配置は bot の返信待ち"
+      lifecycle: "ローカル checkout は `<finance-root>` 直下"
+      evidence: ["item 458 処分表（2026-12-27 版）"]
+    - id: dexter-jp
+      repository: "不明（KAFKA2306 配下には無い。外部 clone）"
+      role: unclassified
+      lifecycle: "ローカル clone を縮小。個人性の高いファイル 2 件は `<private-store>` へ退避（一致確認済み）。remote の扱いは不明"
+      evidence: ["item 458 処分表（2026-12-27 版）"]
+    - id: lorcana
+      repository: "GitHub に無し（非 git）"
+      role: unclassified
+      lifecycle: "金融の外。処分表の判断は移動（実施の確認は未記録）"
+      evidence: ["item 458 処分表（2026-12-27 版）"]
   repository_dispositions:
     owner_answer: e7822
     owner_answer_date: "2026-12-27"
@@ -772,7 +827,7 @@ data_map:
       rebuild: 不明
     - id: advent_calendar_local
       title: Qiita Advent Calendar の記事一覧（ローカルのみ）
-      location: {kind: local, note: gitignore 済みのローカル作業コピーにのみ存在する}
+      location: {kind: local, path: "data/research/advent_calendar", note: "gitignore 済み。旧コピーは `<backup-root>` にある"}
       updater: [task analytics:advent-calendar]
       update_path: 手動の task で同期する
       schedule: null
@@ -821,3 +876,116 @@ data_map:
       schedule: null
       source: 不明
       rebuild: 不明（オーナー確認）
+    - id: private_store
+      title: 非公開の個人記録（保管領域）
+      location: {kind: private, logical: "<private-store>", note: "`<finance-root>` 直下の非 git 領域（約 3.8 MB）。現状のまま保持（オーナー判断）。旧原本 3 系統（docs 系、個人記録系、dashboard 系）は docs 領域へ移し、SHA-256 で一致を確認済み。内容は記載しない"}
+      personal: true
+      updater: [不明]
+      update_path: 不明
+      schedule: null
+      source: 不明
+      rebuild: 再構築不可（原本の保管）
+    - id: marketdata_cache
+      title: 市場データのキャッシュ（SQLite）
+      location: {kind: local, logical: "<finance-root>/logs/cache/marketdata.sqlite", note: "`<finance-root>` 直下、リポジトリ外・非 git。約 143 KB"}
+      updater: [不明]
+      update_path: 不明（書き込み元は未確認）
+      schedule: null
+      source: 不明
+      rebuild: 不明
+      notes: "読み手は ts-agent/src/config/default.yaml（cacheMarketdataSqlite）と ts-agent/src/system/runtime_config.ts（marketdataSqlite）。cache root は環境変数 UQTL_CACHE_ROOT で変わる（既定は paths.cache）。既定の paths.cache が指す場所とこの配置の対応は未確認"
+    - id: finance_logs
+      title: 実行ログ（finance 直下）
+      location: {kind: local, logical: "<finance-root>/logs", note: "リポジトリ外・非 git。約 151 KB"}
+      updater: [不明]
+      update_path: 不明
+      schedule: null
+      source: 不明
+      rebuild: 不明
+    - id: finance_expense
+      title: expense（ローカルのみ）
+      location: {kind: local, logical: "<finance-root>/expense", note: "非 git。約 12 KB"}
+      updater: [不明]
+      update_path: 不明
+      schedule: null
+      source: 不明
+      rebuild: 不明
+      notes: "処分は Item 440 で扱う"
+    - id: finance_mitsui_competition
+      title: mitsui-commodity-prediction-challenge（Kaggle の競技リポ、非 git）
+      location: {kind: local, logical: "<finance-root>/mitsui-commodity-prediction-challenge", note: "非 git。約 1.3 GB"}
+      updater: [不明]
+      update_path: 不明
+      schedule: null
+      source: Kaggle の競技（処分表の記録による）
+      rebuild: 不明
+      notes: "処分は Item 441 で扱う"
+    - id: backup_root
+      title: 退避原本（finance の外の退避先）
+      location: {kind: local, logical: "<backup-root>", note: "どの repo の外にもある。worktree 退避（finance-dbt-host の feed JSON、無視ファイル一覧、SHA256SUMS）、2026-12-27 の snapshot 原本 3 件（SHA256SUMS 付き）、未 merge の tokenized 作業ブランチの退避（manifest 付き）、古い処分の控え"}
+      updater: [不明]
+      update_path: 不明
+      schedule: null
+      source: 各退避元（各フォルダの記録を参照）
+      rebuild: 再構築不可（退避原本）
+      notes: "各フォルダの SHA256SUMS で検証する。manifest の内容は本 map に載せない"
+    - id: bench_edinet_dataset
+      title: EDINET-Bench データセット（cache/benchmarks）
+      location: {kind: local, path: "cache/benchmarks", note: "gitignore 済み（cache/）。約 113 MB"}
+      updater: ["task bench:edinet:download"]
+      update_path: "手動の task で取得する（Hugging Face の SakanaAI/EDINET-Bench）。読み手は src/io/edinet_bench.py と src/io/frozen_split.py"
+      schedule: null
+      source: "Hugging Face の SakanaAI/EDINET-Bench（dataset）"
+      rebuild: "task bench:edinet:download"
+    - id: bench_edinet_clone
+      title: EDINET-Bench の評価リポジトリ（docs/bench）
+      location: {kind: local, path: "docs/bench", note: "gitignore 済み。約 669 MB。中に .venv を含む"}
+      updater: ["task bench:edinet:clone"]
+      update_path: "手動の task で clone する。task bench:sakana:run はこの中で動く"
+      schedule: null
+      source: "GitHub の SakanaAI/EDINET-Bench（git clone）"
+      rebuild: "task bench:edinet:clone"
+    - id: dbt_build_artifacts
+      title: dbt の成果物（DuckDB と artifacts）
+      location: {kind: local, path: "dbt/investor2/target", note: "gitignore 済み。target は約 6.7 MB、同じ層の dbt/investor2/logs は約 2.8 MB"}
+      updater: ["task analytics:dbt"]
+      update_path: "task analytics:dbt で作る（CI の dbt-build も同じ task を実行する）"
+      schedule: null
+      source: "investor2 の dbt モデルと seeds（repo 内）"
+      rebuild: "task analytics:dbt"
+      notes: "dbt/investor2/logs も同じ task で作られる。直接 dbt build を実行する場合も --exclude tag:advent_calendar を付ける（CI と同じ）"
+    - id: venv_root
+      title: Python の仮想環境（.venv）
+      location: {kind: local, path: ".venv", note: "gitignore 済み。約 445 MB"}
+      updater: [manual]
+      update_path: 手動（uv sync）
+      schedule: null
+      source: "pyproject.toml と uv.lock（repo 内）"
+      rebuild: "uv sync --locked"
+      notes: "analytics 系の task は UV_PROJECT_ENVIRONMENT=.venv/dbt を使う。既定の .venv の作成元は CI では確認していない"
+    - id: node_modules_root
+      title: Node の依存（node_modules）
+      location: {kind: local, path: "node_modules", note: "gitignore 済み（repo 直下）"}
+      updater: [manual]
+      update_path: 手動（bun install）
+      schedule: null
+      source: "bun.lock（repo 直下）"
+      rebuild: "bun install --frozen-lockfile"
+      notes: "他の場所の依存は、その場所の lockfile で再構築する（bun.lock は bun、package-lock.json は npm）。作業時点で node_modules があるのは repo 直下のみ"
+    - id: tool_state
+      title: ツールの作業状態（.serena、.claude、.pytest_cache）
+      location: {kind: local, path: ".serena、.claude、.pytest_cache", note: "gitignore 済み"}
+      updater: [manual]
+      update_path: ツールが作る
+      schedule: null
+      source: ツールの作業状態
+      rebuild: ツールが再生成する
+    - id: env_file
+      title: ローカル設定（.env）
+      location: {kind: local, path: ".env", note: "gitignore 済み。存在のみ記録"}
+      personal: true
+      updater: [不明]
+      update_path: 不明
+      schedule: null
+      source: 不明
+      rebuild: 不明（オーナーの private copy）

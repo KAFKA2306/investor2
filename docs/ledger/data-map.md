@@ -32,12 +32,25 @@
 | データの地図（生成物） | repo: `docs/ledger/data-map.md` | `scripts/build_data_map.py` | ontology/project.yaml の data_map から生成する | 定時なし | ontology/project.yaml の data_map | `task ontology:map` |
 | 研究の結果（summary や manifest） | repo: `docs/research/results` | `scripts/alphazerobeta_empirical_run.py`、`scripts/verify_memenote_research.py` | 研究ごとの script を手動で実行する | 定時なし | 研究ごとに異なる（各 summary.json を参照） | 不明 |
 | 日次チャートの生成物 | repo: `generated/trump-daily-chart` | `scripts/daily_trump_chart.py` | 手動の script。定時の workflow はない | 定時なし | 不明 | 不明 |
-| Qiita Advent Calendar の記事一覧（ローカルのみ） | ローカルのみ（gitignore 済み） | `task analytics:advent-calendar` | 手動の task で同期する | 定時なし | Qiita Advent Calendar の公開 feed | `task analytics:advent-calendar` |
+| Qiita Advent Calendar の記事一覧（ローカルのみ） | ローカルのみ: `data/research/advent_calendar`（gitignore 済み。旧コピーは `<backup-root>` にある） | `task analytics:advent-calendar` | 手動の task で同期する | 定時なし | Qiita Advent Calendar の公開 feed | `task analytics:advent-calendar` |
 | Weekly Repository Research | repo: `.github/workflows/weekly-repo-research.yml` | `weekly-repo-research.yml` | 定時（土）と dispatch。出力先は不明 | 03:35 UTC（土曜） / 12:35 JST（土曜） | 不明（上流は未確認） | `gh workflow run weekly-repo-research.yml` |
 | J-Quants の Hugging Face 公開 | Hugging Face dataset（外部） | `jquants-hf-publish.yml` | 定時（平日）、push、dispatch。authorization が無いと fail-closed で止まる | 11:00 UTC（月〜金） / 20:00 JST（月〜金） | J-Quants API（jquants-api-client） | `gh workflow run jquants-hf-publish.yml` |
 | investor2 の Pages（evidence browser） | GitHub Pages（kafka2306.github.io/investor2） | `pages.yml` | push（main）、dispatch。定時はない | 定時なし | investor2 の commit 内容 | `gh workflow run pages.yml` |
 | investor の Pages（dashboard、archive 済み） | GitHub Pages（kafka2306.github.io/investor、investor は 2026-12-27 に archive 済み） | manual | investor の pages-dashboard.yml（push と dispatch。定時はない） | 定時なし | investor の committed logs（logs/daily、logs/unified）。両 manifest は空の配列 | 不明 |
-| オーナー保管の非公開データ | 非公開・オーナー保管 | 非公開 | 非公開 | 非公開 | 非公開 | 不明（オーナー確認） |
+| オーナー保管の非公開データ | 非公開・オーナー保管（非公開。オーナー管理。この repo の外） | 非公開 | 非公開 | 非公開 | 非公開 | 不明（オーナー確認） |
+| 非公開の個人記録（保管領域） | 非公開・オーナー保管: `<private-store>`（`<finance-root>` 直下の非 git 領域（約 3.8 MB）。現状のまま保持（オーナー判断）。旧原本 3 系統（docs 系、個人記録系、dashboard 系）は docs 領域へ移し、SHA-256 で一致を確認済み。内容は記載しない） | 非公開 | 非公開 | 非公開 | 非公開 | 再構築不可（原本の保管） |
+| 市場データのキャッシュ（SQLite） | ローカルのみ: `<finance-root>/logs/cache/marketdata.sqlite`（`<finance-root>` 直下、リポジトリ外・非 git。約 143 KB） | 不明 | 不明（書き込み元は未確認） | 定時なし | 不明 | 不明 |
+| 実行ログ（finance 直下） | ローカルのみ: `<finance-root>/logs`（リポジトリ外・非 git。約 151 KB） | 不明 | 不明 | 定時なし | 不明 | 不明 |
+| expense（ローカルのみ） | ローカルのみ: `<finance-root>/expense`（非 git。約 12 KB） | 不明 | 不明 | 定時なし | 不明 | 不明 |
+| mitsui-commodity-prediction-challenge（Kaggle の競技リポ、非 git） | ローカルのみ: `<finance-root>/mitsui-commodity-prediction-challenge`（非 git。約 1.3 GB） | 不明 | 不明 | 定時なし | Kaggle の競技（処分表の記録による） | 不明 |
+| 退避原本（finance の外の退避先） | ローカルのみ: `<backup-root>`（どの repo の外にもある。worktree 退避（finance-dbt-host の feed JSON、無視ファイル一覧、SHA256SUMS）、2026-12-27 の snapshot 原本 3 件（SHA256SUMS 付き）、未 merge の tokenized 作業ブランチの退避（manifest 付き）、古い処分の控え） | 不明 | 不明 | 定時なし | 各退避元（各フォルダの記録を参照） | `再構築不可（退避原本）` |
+| EDINET-Bench データセット（cache/benchmarks） | ローカルのみ: `cache/benchmarks`（gitignore 済み（cache/）。約 113 MB） | `task bench:edinet:download` | 手動の task で取得する（Hugging Face の SakanaAI/EDINET-Bench）。読み手は src/io/edinet_bench.py と src/io/frozen_split.py | 定時なし | Hugging Face の SakanaAI/EDINET-Bench（dataset） | `task bench:edinet:download` |
+| EDINET-Bench の評価リポジトリ（docs/bench） | ローカルのみ: `docs/bench`（gitignore 済み。約 669 MB。中に .venv を含む） | `task bench:edinet:clone` | 手動の task で clone する。task bench:sakana:run はこの中で動く | 定時なし | GitHub の SakanaAI/EDINET-Bench（git clone） | `task bench:edinet:clone` |
+| dbt の成果物（DuckDB と artifacts） | ローカルのみ: `dbt/investor2/target`（gitignore 済み。target は約 6.7 MB、同じ層の dbt/investor2/logs は約 2.8 MB） | `task analytics:dbt` | task analytics:dbt で作る（CI の dbt-build も同じ task を実行する） | 定時なし | investor2 の dbt モデルと seeds（repo 内） | `task analytics:dbt` |
+| Python の仮想環境（.venv） | ローカルのみ: `.venv`（gitignore 済み。約 445 MB） | manual | 手動（uv sync） | 定時なし | pyproject.toml と uv.lock（repo 内） | `uv sync --locked` |
+| Node の依存（node_modules） | ローカルのみ: `node_modules`（gitignore 済み（repo 直下）） | manual | 手動（bun install） | 定時なし | bun.lock（repo 直下） | `bun install --frozen-lockfile` |
+| ツールの作業状態（.serena、.claude、.pytest_cache） | ローカルのみ: `.serena、.claude、.pytest_cache`（gitignore 済み） | manual | ツールが作る | 定時なし | ツールの作業状態 | `ツールが再生成する` |
+| ローカル設定（.env） | ローカルのみ: `.env`（gitignore 済み。存在のみ記録） | 非公開 | 非公開 | 非公開 | 非公開 | 不明（オーナーの private copy） |
 
 ## 補足
 
@@ -46,3 +59,10 @@
 - 市場データ（EDINET、GDELT、Alpha Vantage など）: input-ledger-integrity.yml が検査する
 - Qiita Advent Calendar の記事一覧（ローカルのみ）: 内容は本 map に含めない
 - J-Quants の Hugging Face 公開: 公開の実績は不明
+- 市場データのキャッシュ（SQLite）: 読み手は ts-agent/src/config/default.yaml（cacheMarketdataSqlite）と ts-agent/src/system/runtime_config.ts（marketdataSqlite）。cache root は環境変数 UQTL_CACHE_ROOT で変わる（既定は paths.cache）。既定の paths.cache が指す場所とこの配置の対応は未確認
+- expense（ローカルのみ）: 処分は Item 440 で扱う
+- mitsui-commodity-prediction-challenge（Kaggle の競技リポ、非 git）: 処分は Item 441 で扱う
+- 退避原本（finance の外の退避先）: 各フォルダの SHA256SUMS で検証する。manifest の内容は本 map に載せない
+- dbt の成果物（DuckDB と artifacts）: dbt/investor2/logs も同じ task で作られる。直接 dbt build を実行する場合も --exclude tag:advent_calendar を付ける（CI と同じ）
+- Python の仮想環境（.venv）: analytics 系の task は UV_PROJECT_ENVIRONMENT=.venv/dbt を使う。既定の .venv の作成元は CI では確認していない
+- Node の依存（node_modules）: 他の場所の依存は、その場所の lockfile で再構築する（bun.lock は bun、package-lock.json は npm）。作業時点で node_modules があるのは repo 直下のみ
