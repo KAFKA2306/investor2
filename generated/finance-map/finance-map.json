@@ -115,6 +115,19 @@
       },
       {
         "absorbs": [],
+        "consumers": [],
+        "depends_on": [
+          "source:canonical.uranium_pris_archive"
+        ],
+        "grain": "artifact_path",
+        "layer": "staging",
+        "name": "stg_uranium__pris_archive",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Types the pinned IAEA PRIS reactor JSONL archive into one row per artifact with its archive month from the source folder, and keeps the raw JSON content as text without parsing it."
+      },
+      {
+        "absorbs": [],
         "consumers": [
           "advent_calendar_articles"
         ],
@@ -829,6 +842,20 @@
       ],
       "source_kind": "api",
       "status": "registered_without_data"
+    },
+    "uranium_pris_archive": {
+      "catalog": "data/archives/uranium-pris",
+      "failure_mode": "fail-closed",
+      "registry_fragment": "data/input_ledger/source_registry.d/uranium_pris_archive.json",
+      "registry_source": "uranium_pris_archive",
+      "required_provenance": [
+        "source_repository",
+        "source_commit_sha",
+        "source_path",
+        "captured_at"
+      ],
+      "source_kind": "api",
+      "status": "archived_22_artifacts_in_monthly_jsonl"
     }
   },
   "repositories": [

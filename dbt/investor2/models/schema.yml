@@ -366,6 +366,22 @@ models:
         data_tests: [not_null]
       - name: record_count
         data_tests: [not_null]
+  - name: stg_uranium__pris_archive
+    columns:
+      - name: artifact_path
+        data_tests: [not_null, unique]
+      - name: artifact_sha256
+        data_tests: [not_null]
+      - name: source_path
+        data_tests: [not_null]
+      - name: source_sha
+        data_tests: [not_null]
+      - name: captured_at
+        data_tests: [not_null]
+      - name: archive_month
+        data_tests: [not_null]
+      - name: record_count
+        data_tests: [not_null]
   - name: stg_econalert__bls_archive
     columns:
       - name: artifact_path
