@@ -1453,9 +1453,9 @@ repo_disposition:
     - id: 3
       text: "本人の旧名の作者（21 リポ）と、yt3 の旧アドレス入りのコミットメッセージ（11 件）は、公開のまま残す（記録する）。"
     - id: 4
-      text: "noreply でない別のアドレス（29 種、16 リポ）は、自分のものだけ消す。どれが自分のものかは未決（オーナーの指定待ち）。"
+      text: "noreply でない別のアドレス（29 種、16 リポ）は、今は消さない（残す。オーナーの回答 e8838）。"
     - id: 5
-      text: "Item 593 の「yt3 の作者名は 0 件」の記録は再現しない（原因は未確定）。"
+      text: "Item 593 の「yt3 の作者名は 0 件」の記録は再現しない（原因は未確定）。確認中（読み取りの確認を別に実施）。"
   notes:
     - "表 A は 32 行、表 B は 20 行、表 C は 3 行（計 55 行）。行の内容は処分表の事実を、決定 1〜5 と 2026-12-28 の GitHub の状態で更新した。"
     - "「使用先」の「未使用」は、使われていないと確認できたものだけに使う。確認できないものは「不明」とする。"
@@ -1499,11 +1499,11 @@ repo_disposition:
       name: "finBI"
       prior_role: "財務の statements（finAnalist と重複）"
       disposition: "アーカイブ"
-      done: "archive（2026-12-25）。移行はしない。"
+      done: "archive（2026-12-25）。移行はしない。作者名は Item 593 でログイン名へ書き換え済み（一時的にアーカイブを解除して書き換え、再アーカイブ済み。既定ブランチへ 2026-12-27 に push、2026-12-28 の再確認で 0 件）。"
       evidence: ["e5830", "e7711"]
       usage: "使用先: finAnalist の statements.html（統計ビューの入口、処分表の記録）。investor2 の ontology に名前の参照 1 件（参照内容は未確認）。"
-      state: "公開・archived（既定 main、open PR 0）。"
-      remaining: "Item 593 の旧アドレス 2 件の記録は、再走査（既定ブランチ 0 件）と食い違う（確認点）。履歴の書き換えは未実施（Item 593 で保留）。"
+      state: "公開・archived（既定 main、open PR 0）。2026-12-28 に gh で確認。"
+      remaining: "Item 593 の旧アドレス 2 件の記録は食い違う（確認点）。Item 593 の記録と 2026-12-28 の再走査（0 件）が一致しない。原因は未確定。"
     - id: personal-finance-repository-a
       table: A
       name: "個人家計系の repository（名称は記載しない）"
@@ -1543,7 +1543,7 @@ repo_disposition:
       evidence: ["e7822", "e7825", "e7832"]
       usage: "使用先: investor2 の ARK repository-coverage（docs/ledger/ark-big-ideas/repository-coverage.md、scripts/build_ark_repository_coverage.py、data/input_ledger/snapshot_catalog.ndjson）に名前あり。"
       state: "公開・archived（既定 main、open PR 0）。"
-      remaining: "Item 593 の旧アドレス 28 件の記録は、再走査（既定ブランチ 0 件）と食い違う（確認点）。作者名の書き換えの記録は見当たらない（確認点）。"
+      remaining: "Item 593 の旧アドレス 28 件の記録は食い違う（確認点）。Item 593 の記録と 2026-12-28 の再走査（0 件）が一致しない。原因は未確定。作者名の書き換えの記録は見当たらない（確認点）。"
     - id: know
       table: A
       name: "know"
@@ -1553,7 +1553,7 @@ repo_disposition:
       evidence: ["e7764", "e7796", "e7822", "e7837", "e8825"]
       usage: "使用先: investor2 の README.md と ontology/project.yaml（参照不可と明記）。実行時の参照は 0 件（e7837）。"
       state: "非公開（PRIVATE、未アーカイブ、既定 main、open PR 0）。"
-      remaining: "GitHub の PR 参照に書き出しを含む commit 2 件が残る（扱いは未決、確認点 9）。他リポの文書リンク 5 件が切れている（直すかは未決、e7837）。決定 4 の別のアドレス 3 種（未決）。"
+      remaining: "GitHub の PR 参照に書き出しを含む commit 2 件が残る（扱いは未決、確認点 9）。他リポの文書リンク 5 件が切れている（直すかは未決、e7837）。決定 4: 残す（e8838）。3 種。"
     - id: nonfarmpayroll
       table: A
       name: "nonfarmpayroll（旧名 payrollstats）"
@@ -1583,7 +1583,7 @@ repo_disposition:
       evidence: ["e7765", "e7781", "e8523", "e8600", "e8825"]
       usage: "使用先: investor2 の ontology/project.yaml と generated/finance-map（3 件）。実行時の参照は未確認。"
       state: "公開・未アーカイブ（既定 main、open PR 0）。"
-      remaining: "再利用の確認が済むまで残す（GitHub 側の archive はしない）。決定 3 の旧名の作者は公開のまま残す。決定 4 の別のアドレス 1 種（未決）。"
+      remaining: "再利用の確認が済むまで残す（GitHub 側の archive はしない）。決定 3 の旧名の作者は公開のまま残す。決定 4: 残す（e8838）。1 種。"
     - id: econalert
       table: A
       name: "econalert"
@@ -1663,7 +1663,7 @@ repo_disposition:
       evidence: ["e5834", "e8825"]
       usage: "不明（investor2 からの参照は 0 件。別の個人家計系 repository 側の参照は未確認）。"
       state: "非公開（PRIVATE、未アーカイブ、既定 main、open PR 0）。"
-      remaining: "個人データの有無は未確認（処分表の確認点）。境界の一本化は Item 46 の後（e5834）。決定 4 の別のアドレス 1 種（未決）。"
+      remaining: "個人データの有無は未確認（処分表の確認点）。境界の一本化は Item 46 の後（e5834）。決定 4: 残す（e8838）。1 種。"
     - id: dexter-jp
       table: A
       name: "dexter-jp（GitHub: edinetdb/dexter-jp。KAFKA2306 のリポではない）"
@@ -1794,7 +1794,7 @@ repo_disposition:
       evidence: ["e8523", "e8553", "e8825"]
       usage: "該当なし（履歴の書き換えのみ）"
       state: "公開・未アーカイブ（既定 main、open PR 0）。"
-      remaining: "決定 3: 旧名の作者と、旧アドレス入りのコミットメッセージ 11 件は公開のまま残す。決定 5: Item 593 の「作者名 0 件」の記録は再現しない（原因未確定）。決定 4: 別のアドレス 4 種（未決）。非既定ブランチ 731 件と refs/pull/* 898 件に旧アドレスが残る（残す）。"
+      remaining: "決定 3: 旧名の作者と、旧アドレス入りのコミットメッセージ 11 件は公開のまま残す。決定 5: Item 593 の「作者名 0 件」の記録は再現しない（原因未確定）。確認中（読み取りの確認を別に実施）。決定 4: 残す（e8838）。4 種。非既定ブランチ 731 件と refs/pull/* 898 件に旧アドレスが残る（残す）。"
     - id: yt4
       table: B
       name: "yt4"
@@ -1814,7 +1814,7 @@ repo_disposition:
       evidence: ["e8523", "e8602", "e8825"]
       usage: "該当なし（履歴の書き換えのみ）"
       state: "公開・未アーカイブ（既定 main、open PR 0）。"
-      remaining: "決定 3 の旧名の作者は公開のまま残す。決定 4 の別のアドレス 2 種（未決）。非既定ブランチ 106 件と refs/pull/* 106 件に旧アドレスが残る（残す）。"
+      remaining: "決定 3 の旧名の作者は公開のまま残す。決定 4: 残す（e8838）。2 種。非既定ブランチ 106 件と refs/pull/* 106 件に旧アドレスが残る（残す）。"
     - id: 2511youtuber
       table: B
       name: "2511youtuber"
@@ -1824,7 +1824,7 @@ repo_disposition:
       evidence: ["e8523", "e8602", "e8626", "e8825"]
       usage: "該当なし（履歴の書き換えのみ）"
       state: "公開・未アーカイブ（既定 main、open PR 0）。"
-      remaining: "決定 3 の旧名の作者は公開のまま残す。決定 4 の別のアドレス 1 種（未決）。非既定ブランチ 60 件と refs/pull/* 60 件に旧アドレスが残る（残す）。"
+      remaining: "決定 3 の旧名の作者は公開のまま残す。決定 4: 残す（e8838）。1 種。非既定ブランチ 60 件と refs/pull/* 60 件に旧アドレスが残る（残す）。"
     - id: marvelousdesigner
       table: B
       name: "marvelousdesigner"
@@ -1834,7 +1834,7 @@ repo_disposition:
       evidence: ["e8523", "e8602", "e8825"]
       usage: "該当なし（履歴の書き換えのみ）"
       state: "公開・未アーカイブ（既定 main、open PR 0）。"
-      remaining: "決定 3 の旧名の作者は公開のまま残す。決定 4 の別のアドレス 1 種（未決）。非既定ブランチ 54 件と refs/pull/* 54 件に旧アドレスが残る（残す）。"
+      remaining: "決定 3 の旧名の作者は公開のまま残す。決定 4: 残す（e8838）。1 種。非既定ブランチ 54 件と refs/pull/* 54 件に旧アドレスが残る（残す）。"
     - id: bodogenomikata2
       table: B
       name: "bodogenomikata2"
@@ -1864,7 +1864,7 @@ repo_disposition:
       evidence: ["e8523", "e8553", "e8602", "e8624", "e8825"]
       usage: "該当なし（履歴の書き換えのみ）"
       state: "公開・未アーカイブ（既定 main、open PR 2）。"
-      remaining: "決定 3 の旧名の作者は公開のまま残す。決定 4 の別のアドレス 3 種（未決）。開いている PR 2 件（#610、#586）は閉じられていない。非既定ブランチ 2 件と refs/pull/* 2 件に旧アドレスが残る（残す）。"
+      remaining: "決定 3 の旧名の作者は公開のまま残す。決定 4: 残す（e8838）。3 種。開いている PR 2 件（#610、#586）は閉じられていない。非既定ブランチ 2 件と refs/pull/* 2 件に旧アドレスが残る（残す）。"
     - id: mj
       table: B
       name: "mj"
@@ -1874,7 +1874,7 @@ repo_disposition:
       evidence: ["e8523", "e8602", "e8825"]
       usage: "該当なし（履歴の書き換えのみ）"
       state: "公開・未アーカイブ（既定 main、open PR 0）。"
-      remaining: "決定 3 の旧名の作者は公開のまま残す。決定 4 の別のアドレス 2 種（未決）。非既定ブランチ 10 件と refs/pull/* 10 件に旧アドレスが残る（残す）。"
+      remaining: "決定 3 の旧名の作者は公開のまま残す。決定 4: 残す（e8838）。2 種。非既定ブランチ 10 件と refs/pull/* 10 件に旧アドレスが残る（残す）。"
     - id: summer
       table: B
       name: "summer"
@@ -1894,7 +1894,7 @@ repo_disposition:
       evidence: ["e8523", "e8602", "e8825"]
       usage: "該当なし（履歴の書き換えのみ）"
       state: "公開・未アーカイブ（既定 main、open PR 0）。"
-      remaining: "決定 3 の旧名の作者は公開のまま残す。決定 4 の別のアドレス 3 種（未決）。refs/pull/* 8 件に旧アドレスが残る（残す）。"
+      remaining: "決定 3 の旧名の作者は公開のまま残す。決定 4: 残す（e8838）。3 種。refs/pull/* 8 件に旧アドレスが残る（残す）。"
     - id: blendshapedeformer
       table: B
       name: "blendshapedeformer"
@@ -1914,7 +1914,7 @@ repo_disposition:
       evidence: ["e8523", "e8602", "e8825"]
       usage: "該当なし（履歴の書き換えのみ）"
       state: "公開・未アーカイブ（既定 main、open PR 0）。"
-      remaining: "決定 3 の旧名の作者は公開のまま残す。決定 4 の別のアドレス 1 種（未決）。非既定ブランチ 4 件と refs/pull/* 4 件に旧アドレスが残る（残す）。"
+      remaining: "決定 3 の旧名の作者は公開のまま残す。決定 4: 残す（e8838）。1 種。非既定ブランチ 4 件と refs/pull/* 4 件に旧アドレスが残る（残す）。"
     - id: dancer
       table: B
       name: "dancer"
@@ -1934,7 +1934,7 @@ repo_disposition:
       evidence: ["e8590", "e8597", "e8626", "e8648", "e8825"]
       usage: "該当なし（履歴の書き換えのみ）"
       state: "公開・未アーカイブ（既定 main、open PR 1: #649）。"
-      remaining: "新しい head で CI 2 件が失敗（本番 API の HTTP 500、Vercel の設定の取得失敗）。原因は未確定（Issue #671、オーナーの確認待ち、e8660）。決定 3 の旧名の作者は公開のまま残す。決定 4 の別のアドレス 2 種（未決）。非既定ブランチ 1 件と refs/pull/* 1 件に旧アドレスが残る（残す）。"
+      remaining: "新しい head で CI 2 件が失敗（本番 API の HTTP 500、Vercel の設定の取得失敗）。原因は未確定（Issue #671、オーナーの確認待ち、e8660）。決定 3 の旧名の作者は公開のまま残す。決定 4: 残す（e8838）。2 種。非既定ブランチ 1 件と refs/pull/* 1 件に旧アドレスが残る（残す）。"
     - id: vlogrs
       table: B
       name: "vlogrs"
@@ -1944,7 +1944,7 @@ repo_disposition:
       evidence: ["e8553", "e8581", "e8608", "e8611"]
       usage: "該当なし（履歴の書き換えのみ）"
       state: "公開・archived（既定 main、open PR 0）。"
-      remaining: "決定 3 の旧名の作者は公開のまま残す。決定 4 の別のアドレス 2 種（未決）。非既定ブランチ 3 件と refs/pull/* 3 件に旧アドレスが残る（残す）。Rust CI の cancelled の原因は未確定（e8611）。作業用のミラー（repo の外）は未削除。"
+      remaining: "決定 3 の旧名の作者は公開のまま残す。決定 4: 残す（e8838）。2 種。非既定ブランチ 3 件と refs/pull/* 3 件に旧アドレスが残る（残す）。Rust CI の cancelled の原因は未確定（e8611）。作業用のミラー（repo の外）は未削除。"
     - id: boothitemmanager
       table: B
       name: "boothitemmanager"
@@ -1954,7 +1954,7 @@ repo_disposition:
       evidence: ["e8614", "e8795", "e8825"]
       usage: "不明（使用先は未確認）。"
       state: "非公開（PRIVATE、未アーカイブ、既定 main、open PR 0）。"
-      remaining: "押し直し（旧アドレスの書き換え）は保留（決定 1）。履歴に旧アドレスが残る。決定 3 の旧名の作者（記録）。決定 4 の別のアドレス 1 種（未決）。"
+      remaining: "押し直し（旧アドレスの書き換え）は保留（決定 1）。履歴に旧アドレスが残る。決定 3 の旧名の作者（記録）。決定 4: 残す（e8838）。1 種。"
     - id: AutoPhotogrammetry
       table: B
       name: "AutoPhotogrammetry"
@@ -1964,27 +1964,27 @@ repo_disposition:
       evidence: ["e8693", "e8795", "e8825"]
       usage: "不明（使用先は未確認）。"
       state: "非公開（PRIVATE、未アーカイブ、既定 main、open PR 0）。"
-      remaining: "押し直し（旧アドレスの書き換え）は保留（決定 1）。履歴に旧アドレスが残る。決定 3 の旧名の作者（記録）。決定 4 の別のアドレス 1 種（未決）。"
+      remaining: "押し直し（旧アドレスの書き換え）は保留（決定 1）。履歴に旧アドレスが残る。決定 3 の旧名の作者（記録）。決定 4: 残す（e8838）。1 種。"
     - id: KaihenFactory
       table: B
       name: "KaihenFactory"
       prior_role: "記録なし（Unity 系）"
       disposition: "判断待ち"
-      done: "履歴の書き換えは未実施。"
+      done: "作者名は Item 593 でログイン名へ書き換え済み（既定ブランチ、2026-12-27 に push、2026-12-28 の再確認で 0 件）。"
       evidence: ["e7711", "e8553"]
       usage: "該当なし（履歴の書き換えのみ）"
-      state: "公開・未アーカイブ（既定 main、open PR 0）。"
-      remaining: "作者名の扱いは Item 593 で保留。Item 593 の旧アドレス 16 件の記録は、再走査（既定ブランチ 0 件）と食い違う（確認点）。決定 4 の別のアドレス 1 種（未決）。"
+      state: "公開・未アーカイブ（既定 main、open PR 0）。候補タグ candidate-<run ID>-1 は Item 593 のオーナーの回答（削除する）により削除済み（2026-12-28 に remote で確認）。"
+      remaining: "Item 593 の旧アドレス 16 件の記録は食い違う（確認点）。Item 593 の記録と 2026-12-28 の再走査（0 件）が一致しない。原因は未確定。決定 4: 残す（e8838）。1 種。"
     - id: VRPhotoJourney
       table: B
       name: "VRPhotoJourney"
       prior_role: "記録なし"
       disposition: "判断待ち"
-      done: "履歴の書き換えは未実施。"
+      done: "作者名は Item 593 でログイン名へ書き換え済み（一時的にアーカイブを解除して書き換え、再アーカイブ済み。既定ブランチ、2026-12-27 に push、2026-12-28 の再確認で 0 件）。"
       evidence: ["e7711", "e8553"]
       usage: "該当なし（履歴の書き換えのみ）"
-      state: "公開・archived（既定 master、open PR 0）。"
-      remaining: "作者名の扱いは Item 593 で保留。Item 593 の旧アドレス 4 件の記録は、再走査（0 件）と食い違う（確認点）。"
+      state: "公開・archived（既定 master、open PR 0）。2026-12-28 に gh で確認。"
+      remaining: "Item 593 の旧アドレス 4 件の記録は食い違う（確認点）。Item 593 の記録と 2026-12-28 の再走査（0 件）が一致しない。原因は未確定。"
     # ----- 表 C: 作業フォルダと派生データ -----
     - id: investor2-unregistered-worktrees
       table: C
