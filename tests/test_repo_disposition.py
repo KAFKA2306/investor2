@@ -4,6 +4,7 @@ import copy
 import sys
 import unittest
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -11,11 +12,11 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import build_repo_disposition as brd  # noqa: E402
 
 
-def _section() -> dict:
+def _section() -> dict[str, Any]:
     return copy.deepcopy(brd.load_section())
 
 
-def _row(**overrides) -> dict:
+def _row(**overrides: Any) -> dict[str, Any]:
     row = {
         "id": "sample",
         "table": "A",
@@ -44,7 +45,7 @@ class RealSchemaTest(unittest.TestCase):
 
 
 class ValidationTest(unittest.TestCase):
-    def _mini(self, *rows: dict, expected: int | None = None) -> dict:
+    def _mini(self, *rows: dict[str, Any], expected: int | None = None) -> dict[str, Any]:
         n = len(rows) if expected is None else expected
         return {
             "dispositions": ["残す", "履歴の書き換えのみ"],
