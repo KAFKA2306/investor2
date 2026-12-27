@@ -214,7 +214,7 @@ finance_map:
       visibility: public
       provides: ["monthly JSONL archive（PR 14）", "api/v1（archive から再構築）"]
       wiring: not_wired_to_host
-      lifecycle: "未 merge の作業ブランチは退避してから削除済み。ローカルの作業フォルダ（場所は非公開記録）は空で、.git は無い（2026-12-27 確認）。空フォルダは削除せず残す"
+      lifecycle: "未 merge の作業ブランチは退避してから削除済み。ローカル checkout あり（場所は非公開記録）。git の作業ツリーは clean、HEAD は main の dea0022b（ローカルの origin/main と一致。取得は行っていない、2026-12-27 確認）。別に空の作業フォルダ（場所は非公開記録）があり、.git は無い。空フォルダは削除せず残す"
       evidence: ["repository_dispositions.tokenized_assets", "external_import_contracts.external_repository_artifact.pending_wiring"]
     - id: finBI
       repository: KAFKA2306/finBI
