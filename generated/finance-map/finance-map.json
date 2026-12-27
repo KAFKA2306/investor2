@@ -63,6 +63,19 @@
       },
       {
         "absorbs": [],
+        "consumers": [],
+        "depends_on": [
+          "source:canonical.electricity_eia_archive"
+        ],
+        "grain": "artifact_path",
+        "layer": "staging",
+        "name": "stg_electricity__eia_archive",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Types the pinned EIA electricity monthly JSONL archive into one row per artifact with its UTC archive month, and keeps the raw JSON content as text without parsing it."
+      },
+      {
+        "absorbs": [],
         "consumers": [
           "advent_calendar_articles"
         ],
@@ -689,6 +702,20 @@
       ],
       "source_kind": "api",
       "status": "archived_24_artifacts"
+    },
+    "electricity_eia_archive": {
+      "catalog": "data/archives/electricity-eia",
+      "failure_mode": "fail-closed",
+      "registry_fragment": "data/input_ledger/source_registry.d/electricity_eia_archive.json",
+      "registry_source": "electricity_eia_archive",
+      "required_provenance": [
+        "source_repository",
+        "source_commit_sha",
+        "source_path",
+        "captured_at"
+      ],
+      "source_kind": "api",
+      "status": "archived_131_artifacts_in_monthly_jsonl"
     },
     "external_repository_artifact": {
       "catalog": "data/input_ledger/snapshot_catalog.ndjson",

@@ -1,0 +1,848 @@
+{
+  "schema_version": "investor2.input-source-registry.v1",
+  "sources": {
+    "electricity_eia_archive": {
+      "enabled": true,
+      "adapter": "pinned_repository_artifact_archive",
+      "primary_source": "EIA electricity files in KAFKA2306/Electricity data/electricity/official, read through the GitHub API at one pinned commit",
+      "source_repository": "KAFKA2306/Electricity",
+      "source_commit_sha": "640757600f34b7e04c36549d38ee031cc06179f5",
+      "source_scope": "data/electricity/official/eia-electricity-<16 hex>.json",
+      "file_count": 131,
+      "archive_directory": "data/archives/electricity-eia",
+      "archive_jsonl_files": [
+        {
+          "path": "data/archives/electricity-eia/2026-08.jsonl",
+          "month": "2026-08",
+          "record_count": 16,
+          "sha256": "505a4e9dfea0dc5d7add279b832da55f4a6bee2be7ffbf7754c536ac6a69241e"
+        },
+        {
+          "path": "data/archives/electricity-eia/2026-09.jsonl",
+          "month": "2026-09",
+          "record_count": 31,
+          "sha256": "445b80dfa488fe08d52f82f5d141d1a1f3ee3c0245e7097e842a2d56d18b4957"
+        },
+        {
+          "path": "data/archives/electricity-eia/2026-10.jsonl",
+          "month": "2026-10",
+          "record_count": 29,
+          "sha256": "1817478d29905dbd4a441df7f66d0577294ae11380040a1e6b5e6e278fe1fa8a"
+        },
+        {
+          "path": "data/archives/electricity-eia/2026-11.jsonl",
+          "month": "2026-11",
+          "record_count": 29,
+          "sha256": "6453b1663979dcd2d8fa55af14d71064a3fce2464baa0195a71dc8144b099a33"
+        },
+        {
+          "path": "data/archives/electricity-eia/2026-12.jsonl",
+          "month": "2026-12",
+          "record_count": 26,
+          "sha256": "848f71110e4a899a175686ad4ff461b0ac44d7ee871f9f8baf4bb3dc0c7feb38"
+        }
+      ],
+      "archive_record_count": 131,
+      "artifacts": [
+        {
+          "source_path": "data/electricity/official/eia-electricity-103fabecb3a5944c.json",
+          "artifact_sha256": "7c02df2ee600252e7b91c4b9ae96ddabe1ce15d7eea71e4859483c304dc7ac1f",
+          "record_count": 1,
+          "archive_month": "2026-08"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-13444d79c0aeb224.json",
+          "artifact_sha256": "ca788f80e72fde3ee2f81b5f0bc62c587c8ebbc20386b3abb993682c0559f626",
+          "record_count": 1,
+          "archive_month": "2026-08"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-19e11f87d7e0bdbe.json",
+          "artifact_sha256": "2e40649a4638f497cf200ecec822388899ff4db5a94a1479f2e87c2c4e0c6c92",
+          "record_count": 1,
+          "archive_month": "2026-08"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-1d416b33a7e39781.json",
+          "artifact_sha256": "ef7779455590187009709c753a62fa7852aa87060c8241d4120a0264e59cfd36",
+          "record_count": 1,
+          "archive_month": "2026-08"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-2397026e9ba272b0.json",
+          "artifact_sha256": "4b32c0798793b670dcff795d5d79b50a437c763c927ca23e699ce98f66357c99",
+          "record_count": 1,
+          "archive_month": "2026-08"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-320250786c50bcf3.json",
+          "artifact_sha256": "78facc7f3f30769b02e7af2bd38f41b11279841b74efbb0ebce1ce8e9d54363b",
+          "record_count": 1,
+          "archive_month": "2026-08"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-34ead56c352a7f5b.json",
+          "artifact_sha256": "5055e42395184eb58b28cf005a00cb7277e28d86c3e06ff363838e4580545d14",
+          "record_count": 1,
+          "archive_month": "2026-08"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-4c8c9206fc38b05c.json",
+          "artifact_sha256": "8b9d092a52f23022e7e343c18a140de6aac01f507ec243e4b5a0a40cb93b4bee",
+          "record_count": 1,
+          "archive_month": "2026-08"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-595555ffd2135cbb.json",
+          "artifact_sha256": "1f65c250d3ba4bad6c62e76f5bae6a4ef9ec12acd7f5132b7dc4d62bf0a9db31",
+          "record_count": 1,
+          "archive_month": "2026-08"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-7123be0da53c8756.json",
+          "artifact_sha256": "1910513686cb8b047a237e22b02ec325da3e1798092cb8000bab5ec5338138a8",
+          "record_count": 1,
+          "archive_month": "2026-08"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-8d8b9586a7ccdfcc.json",
+          "artifact_sha256": "6aa0bfcfcbde1e5f0df5a04c3e2c8205520a7ae3a7468d8323db0df776e0f3fd",
+          "record_count": 1,
+          "archive_month": "2026-08"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-af60c5ccc13708b9.json",
+          "artifact_sha256": "9b2b9002614314d2ad6ab3ced1c8fc0e22a7dd9a929beff7dd701adddaf1a9aa",
+          "record_count": 1,
+          "archive_month": "2026-08"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-b00a48beb00ea479.json",
+          "artifact_sha256": "beea98efdc983f46f40ce0856f654c276159dbae2f6e76ce8106417cf947ef13",
+          "record_count": 1,
+          "archive_month": "2026-08"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-b676f076567e2dab.json",
+          "artifact_sha256": "44d9ca1d835a2434514f7d604a5ef0499038bd695a898013f8d8fd93c176b801",
+          "record_count": 1,
+          "archive_month": "2026-08"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-d68e424582587f8d.json",
+          "artifact_sha256": "48faaf3633418f4714a4fa3270ca4b6fa3e9b2d9cffd20ab896e19927e696528",
+          "record_count": 1,
+          "archive_month": "2026-08"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-f04ad1ab1a3a9379.json",
+          "artifact_sha256": "8843694e8fcbd967348ed5c0a8f2c987c061f3d6dfcefb7c4ec98ac5b23c3d83",
+          "record_count": 1,
+          "archive_month": "2026-08"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-004b8704a678a665.json",
+          "artifact_sha256": "779788783477d7333f31f1cfc5f41bd526976c252e841790878a162752918d4f",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-076db6c7f3ea5e26.json",
+          "artifact_sha256": "c570ed762c4dd51570a31d7cbbe83d0a59a8a32b35e5cddbc5af549c627090dc",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-2541bef116351ffb.json",
+          "artifact_sha256": "dba4a72801b06e23b976e1a2b356563bb5fd4e22ab2f1d89af5360bd4df94b57",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-2f6eb560bbf2e978.json",
+          "artifact_sha256": "c56ab361654d2a8f8dc608bf001e6931c47ee719f3a2d31f83d4046500f506b8",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-2f8c89912ada2ca2.json",
+          "artifact_sha256": "8eb2a12be1a40ca25bbdf96cbd22ff623919cafd9294f488bd502c037cda35b0",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-3f37998bdcc9c1dc.json",
+          "artifact_sha256": "b76263aa4414bac63b2e41fb419120dc39eea7928290dc66e331f6084ebc2571",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-491588cbf816fa02.json",
+          "artifact_sha256": "cea794b461c7a997860c05fc431831481bce974a8e74bd485b705685d7b80ff5",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-4f24b151ed8700df.json",
+          "artifact_sha256": "030c5cc9624f6c25756e206bbea7ecaec5d16eee243eb924fb95ff3d26a99527",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-50d9b4c360e8cecc.json",
+          "artifact_sha256": "47d1efe44f749ff5e13fa0f3b37bd28f9ffcd2576ae07fa93486371bd6e2c91e",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-63e5622090b7e800.json",
+          "artifact_sha256": "80ed0bcadddc91dd6b0c56d9149d4bfb77f8bb4508abbb40359092c0c9b20a2a",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-744c0eb19525a3b0.json",
+          "artifact_sha256": "8cf14ef0f6f5d98ae3737abc2eeabc75f66926e95a5e4aee59e5121e95d1b773",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-801dc33330cf5cec.json",
+          "artifact_sha256": "01174f038fc8e68c096618b3b0a9b37f105a428c9025e5b55876ab2dae4b836a",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-9d5558f1da80c439.json",
+          "artifact_sha256": "bf45249c5f14db06acbfa1f935e1580a8144f5f37326bbc1d5eb9cb943ebe838",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-a0444125f9dfd1dc.json",
+          "artifact_sha256": "bc64b73161de5a946fbc4b0ad4a30e8a683fed55fb717df6e0714912a533ce35",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-aaf753a4590dcb50.json",
+          "artifact_sha256": "ae94469166e6f7ffb12f1b682bb0f2893e49be36eafe081f39e290a9d8be2957",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-aea17f55ef8263ab.json",
+          "artifact_sha256": "32b9bb8ddec263a7f4f6d608afb128239bc6b1c0eb25d82c38a5e3d5d05ba64a",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-b228eb0f34d15fbe.json",
+          "artifact_sha256": "ed58ef0cd992dcd4396265b68777e3a9fc5736a01d16b8ac5770af5b76aafed9",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-b417ea56e2459659.json",
+          "artifact_sha256": "4f8ec653f6997692cf85f47f1f3b3cbfe0523d76be6891a8c250a2b8870af93e",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-c2724f869eeb4f10.json",
+          "artifact_sha256": "dc40aad4899707304bb5593f03ba63e2e74420d643b1c4f3454077f06963cd17",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-c7419b66f666a3ad.json",
+          "artifact_sha256": "36c5eda0f19bff1a84d349bb0f980839495c7014b451306f3448c77cf5d6c997",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-c7e1faa2b9d4e250.json",
+          "artifact_sha256": "9fb65a3c83b41764998aed5375bc068212f4df87438470f07afab5b9c0b17baa",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-d3452d52e6d6c42d.json",
+          "artifact_sha256": "132f63a9b10700306adcb8772aeb241dede86261dcd5413bdc36ff6a3391b9d4",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-d37a278b45235c8d.json",
+          "artifact_sha256": "5bf0a5a658d8a2a6b29ef85777120118c5b0defd9ef1108e6261f5ddb28ad55e",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-d80aa7dc2366c6a4.json",
+          "artifact_sha256": "42349fef5dc439cfbaab1b9c81b9cd386099e1c77d55f0eb37725a321272773b",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-e55b4b176ff7c0c0.json",
+          "artifact_sha256": "8f7b10a3ef5ae5374b8eb4acc6b281f738752a656dc6c7f33581fa5030b9328a",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-ea2d34f7a850471f.json",
+          "artifact_sha256": "1c44bee8bd4162c8115cfc49d1d843a3a89ae0e5411d83a9356b8dac1286a210",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-eb3637252d015454.json",
+          "artifact_sha256": "a8b867857e0f065129359b50cf46043896495c3bfa4cb51b643d4787561a4e2a",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-eed535f81b023ecb.json",
+          "artifact_sha256": "ed86bf279db3d234286a176a8032d4fcb45f6a8605831de0b1d8afe786d910c8",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-f039f262af843595.json",
+          "artifact_sha256": "df2cd11e4c2a3944f2c266076bced39427f3f63058efec25ec538007d21c2316",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-f1f793613db0bbd8.json",
+          "artifact_sha256": "366448026a6be24cc65f0c55e2449b3f2488775b55e08f9dca1728b16abde331",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-fd9bb455279e9655.json",
+          "artifact_sha256": "91b569ac6a7d94d6a8c6e9c9df130ddd1f89d40ff49c22f8b6041443c69c6f7c",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-03f34ddff6c6a9f6.json",
+          "artifact_sha256": "2bef233136dfa53516f2120e76c6920776fc4a5462ee38b94f8b0ed54688702a",
+          "record_count": 1,
+          "archive_month": "2026-10"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-09cd9811bb0cc5c4.json",
+          "artifact_sha256": "94146a63ee0cc6ae40fe2827adc87334737c1bc4dff4353dee3795d66fa28015",
+          "record_count": 1,
+          "archive_month": "2026-10"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-29ed55281bb620bb.json",
+          "artifact_sha256": "181bb4358ac14d2cdff9a6e58e26b07a0e219e4792571ef2d1f8d7da869abb93",
+          "record_count": 1,
+          "archive_month": "2026-10"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-2b8d917a23a3b2f8.json",
+          "artifact_sha256": "8b23c10bc56877e2f37abe289ec79f063d48722171c920d9c12dea4e85dc48b6",
+          "record_count": 1,
+          "archive_month": "2026-10"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-34064e676b053584.json",
+          "artifact_sha256": "a626779cac4d670f1c9bb3b9cf418e1a845c0b167687716d185d4cdbe99701a4",
+          "record_count": 1,
+          "archive_month": "2026-10"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-3823c6b0f83c9c31.json",
+          "artifact_sha256": "0e0367ee7955bd1ebf161bd08e9dd9144b6e64cca9f32d15bada9a53d631800f",
+          "record_count": 1,
+          "archive_month": "2026-10"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-388fa99fd8ebcde9.json",
+          "artifact_sha256": "e00da8211867e8af131a0003cc681826ce1e814953e1973e63639803cac409a8",
+          "record_count": 1,
+          "archive_month": "2026-10"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-3a861d7e2f734f92.json",
+          "artifact_sha256": "d0d6dd7946a06081d434905109f65a56fc052dd6e6657d2e06c9331b2e71579d",
+          "record_count": 1,
+          "archive_month": "2026-10"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-49ea54a890b79732.json",
+          "artifact_sha256": "af299539f1ebcfbd3d11d1b4f0bbe97e5a33e90f59bb289cb9bff20dbd1f7152",
+          "record_count": 1,
+          "archive_month": "2026-10"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-57dc3740c66b6fee.json",
+          "artifact_sha256": "e3982a93d890a16e9fa8c67a426e077caa63bd3a8f8027ca1a4acdbfe63afebd",
+          "record_count": 1,
+          "archive_month": "2026-10"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-5a041416e4dd8d86.json",
+          "artifact_sha256": "ee9e268dd3e37c6bfad77ef8d20e9087f4d9ff106f4e12f5df2c4d9d158f0936",
+          "record_count": 1,
+          "archive_month": "2026-10"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-5d5c1c7b6719f908.json",
+          "artifact_sha256": "f409fa7a5cb3160e2fe04c9bff472c65053a14d1b5d68e1ad42afdfde34a8600",
+          "record_count": 1,
+          "archive_month": "2026-10"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-60d80073e69d5546.json",
+          "artifact_sha256": "acee2eacec4a44025c05d3b6139e893d9b2309babd60d52351c67b807c055020",
+          "record_count": 1,
+          "archive_month": "2026-10"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-6d32439b069a771c.json",
+          "artifact_sha256": "37a54edea1605df166e2dd1ec0e44155b682c4acdc23ee4c58b75a787bdb76d0",
+          "record_count": 1,
+          "archive_month": "2026-10"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-88ef5f87e5d22e5c.json",
+          "artifact_sha256": "2440a411c993ea5992a5afef2d647ff6c45e72a44cb1ebd91cb308ee05988788",
+          "record_count": 1,
+          "archive_month": "2026-10"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-8b3e7e11604e0103.json",
+          "artifact_sha256": "300716022f3d850cc238656041d0ee9f26f94e13e8ecae26440090be909a7bec",
+          "record_count": 1,
+          "archive_month": "2026-10"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-8fa3e672a78c9d53.json",
+          "artifact_sha256": "43782a39a11753d31c1532f428fe391d419c0d310cf85518ade9a7e30006d938",
+          "record_count": 1,
+          "archive_month": "2026-10"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-937f045eee035031.json",
+          "artifact_sha256": "89f983a61b3eef71174640605a0255c67db952330f67f045c14722e93333da10",
+          "record_count": 1,
+          "archive_month": "2026-10"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-a476ff2788470a59.json",
+          "artifact_sha256": "3cc7c6df311232c9c6e669e11a9752914ffa08702c00e3e18fbadd983a4c3901",
+          "record_count": 1,
+          "archive_month": "2026-10"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-a5437d47a4aa946a.json",
+          "artifact_sha256": "155dc06a85948f6d280284c6e30d098ab2cee360e50bcba02e39eed730197955",
+          "record_count": 1,
+          "archive_month": "2026-10"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-ae209f33d332557b.json",
+          "artifact_sha256": "5bd26fb78d4d0fa6ce431bf42a35e547079cd07ddac9a5386b82b01662ffa362",
+          "record_count": 1,
+          "archive_month": "2026-10"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-e55fd03c36c0e6ed.json",
+          "artifact_sha256": "8b97ad2f72b8f0a2c3d4b71fd8f05f0616f0db66cf3ba908de804bf07d98e686",
+          "record_count": 1,
+          "archive_month": "2026-10"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-e5c11edce9b9b604.json",
+          "artifact_sha256": "a1c2d57f69b4d9d1cf56bcf5a01427b06ee86147bde3fc25c2e0048c67f62d78",
+          "record_count": 1,
+          "archive_month": "2026-10"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-e7795abb75fee3f3.json",
+          "artifact_sha256": "1ba48f39fde67e0b85c1960e1f11588128474c98c11f487746e199aba061f2e8",
+          "record_count": 1,
+          "archive_month": "2026-10"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-e97b65ad6b8cae4e.json",
+          "artifact_sha256": "c80d2d5ad7ef2a9f9058be951d3d6bbcf9f2ef4b1c9771713bf9a82e2d010770",
+          "record_count": 1,
+          "archive_month": "2026-10"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-f8fbee26097deca8.json",
+          "artifact_sha256": "b6fcd69edb31abbb04a497d0745935ee33ddb090e49dd69bb9168d01ef650e27",
+          "record_count": 1,
+          "archive_month": "2026-10"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-feae18ad0c28b5a5.json",
+          "artifact_sha256": "1062059964549f33e505011ebb7360221256d8c1a85e9a811c9e5bb5a4c03ddb",
+          "record_count": 1,
+          "archive_month": "2026-10"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-fefffbb66000b558.json",
+          "artifact_sha256": "5886e4c70bb9308dc703be01cb35f4f4fbc4687f85c9d48da8dd4e63115ea2d9",
+          "record_count": 1,
+          "archive_month": "2026-10"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-ffebd4682a3f33a4.json",
+          "artifact_sha256": "2796f40fbb0ce6fce9606103e125943a888cb037b9eda8498c5cc139b78a9d5d",
+          "record_count": 1,
+          "archive_month": "2026-10"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-0687b0488e060251.json",
+          "artifact_sha256": "6b5d867ea518aa0457ce110d6797074394f956887c1a710b1685e542ad052596",
+          "record_count": 1,
+          "archive_month": "2026-11"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-1262e49786868529.json",
+          "artifact_sha256": "942448626422465ec194c0417e84b6795049b6e81b7ffae4e7288dace83f5b55",
+          "record_count": 1,
+          "archive_month": "2026-11"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-13716887f8b0b2e5.json",
+          "artifact_sha256": "442e5c74a5df1f26a6a9c17d5ddfae1dd746af4fc9a4173d46f425eb43787d91",
+          "record_count": 1,
+          "archive_month": "2026-11"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-2760a346efa0ce7e.json",
+          "artifact_sha256": "d5f79d74c4b75912e942e902cdd44d79e986d3371e62b7935f638188b9c02709",
+          "record_count": 1,
+          "archive_month": "2026-11"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-294f8a4fb8f2728b.json",
+          "artifact_sha256": "d2d7fd831d2fbe971647b174b2eabf4f98cef0750b33279d282dca04adf6ddbc",
+          "record_count": 1,
+          "archive_month": "2026-11"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-36bb5e73ea6187ab.json",
+          "artifact_sha256": "754f2e4bfef2b2986bcf8761b6f1818784bb6585d2fa8fc1909f48eadee25426",
+          "record_count": 1,
+          "archive_month": "2026-11"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-3f935fb21d244712.json",
+          "artifact_sha256": "ce783f0a1a085724daa6918edb85b7d0d8c1adfecf56de71a4e0b61e6aa3b39f",
+          "record_count": 1,
+          "archive_month": "2026-11"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-521bece1607d82e6.json",
+          "artifact_sha256": "2ea6126bff24bf2e9b7af3802096c1b1c06cd66da3f84416faa5e0e9c20ee35a",
+          "record_count": 1,
+          "archive_month": "2026-11"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-52d4a08ed8bbc219.json",
+          "artifact_sha256": "6f83f111f1970dcf4e913d071983691d5a90b2b804622e8861ed54e75027b7bc",
+          "record_count": 1,
+          "archive_month": "2026-11"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-630b0f4a5ee0498f.json",
+          "artifact_sha256": "9b65161dc6a7ac5c4d790bc2b065878ebe7135aa126dc4e86149b2a2a85efc0b",
+          "record_count": 1,
+          "archive_month": "2026-11"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-6a2f4069d1ce3738.json",
+          "artifact_sha256": "c2c99a92a2833b176ed7a9d8d0ee19be301cdc8e7b07c467f8bc3c1bb43570fa",
+          "record_count": 1,
+          "archive_month": "2026-11"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-748099e57dc4ff98.json",
+          "artifact_sha256": "7d38e19cefbe4a3b78b3c45bf52a2c7ee005dfbd0b2a89b9d1aeb4ca9b8ec731",
+          "record_count": 1,
+          "archive_month": "2026-11"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-7719e3842210fd04.json",
+          "artifact_sha256": "06cf6aac4685f03da7802bf262ae07167696c78518caee098afd9838a46bd7c0",
+          "record_count": 1,
+          "archive_month": "2026-11"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-92e27b989eb17aae.json",
+          "artifact_sha256": "a86b155cc9a72f7acf45310eee6803ff0308bdd189a1d3beb36f3e84664d9b46",
+          "record_count": 1,
+          "archive_month": "2026-11"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-95414a3b7c54ebaf.json",
+          "artifact_sha256": "88f24260cf9514c6bc8a0ebf281cc915fd99cd7e428c59248562fc460746aa94",
+          "record_count": 1,
+          "archive_month": "2026-11"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-9a0ef7cd6ff86f72.json",
+          "artifact_sha256": "9f6c1a0a234b8a15823d26e0d81c3bc8d711a99439a020fd60a36c4a5372bdf9",
+          "record_count": 1,
+          "archive_month": "2026-11"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-9c894ac1789b5967.json",
+          "artifact_sha256": "655472c4696aa6fedc60c9bee136f2bb847870dd9acfa02045035dc9ddfa8ce6",
+          "record_count": 1,
+          "archive_month": "2026-11"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-9f00b42fcc94c5c9.json",
+          "artifact_sha256": "bbfe7bda361a25e6e67818b7389a94c94586d7f25260e858677b3998709c5f25",
+          "record_count": 1,
+          "archive_month": "2026-11"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-a7ee9b22e9141346.json",
+          "artifact_sha256": "df335c89ad0f9686de66521245a5ebfaf6986de925e056c1dbdba2c68f047f6c",
+          "record_count": 1,
+          "archive_month": "2026-11"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-af52ad77556babd7.json",
+          "artifact_sha256": "981a236e6e7ebcfc4e15f45c123b4624d313eb55d7c67c58ff0d563360c4deea",
+          "record_count": 1,
+          "archive_month": "2026-11"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-c5b6eceaa62319c9.json",
+          "artifact_sha256": "272f28a984aab3090f68986435e291a16fd25ee700da4a0d917b8d6adadaa7a0",
+          "record_count": 1,
+          "archive_month": "2026-11"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-c9a46fcdbbbbfd37.json",
+          "artifact_sha256": "3db066fbbba8a73369594b8c294964a43d82612abe2286a198426feac4fca8c9",
+          "record_count": 1,
+          "archive_month": "2026-11"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-cf63a9e9a323ca54.json",
+          "artifact_sha256": "d82fb24530e97966c2bd9acde3997589f9b79d55572753b87da8684e73f41b10",
+          "record_count": 1,
+          "archive_month": "2026-11"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-d59dbeb99174e9ab.json",
+          "artifact_sha256": "868a563a4f3e1685eb3463cfd384db79f71ea40971437c4b6d7fc3381622f95b",
+          "record_count": 1,
+          "archive_month": "2026-11"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-ed418428091ce05d.json",
+          "artifact_sha256": "ea5dacb65dbc655781fac5f0acffeeb6b6908dd0a6ef316a91f8fc7cf6d74611",
+          "record_count": 1,
+          "archive_month": "2026-11"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-f13423bd9686c7fe.json",
+          "artifact_sha256": "b4a1e5f3f214f102729b906746ae6e8dd2d0c25298a12a2e1c11e6d31d5fbeb7",
+          "record_count": 1,
+          "archive_month": "2026-11"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-f796eead90ed4059.json",
+          "artifact_sha256": "b4b70d6cdf4dd970a593807efc88faf462cb91f866bac8b2698163fbf513725c",
+          "record_count": 1,
+          "archive_month": "2026-11"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-f9ad04327288d7ab.json",
+          "artifact_sha256": "309e47ede794486e920f615040d936b367dfd5f30ba939d54a9be21a4b6cae1a",
+          "record_count": 1,
+          "archive_month": "2026-11"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-fdbae99692de3fcf.json",
+          "artifact_sha256": "f6ab0d2259e34478c81b134a1885398ee4a6a8deca17faf63a0d32a883e1fe0c",
+          "record_count": 1,
+          "archive_month": "2026-11"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-15e767be14c7281f.json",
+          "artifact_sha256": "e2b8aa6a943da42f5c7061130265c78a43f97fd15f514c7a849a1c22f9fb8322",
+          "record_count": 1,
+          "archive_month": "2026-12"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-25529ed10935ca6e.json",
+          "artifact_sha256": "1ba7517ebced0348fe25e75b3ac3d5fa96d618dca2c0a890d471e8a08ae14cf5",
+          "record_count": 1,
+          "archive_month": "2026-12"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-29736e8126bb2894.json",
+          "artifact_sha256": "a28436a8359d535fc1f673c817e108d1f456e42e5c2122a66677bdcd0a53be99",
+          "record_count": 1,
+          "archive_month": "2026-12"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-3c6439412344a585.json",
+          "artifact_sha256": "79808ff23fafe81ebd79d2e85500e0afee17f619caf3805c25551a13191e66e6",
+          "record_count": 1,
+          "archive_month": "2026-12"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-3f97cf5cff6e44f9.json",
+          "artifact_sha256": "f73291e02672d91a5943d260e5623aa3d95ad874025404e5b6944970eff5701f",
+          "record_count": 1,
+          "archive_month": "2026-12"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-44109d40b8d91b3e.json",
+          "artifact_sha256": "119d1dd5d4249391f5db61d66d110936d8cfb7b629232a9987bad9e8347cc3bf",
+          "record_count": 1,
+          "archive_month": "2026-12"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-46295bf3ea033e99.json",
+          "artifact_sha256": "d89f7c901760417b1c0df65f15959ee7f70ca9f1bdb7892648298839491a4da6",
+          "record_count": 1,
+          "archive_month": "2026-12"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-50ae1b3cb5f17f6e.json",
+          "artifact_sha256": "ad50842804c950ace67e9ed711d2d9e105f297127926c0e577593b53cf271f84",
+          "record_count": 1,
+          "archive_month": "2026-12"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-556ce80713053932.json",
+          "artifact_sha256": "920841209a56330488e0c490758119d4bc91b5f63b251482c230f756bdae100f",
+          "record_count": 1,
+          "archive_month": "2026-12"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-5761f703d5680fc6.json",
+          "artifact_sha256": "0c9d993e1e44ada91c2c24becede0317fc5e867a108d2f224747371562933a4b",
+          "record_count": 1,
+          "archive_month": "2026-12"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-620258e750ed8ee5.json",
+          "artifact_sha256": "3c5ed2e7242a8fb931455a942b9fd145d80b220ff3f402ec4c96eca102a10bd0",
+          "record_count": 1,
+          "archive_month": "2026-12"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-622f2ad0a24de626.json",
+          "artifact_sha256": "79c58941b2221fbe02c1f79ebddf8db5fc404e200c2dcca489cb2159e4a8f831",
+          "record_count": 1,
+          "archive_month": "2026-12"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-661db4e1127d228b.json",
+          "artifact_sha256": "ae31387a161c033e9f679a200ca4d727277f128e7a68254ddc3e1fe77a60e012",
+          "record_count": 1,
+          "archive_month": "2026-12"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-7752d8a87b785c26.json",
+          "artifact_sha256": "4a4112112d106ce863db7d09ee35afa9b4e9db019589cc18d39033534254dd75",
+          "record_count": 1,
+          "archive_month": "2026-12"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-8ec018174680cae7.json",
+          "artifact_sha256": "e93e7e2e6c7c89ea35479444e512aecd32085ae23e866441818a39ac05baa994",
+          "record_count": 1,
+          "archive_month": "2026-12"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-9baaaaab1d487fcf.json",
+          "artifact_sha256": "de97ac55754dbe7ce5ca7e6d98dd3533d588ba26064eacf075879a2fe310701d",
+          "record_count": 1,
+          "archive_month": "2026-12"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-9c2dedf450545301.json",
+          "artifact_sha256": "3b08b9b6055ee44acdde39dade28369cd482bc1905296dbaa5b7d23326451a01",
+          "record_count": 1,
+          "archive_month": "2026-12"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-a3eb8699d84ca1b5.json",
+          "artifact_sha256": "ce344b092c9ade6e8de745e5683cd5880600a127db40c5e69a2e6b6a534fb3ff",
+          "record_count": 1,
+          "archive_month": "2026-12"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-acbcd30b9df277b7.json",
+          "artifact_sha256": "ac56ede263f7adf3fdea73cf9e5c28f3bfe0c5ca243d69d5d07f0401530318ee",
+          "record_count": 1,
+          "archive_month": "2026-12"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-b0b0cfdadda42bf8.json",
+          "artifact_sha256": "acd83552f3024e71e7064ec2671ffc9c96fc8d6606d67eacc2bc30ee19f575a0",
+          "record_count": 1,
+          "archive_month": "2026-12"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-beb6b4d7eca7865a.json",
+          "artifact_sha256": "87a4b7bbf5f15913a3d123ecb04cf53cdc75dfa63286530cf3dc1f3284e6ffc7",
+          "record_count": 1,
+          "archive_month": "2026-12"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-ccc876102b17e3eb.json",
+          "artifact_sha256": "da5b8f965e5bbe8da109fd88c8d0178fd3d867715de72217dbfb2a84ae53e1a0",
+          "record_count": 1,
+          "archive_month": "2026-12"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-d08c96a694fac670.json",
+          "artifact_sha256": "5ca836cd0e8c187ac3df5ee6fb87fd64851311e0bab91b8d5db87ed8b1cc3bfc",
+          "record_count": 1,
+          "archive_month": "2026-12"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-d8021e555abe5a48.json",
+          "artifact_sha256": "910b9f26883c44f41bc4d4c19652c4249191a3d7a4013f434ebbc33a9f0246e7",
+          "record_count": 1,
+          "archive_month": "2026-12"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-d920d0193f5f7054.json",
+          "artifact_sha256": "28f5ec8a0059574171d3577a98a7dc93f9c27b3aaaec71c9a5f00b20d5c61c3c",
+          "record_count": 1,
+          "archive_month": "2026-12"
+        },
+        {
+          "source_path": "data/electricity/official/eia-electricity-df752cc7cb23a3b7.json",
+          "artifact_sha256": "b91d7196c97ad7dcd09883eaeacd64b09c396f400c5b565777b1c1fc8b793694",
+          "record_count": 1,
+          "archive_month": "2026-12"
+        }
+      ],
+      "month_rule": "archive month is the UTC year-month of each file's own retrieved_at",
+      "snapshot_required_provenance": [
+        "source_repository",
+        "source_commit_sha",
+        "source_path",
+        "captured_at"
+      ],
+      "revision_pinning_rule": "Pinned to one commit SHA. A new producer commit is a new pinned entry; accepted records are never overwritten.",
+      "retry_policy": "Fail closed on API errors, git blob id mismatch, invalid UTF-8 JSON, a non-UTC or missing retrieved_at, or a file count other than 131.",
+      "rate_limit_policy": "Fetch the pinned raw contents once per run; do not refetch unchanged commits.",
+      "schema_expectations": "Each record is a verbatim EIA JSON file identified by source_path and artifact_sha256; schema_version differs between files and is kept as-is.",
+      "failure_mode": "fail-closed"
+    }
+  }
+}

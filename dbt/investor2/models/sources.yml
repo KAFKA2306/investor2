@@ -46,6 +46,33 @@ sources:
           - name: reuse_key
             data_type: varchar
             data_tests: [not_null]
+      - name: electricity_eia_archive
+        description: Pinned monthly JSONL archive of 131 EIA electricity files from KAFKA2306/Electricity at one commit SHA (data/archives/electricity-eia, one file per UTC month of retrieved_at). Record count per month is checked by tests/electricity_eia_archive_month_counts.sql. Content is not read here.
+        config:
+          external_location: "read_ndjson('data/archives/electricity-eia/*.jsonl', columns = {'artifact_path': 'VARCHAR', 'artifact_sha256': 'VARCHAR', 'captured_at': 'VARCHAR', 'content_utf8': 'VARCHAR', 'record_count': 'BIGINT', 'source_path': 'VARCHAR', 'source_repo': 'VARCHAR', 'source_sha': 'VARCHAR'})"
+          formatter: template
+        columns:
+          - name: artifact_path
+            data_type: varchar
+            data_tests: [not_null, unique]
+          - name: artifact_sha256
+            data_type: varchar
+            data_tests: [not_null]
+          - name: record_count
+            data_type: bigint
+            data_tests: [not_null]
+          - name: source_repo
+            data_type: varchar
+            data_tests: [not_null]
+          - name: source_path
+            data_type: varchar
+            data_tests: [not_null, unique]
+          - name: source_sha
+            data_type: varchar
+            data_tests: [not_null]
+          - name: captured_at
+            data_type: varchar
+            data_tests: [not_null]
       - name: econalert_bls_archive
         description: Pinned monthly JSONL archive of 24 BLS files from KAFKA2306/econalert at one commit SHA (data/archives/econalert-bls). Row count is checked by tests/econalert_bls_archive_row_count.sql. Content is not read here.
         config:
