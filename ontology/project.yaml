@@ -5,8 +5,8 @@ project:
   pages: https://kafka2306.github.io/investor2/
   version: 0.2.0
   updated: 2026-08-13
-  core_ontology: https://raw.githubusercontent.com/KAFKA2306/know/main/ontology/causal-evidence-core.yaml
-  schema: https://raw.githubusercontent.com/KAFKA2306/know/main/ontology/project.schema.json
+  core_ontology: "参照不可: KAFKA2306/know は 2026-12-27 に非公開化したため、公開の raw URL は無い"
+  schema: "参照不可: KAFKA2306/know は 2026-12-27 に非公開化したため、公開の raw URL は無い"
 
 purpose:
   problem: Govern financial forecasting, measurable alpha hypotheses, external data captures, and human investment decisions through a reproducible research cycle that prevents in-sample discovery and hindsight narratives from being presented as validated evidence.
@@ -193,7 +193,9 @@ finance_map:
     - id: know
       repository: KAFKA2306/know
       role: reference
-      provides: [causal-evidence ontology referenced by project.core_ontology]
+      visibility: private
+      lifecycle: private since 2026-12-27; core_ontology and schema are marked unavailable in project
+      provides: [causal-evidence ontology (private; not readable from this public repository)]
       evidence: [ontology/project.yaml]
   repository_dispositions:
     owner_answer: e7822
@@ -209,10 +211,11 @@ finance_map:
             executed_on: "2026-12-27"
             evidence: GitHub API で private と visibility private を確認
             used_in: KAFKA2306/know の repository 可視性
-          - step: 非公開化後に、このファイルと README.md が参照する know の raw URL（core_ontology と schema）の扱いを決める
-            status: pending
-            evidence: 2026-12-27 時点で両 raw URL は匿名で 404 を返す
-            owner: オーナー判断（参照先の変更か、参照の削除か）
+          - step: know の raw URL（project.core_ontology、project.schema、README.md の Ontology 節）を参照不可と明記する
+            status: done
+            executed_on: "2026-12-27"
+            evidence: 両 raw URL は匿名で 404 を返していた。ビルド・CI・テストは know を読まないことを grep で確認（scripts、tests、.github、Taskfile.yml に参照なし）。参照を消さず「参照不可」と明記した
+            used_in: ontology/project.yaml の project.core_ontology と project.schema、README.md の Ontology 節、generated/finance-map
           - step: Pages の確認
             status: pending
             owner: coordinator が別途確認する

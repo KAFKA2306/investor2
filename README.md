@@ -123,5 +123,5 @@ task dashboard:dev      # ローカルでダッシュボードを開く
 
 ## Ontology
 
-- [Shared causal-evidence core](https://raw.githubusercontent.com/KAFKA2306/know/main/ontology/causal-evidence-core.yaml)
+- Shared causal-evidence core: KAFKA2306/know は 2026-12-27 に非公開化したため参照不可（公開の raw URL は無い）
 - [Project ontology manifest](ontology/project.yaml)
