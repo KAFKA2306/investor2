@@ -8,7 +8,10 @@ on:
       - "docs/research/data/**"
       - "scripts/audit_input_ledger.py"
       - "scripts/snapshot_store.py"
+      - "scripts/econalert_bls_archive.py"
       - "tests/test_snapshot_store.py"
+      - "tests/test_econalert_bls_archive.py"
+      - "data/archives/econalert-bls/**"
       - "docs/ledger/specs/external_snapshot_store.md"
       - ".github/workflows/input-ledger-integrity.yml"
   push:
@@ -19,7 +22,10 @@ on:
       - "docs/research/data/**"
       - "scripts/audit_input_ledger.py"
       - "scripts/snapshot_store.py"
+      - "scripts/econalert_bls_archive.py"
       - "tests/test_snapshot_store.py"
+      - "tests/test_econalert_bls_archive.py"
+      - "data/archives/econalert-bls/**"
       - "docs/ledger/specs/external_snapshot_store.md"
       - ".github/workflows/input-ledger-integrity.yml"
 
@@ -37,7 +43,7 @@ jobs:
       - name: Install focused test dependency
         run: python -m pip install --disable-pip-version-check pytest
       - name: Prove fail-closed input contracts
-        run: python -m pytest -q tests/test_snapshot_store.py
+        run: python -m pytest -q tests/test_snapshot_store.py tests/test_econalert_bls_archive.py
       - name: Deterministic external-input audit
         run: python scripts/audit_input_ledger.py
       - name: Reusable snapshot catalog audit
