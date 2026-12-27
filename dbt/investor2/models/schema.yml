@@ -366,6 +366,28 @@ models:
         data_tests: [not_null]
       - name: record_count
         data_tests: [not_null]
+  - name: stg_mstr__legacy_archive
+    columns:
+      - name: source_file
+        data_tests: [not_null]
+      - name: source_row
+        data_tests: [not_null]
+      - name: source_sha256
+        data_tests: [not_null]
+      - name: provenance
+        data_tests: [not_null]
+      - name: fields_json
+        data_tests: [not_null]
+  - name: stg_mstr__bitcoin_treasury_archive
+    columns:
+      - name: artifact_path
+        data_tests: [not_null, unique]
+      - name: source_sha256
+        data_tests: [not_null]
+      - name: provenance
+        data_tests: [not_null]
+      - name: payload_json
+        data_tests: [not_null]
   - name: stg_uranium__pris_archive
     columns:
       - name: artifact_path

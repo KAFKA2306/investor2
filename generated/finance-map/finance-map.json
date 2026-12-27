@@ -128,6 +128,32 @@
       },
       {
         "absorbs": [],
+        "consumers": [],
+        "depends_on": [
+          "source:canonical.mstr_legacy_archive"
+        ],
+        "grain": "source_file, source_row",
+        "layer": "staging",
+        "name": "stg_mstr__legacy_archive",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Types the pinned legacy KAFKA2306/mstr CSV archive into one row per CSV data row with its Date cell and archive month, and keeps every cell as a string in fields_json."
+      },
+      {
+        "absorbs": [],
+        "consumers": [],
+        "depends_on": [
+          "source:canonical.mstr_bitcoin_treasury_archive"
+        ],
+        "grain": "artifact_path",
+        "layer": "staging",
+        "name": "stg_mstr__bitcoin_treasury_archive",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Types the pinned KAFKA2306/mstr live bitcoin treasury JSON archive into one row per file with its source path, and keeps the parsed payload as JSON text."
+      },
+      {
+        "absorbs": [],
         "consumers": [
           "advent_calendar_articles"
         ],
@@ -842,6 +868,34 @@
       ],
       "source_kind": "api",
       "status": "registered_without_data"
+    },
+    "mstr_bitcoin_treasury_archive": {
+      "catalog": "data/archives/mstr-bitcoin-treasury",
+      "failure_mode": "fail-closed",
+      "registry_fragment": "data/input_ledger/source_registry.d/mstr_bitcoin_treasury_archive.json",
+      "registry_source": "mstr_bitcoin_treasury_archive",
+      "required_provenance": [
+        "source_repository",
+        "source_commit_sha",
+        "source_path",
+        "captured_at"
+      ],
+      "source_kind": "manual_import",
+      "status": "archived_5_artifacts_in_monthly_jsonl"
+    },
+    "mstr_legacy_archive": {
+      "catalog": "data/archives/mstr-legacy",
+      "failure_mode": "fail-closed",
+      "registry_fragment": "data/input_ledger/source_registry.d/mstr_legacy_archive.json",
+      "registry_source": "mstr_legacy_archive",
+      "required_provenance": [
+        "source_repository",
+        "source_commit_sha",
+        "source_path",
+        "captured_at"
+      ],
+      "source_kind": "manual_import",
+      "status": "archived_3476_rows_in_monthly_jsonl"
     },
     "uranium_pris_archive": {
       "catalog": "data/archives/uranium-pris",
