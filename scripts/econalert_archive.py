@@ -33,6 +33,13 @@ Commands:
                                         the pinned SHA through the GitHub API; --source-clone reads
                                         them from a local clone containing that SHA. Both compare the
                                         blob id, sha256, record counts and content.
+  verify-frozen --group <name> [--source-clone DIR]
+                                        frozen files (byte copies, each keeping its name, e.g. the
+                                        nonfarmpayroll CSV and JSON files): check bytes, byte size,
+                                        sha256, git blob id and CSV data row counts against the
+                                        registry fragment; the archive directory must hold exactly the
+                                        registered files. --source-clone also checks the blob ids and
+                                        bytes at the pinned and pre-rewrite commits.
 """
 
 from __future__ import annotations
@@ -944,6 +951,143 @@ def _check_json_source(group: Group, records: list[dict[str, Any]], reader: Sour
     return len(records)
 
 
+# Frozen files: byte-for-byte copies of in-scope files of one producer repository at one pinned commit.
+# Unlike the monthly archives above, each file keeps its own name and bytes. The registry fragment lists every
+# file with its source path, blob id, sha256, byte size and, for CSV, its data row count. Nothing is re-encoded.
+@dataclass(frozen=True)
+class FrozenGroup:
+    name: str
+    source_id: str
+    repo: str
+    archive_dir_rel: Path
+    scope: tuple[str, ...]  # source paths at the pinned commit; every one is frozen, nothing else is
+
+
+FROZEN_GROUPS: dict[str, FrozenGroup] = {
+    "nonfarmpayroll": FrozenGroup(
+        name="nonfarmpayroll",
+        source_id="nonfarmpayroll_archive",
+        repo="KAFKA2306/nonfarmpayroll",
+        archive_dir_rel=Path("data") / "archives" / "nonfarmpayroll",
+        scope=(
+            "docs/api/v1/total-nonfarm.csv",
+            "docs/api/v1/payroll-revisions.csv",
+            "docs/api/v1/payroll-vintages.json",
+        ),
+    ),
+}
+
+
+def _frozen_csv_data_rows(path: str, raw: bytes) -> int:
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise AssertionError(f"not valid UTF-8: {path}: {exc}") from exc
+    rows = list(csv.reader(io.StringIO(text, newline="")))
+    if not rows or not rows[0] or any(not name for name in rows[0]) or len(set(rows[0])) != len(rows[0]):
+        raise AssertionError(f"{path}: header is missing, empty or repeats a column")
+    for number, row in enumerate(rows[1:], start=1):
+        if len(row) != len(rows[0]):
+            raise AssertionError(f"{path}: data row {number} has {len(row)} fields, header has {len(rows[0])}")
+    return len(rows) - 1
+
+
+def _check_frozen_file_bytes(group: FrozenGroup, root: Path, entry: dict[str, Any]) -> int:
+    """Checks one frozen file on disk against its registry entry; returns its CSV data row count (0 for JSON)."""
+    source_path = str(entry.get("source_path", ""))
+    if source_path not in group.scope:
+        raise AssertionError(f"frozen file is outside the scope: {source_path}")
+    expected_rel = group.archive_dir_rel / Path(source_path).name
+    if Path(str(entry.get("file", ""))).as_posix() != expected_rel.as_posix():
+        raise AssertionError(f"frozen file path differs from the archive directory: {entry.get('file')}")
+    path = root / expected_rel
+    if not path.is_file():
+        raise AssertionError(f"frozen file is missing: {expected_rel.as_posix()}")
+    raw = path.read_bytes()
+    if len(raw) != entry.get("byte_size"):
+        raise AssertionError(f"byte size differs from the registry: {expected_rel.as_posix()}")
+    if _sha256_bytes(raw) != entry.get("sha256"):
+        raise AssertionError(f"sha256 differs from the registry: {expected_rel.as_posix()}")
+    if _git_blob_sha(raw) != entry.get("blob_id"):
+        raise AssertionError(f"git blob id differs from the registry: {expected_rel.as_posix()}")
+    if not isinstance(entry.get("provenance_note"), str) or not entry["provenance_note"].strip():
+        raise AssertionError(f"provenance note is missing: {source_path}")
+    if Path(source_path).suffix == ".csv":
+        rows = _frozen_csv_data_rows(source_path, raw)
+        if rows <= 0 or entry.get("data_row_count") != rows:
+            raise AssertionError(f"CSV data row count differs from the registry: {source_path}")
+        return rows
+    try:
+        json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise AssertionError(f"frozen JSON is not valid: {source_path}: {exc}") from exc
+    if "data_row_count" in entry:
+        raise AssertionError(f"data_row_count is for CSV only: {source_path}")
+    return 0
+
+
+def verify_frozen(group: FrozenGroup, root: Path = ROOT, *, source_clone: Path | None = None) -> dict[str, Any]:
+    fragment_path = root / REGISTRY_DIR / f"{group.source_id}.json"
+    fragment = json.loads(fragment_path.read_text(encoding="utf-8"))
+    if fragment.get("schema_version") != SCHEMA_VERSION:
+        raise AssertionError("registry fragment schema mismatch")
+    cfg = fragment["sources"][group.source_id]
+    if cfg.get("enabled") is not True or cfg.get("failure_mode") != "fail-closed":
+        raise AssertionError("frozen source must be enabled and fail closed")
+    if cfg.get("source_repository") != group.repo:
+        raise AssertionError("registry source_repository differs from the frozen group")
+    for key in ("source_commit_sha", "pre_rewrite_commit_sha"):
+        if not SHA_RE.match(str(cfg.get(key, ""))):
+            raise AssertionError(f"registry {key} is not a pinned full SHA")
+    if cfg.get("file_count") != len(group.scope):
+        raise AssertionError(f"registry file_count {cfg.get('file_count')} != {len(group.scope)}")
+    if type(cfg.get("licence_file_count")) is not int or type(cfg.get("terms_checked")) is not bool:
+        raise AssertionError("registry must state the licence file count and whether terms were checked")
+
+    entries = cfg.get("frozen_files")
+    if not isinstance(entries, list):
+        raise AssertionError("registry frozen_files must be a list")
+    sources = [str(entry.get("source_path", "")) for entry in entries]
+    if len(sources) != len(set(sources)) or set(sources) != set(group.scope):
+        raise AssertionError(f"frozen files do not match the scope: {sorted(set(sources) ^ set(group.scope))}")
+
+    csv_rows = 0
+    for entry in entries:
+        csv_rows += _check_frozen_file_bytes(group, root, entry)
+    if cfg.get("csv_data_row_count") != csv_rows:
+        raise AssertionError("registry csv_data_row_count differs from the frozen CSV files")
+
+    archive_dir = root / group.archive_dir_rel
+    on_disk = sorted(p.name for p in archive_dir.iterdir()) if archive_dir.is_dir() else []
+    expected = sorted(Path(src).name for src in group.scope)
+    if on_disk != expected:
+        raise AssertionError(f"archive directory holds unexpected files: {sorted(set(on_disk) ^ set(expected))}")
+
+    checked_at_source = False
+    if source_clone is not None:
+        for key in ("source_commit_sha", "pre_rewrite_commit_sha"):
+            sha = cfg[key]
+            if _clone_git(source_clone, "cat-file", "-t", sha).strip() != b"commit":
+                raise AssertionError(f"{sha} is not a commit in {source_clone}")
+        for entry in entries:
+            source_path = entry["source_path"]
+            raw = (root / group.archive_dir_rel / Path(source_path).name).read_bytes()
+            for key in ("source_commit_sha", "pre_rewrite_commit_sha"):
+                blob = _clone_git(source_clone, "rev-parse", "--verify", f"{cfg[key]}:{source_path}").strip()
+                if blob.decode("ascii") != entry["blob_id"]:
+                    raise AssertionError(f"blob id at {key} differs from the frozen file: {source_path}")
+            if _clone_read_source(source_clone, cfg["source_commit_sha"], source_path) != raw:
+                raise AssertionError(f"source bytes at the pinned commit differ from the frozen file: {source_path}")
+        checked_at_source = True
+
+    return {
+        "group": group.name,
+        "files": len(entries),
+        "csv_data_rows": csv_rows,
+        "source_checked": checked_at_source,
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -969,10 +1113,21 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         help="also compare against a local clone of the producer repository containing the pinned SHA (read with git, no API)",
     )
+    frozen_parser = sub.add_parser(
+        "verify-frozen", help="verify frozen files (byte copies at a pinned commit) against their registry fragment"
+    )
+    frozen_parser.add_argument("--group", required=True, choices=sorted(FROZEN_GROUPS))
+    frozen_parser.add_argument(
+        "--source-clone",
+        type=Path,
+        help="also check the blob ids and bytes at the pinned and pre-rewrite commits in a local clone (read with git, no API)",
+    )
     args = parser.parse_args(argv)
     try:
         if args.command == "fetch":
             result: Any = fetch(GROUPS[args.group], args.sha, args.source_clone)
+        elif args.command == "verify-frozen":
+            result = verify_frozen(FROZEN_GROUPS[args.group], source_clone=args.source_clone)
         else:
             names = [args.group] if args.group else sorted(GROUPS)
             result = [verify_group(GROUPS[name], source=args.source, source_clone=args.source_clone) for name in names]
