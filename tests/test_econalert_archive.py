@@ -6,6 +6,7 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -259,11 +260,11 @@ def synthetic(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, st
     return repo, sha, root
 
 
-def _jsonl_records(path: Path) -> list[dict]:
+def _jsonl_records(path: Path) -> list[dict[str, Any]]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
-def test_csv_rows_split_by_date_keep_cells_as_strings_and_undated_rows_apart(synthetic) -> None:
+def test_csv_rows_split_by_date_keep_cells_as_strings_and_undated_rows_apart(synthetic: tuple[Path, str, Path]) -> None:
     repo, sha, root = synthetic
     fetch(SYNTH_CSV, sha, repo)
     archive = root / SYNTH_CSV.archive_dir_rel
@@ -281,7 +282,7 @@ def test_csv_rows_split_by_date_keep_cells_as_strings_and_undated_rows_apart(syn
     assert result["source_files_compared"] == 2
 
 
-def test_csv_rows_field_tamper_fails_against_source_clone(synthetic) -> None:
+def test_csv_rows_field_tamper_fails_against_source_clone(synthetic: tuple[Path, str, Path]) -> None:
     repo, sha, root = synthetic
     fetch(SYNTH_CSV, sha, repo)
     jsonl = root / SYNTH_CSV.archive_dir_rel / "2020-01.jsonl"
@@ -293,7 +294,7 @@ def test_csv_rows_field_tamper_fails_against_source_clone(synthetic) -> None:
         verify_group(SYNTH_CSV, root, source_clone=repo)
 
 
-def test_csv_rows_missing_row_fails_closed(synthetic) -> None:
+def test_csv_rows_missing_row_fails_closed(synthetic: tuple[Path, str, Path]) -> None:
     repo, sha, root = synthetic
     fetch(SYNTH_CSV, sha, repo)
     jsonl = root / SYNTH_CSV.archive_dir_rel / "2020-02.jsonl"
@@ -303,7 +304,7 @@ def test_csv_rows_missing_row_fails_closed(synthetic) -> None:
         verify_group(SYNTH_CSV, root)
 
 
-def test_json_payload_splits_by_as_of_and_keeps_payload_unchanged(synthetic) -> None:
+def test_json_payload_splits_by_as_of_and_keeps_payload_unchanged(synthetic: tuple[Path, str, Path]) -> None:
     repo, sha, root = synthetic
     fetch(SYNTH_JSON, sha, repo)
     archive = root / SYNTH_JSON.archive_dir_rel
@@ -319,7 +320,7 @@ def test_json_payload_splits_by_as_of_and_keeps_payload_unchanged(synthetic) -> 
     assert result["source_files_compared"] == 2
 
 
-def test_json_payload_tamper_fails_against_source_clone(synthetic) -> None:
+def test_json_payload_tamper_fails_against_source_clone(synthetic: tuple[Path, str, Path]) -> None:
     repo, sha, root = synthetic
     fetch(SYNTH_JSON, sha, repo)
     jsonl = root / SYNTH_JSON.archive_dir_rel / "2020-03.jsonl"

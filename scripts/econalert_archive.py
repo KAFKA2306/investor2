@@ -404,6 +404,12 @@ def _file_records(
     return by_month
 
 
+def _required_date_column(group: Group) -> str:
+    if group.date_column is None:
+        raise AssertionError(f"{group.name}: csv_rows group has no date column")
+    return group.date_column
+
+
 def _csv_records(
     group: Group, reader: SourceReader, entries: list[dict[str, Any]]
 ) -> tuple[dict[str, list[dict[str, Any]]], list[dict[str, Any]]]:
@@ -418,7 +424,7 @@ def _csv_records(
             raise AssertionError(f"git blob id mismatch at {reader.sha}:{path}")
         header, rows = _csv_table(group, path, raw)
         sha = _sha256_bytes(raw)
-        date_index = header.index(group.date_column)
+        date_index = header.index(_required_date_column(group))
         meta.append(
             {
                 "path": path,
@@ -656,7 +662,9 @@ def fetch(group: Group, sha: str, clone: Path | None = None) -> dict[str, Any]:
     }
 
 
-def _verify_file_records(group: Group, cfg: dict[str, Any], parsed: list[tuple[dict[str, Any], list[Any]]]) -> list:
+def _verify_file_records(
+    group: Group, cfg: dict[str, Any], parsed: list[tuple[dict[str, Any], list[Any]]]
+) -> list[dict[str, Any]]:
     if len(list(_flatten(parsed))) != group.expected_file_count:
         raise AssertionError(f"archive has {len(list(_flatten(parsed)))} records, expected {group.expected_file_count}")
     seen: set[str] = set()
@@ -715,7 +723,9 @@ def _flatten(parsed: list[tuple[dict[str, Any], list[Any]]]) -> list[Any]:
     return [rec for _, recs in parsed for rec in recs]
 
 
-def _verify_csv_records(group: Group, cfg: dict[str, Any], parsed: list[tuple[dict[str, Any], list[Any]]]) -> list:
+def _verify_csv_records(
+    group: Group, cfg: dict[str, Any], parsed: list[tuple[dict[str, Any], list[Any]]]
+) -> list[dict[str, Any]]:
     sources = {s["path"]: s for s in cfg["source_files"]}
     if set(sources) != set(group.provenance):
         raise AssertionError("registry source files differ from the group scope")
@@ -766,7 +776,9 @@ def _verify_csv_records(group: Group, cfg: dict[str, Any], parsed: list[tuple[di
     return records
 
 
-def _verify_json_records(group: Group, cfg: dict[str, Any], parsed: list[tuple[dict[str, Any], list[Any]]]) -> list:
+def _verify_json_records(
+    group: Group, cfg: dict[str, Any], parsed: list[tuple[dict[str, Any], list[Any]]]
+) -> list[dict[str, Any]]:
     artifacts = {a["source_path"]: a for a in cfg["artifacts"]}
     if set(artifacts) != set(group.provenance):
         raise AssertionError("registry artifacts differ from the group scope")
