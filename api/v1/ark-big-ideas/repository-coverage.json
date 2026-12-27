@@ -606,18 +606,18 @@
     },
     {
       "canonical_repositories": [
-        "KAFKA2306/oil",
+        "KAFKA2306/Electricity",
         "KAFKA2306/uranium"
       ],
       "claim_id": "distributed-energy",
       "components": [
         {
           "canonical_alignment": true,
-          "canonical_output_url": "https://github.com/KAFKA2306/oil/blob/main/api/v1/electricity/index.json",
-          "current_repo": "KAFKA2306/oil",
-          "current_repository_url": "https://github.com/KAFKA2306/oil",
+          "canonical_output_url": "https://github.com/KAFKA2306/Electricity/blob/main/api/v1/electricity/index.json",
+          "current_repo": "KAFKA2306/Electricity",
+          "current_repository_url": "https://github.com/KAFKA2306/Electricity",
           "derived_output_exists": true,
-          "implementation_issue_url": "https://github.com/KAFKA2306/oil/issues/12",
+          "implementation_issue_url": "https://github.com/KAFKA2306/Electricity/issues/12",
           "investor2_integration_exists": true,
           "latest_evidence_commit": "e564a59d2b04a623a8cb2afc86c9e07d3c1087a7",
           "latest_workflow_passed": true,
@@ -631,7 +631,7 @@
           "repository_exists": true,
           "reproducible_from_raw": false,
           "scheduled_workflow_exists": true,
-          "source_catalog_repo": "KAFKA2306/oil",
+          "source_catalog_repo": "KAFKA2306/Electricity",
           "source_status": "ready",
           "target_repo": "energy-supply"
         },
@@ -661,13 +661,13 @@
         }
       ],
       "current_repository_urls": [
-        "https://github.com/KAFKA2306/oil",
+        "https://github.com/KAFKA2306/Electricity",
         "https://github.com/KAFKA2306/uranium"
       ],
       "dedicated_repository_required": true,
       "derived_output_exists": true,
       "implementation_issue_urls": [
-        "https://github.com/KAFKA2306/oil/issues/12",
+        "https://github.com/KAFKA2306/Electricity/issues/12",
         "https://github.com/KAFKA2306/uranium/issues/5"
       ],
       "investor2_integration_exists": true,

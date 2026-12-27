@@ -18,7 +18,7 @@
 | Multiomics | [KAFKA2306/multiomics](https://github.com/KAFKA2306/multiomics) | yes | yes | no | yes | yes | no | yes |
 | Reusable Rockets | [KAFKA2306/space_launches](https://github.com/KAFKA2306/space_launches) | yes | yes | yes | yes | yes | no | yes |
 | Robotics | [KAFKA2306/factory](https://github.com/KAFKA2306/factory) | yes | yes | yes | yes | yes | no | yes |
-| Distributed Energy | [KAFKA2306/oil](https://github.com/KAFKA2306/oil)<br>[KAFKA2306/uranium](https://github.com/KAFKA2306/uranium) | yes | yes | no | yes | yes | no | yes |
+| Distributed Energy | [KAFKA2306/Electricity](https://github.com/KAFKA2306/Electricity)<br>[KAFKA2306/uranium](https://github.com/KAFKA2306/uranium) | yes | yes | no | yes | yes | no | yes |
 | Autonomous Vehicles | [KAFKA2306/autonomous-vehicles](https://github.com/KAFKA2306/autonomous-vehicles) | yes | yes | no | yes | no | no | yes |
 | Autonomous Logistics | [KAFKA2306/autonomous-logistics](https://github.com/KAFKA2306/autonomous-logistics) | yes | yes | yes | yes | no | no | yes |
 

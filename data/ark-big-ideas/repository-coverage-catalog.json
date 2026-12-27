@@ -152,9 +152,9 @@
       "components": [
         {
           "logical_repo": "energy-supply",
-          "current_repo": "KAFKA2306/oil",
+          "current_repo": "KAFKA2306/Electricity",
           "target_repo": "energy-supply",
-          "implementation_issue_url": "https://github.com/KAFKA2306/oil/issues/12"
+          "implementation_issue_url": "https://github.com/KAFKA2306/Electricity/issues/12"
         },
         {
           "logical_repo": "nuclear-power",

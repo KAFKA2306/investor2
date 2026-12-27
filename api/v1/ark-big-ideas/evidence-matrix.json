@@ -82,9 +82,9 @@
       "theme": "Distributed Energy / Nuclear"
     },
     {
-      "canonical_url": "https://github.com/KAFKA2306/oil/blob/main/api/v1/electricity/index.json",
-      "current_repo": "KAFKA2306/oil",
-      "issue_url": "https://github.com/KAFKA2306/oil/issues/12",
+      "canonical_url": "https://github.com/KAFKA2306/Electricity/blob/main/api/v1/electricity/index.json",
+      "current_repo": "KAFKA2306/Electricity",
+      "issue_url": "https://github.com/KAFKA2306/Electricity/issues/12",
       "logical_repo": "energy-supply",
       "projection": {
         "adapter": "ai_consumer_metrics",

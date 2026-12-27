@@ -44,7 +44,11 @@ verify*
 !ts-agent/src/dashboard/scripts/verify-operator.mjs
 debug*
 # Data and models
-**/data/
+# Ignore everything under every data/ directory except the root monthly JSONL archives.
+# The data directory itself is not excluded, so the archive negations below can apply.
+**/data/*
+!/data/archives/
+!/data/archives/**
 cache/
 docs/bench/
 edinet2dataset/edinet_corpus/

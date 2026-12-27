@@ -14861,8 +14861,8 @@
         "geography": "US48",
         "reported_period": "daily actual"
       },
-      "domain_canonical_url": "https://github.com/KAFKA2306/oil/blob/main/api/v1/electricity/index.json",
-      "domain_json_url": "https://raw.githubusercontent.com/KAFKA2306/oil/main/api/v1/electricity/metrics.json",
+      "domain_canonical_url": "https://github.com/KAFKA2306/Electricity/blob/main/api/v1/electricity/index.json",
+      "domain_json_url": "https://raw.githubusercontent.com/KAFKA2306/Electricity/main/api/v1/electricity/metrics.json",
       "entity": "U.S. Energy Information Administration / US48 electricity demand",
       "fact_class": "observed",
       "feed_id": "energy-supply-metrics",
@@ -14883,8 +14883,8 @@
         "geography": "US48",
         "reported_period": "daily actual"
       },
-      "domain_canonical_url": "https://github.com/KAFKA2306/oil/blob/main/api/v1/electricity/index.json",
-      "domain_json_url": "https://raw.githubusercontent.com/KAFKA2306/oil/main/api/v1/electricity/metrics.json",
+      "domain_canonical_url": "https://github.com/KAFKA2306/Electricity/blob/main/api/v1/electricity/index.json",
+      "domain_json_url": "https://raw.githubusercontent.com/KAFKA2306/Electricity/main/api/v1/electricity/metrics.json",
       "entity": "U.S. Energy Information Administration / US48 net generation",
       "fact_class": "observed",
       "feed_id": "energy-supply-metrics",
@@ -14905,8 +14905,8 @@
         "geography": "United States and Puerto Rico where reported",
         "reported_period": "monthly reported inventory"
       },
-      "domain_canonical_url": "https://github.com/KAFKA2306/oil/blob/main/api/v1/electricity/index.json",
-      "domain_json_url": "https://raw.githubusercontent.com/KAFKA2306/oil/main/api/v1/electricity/metrics.json",
+      "domain_canonical_url": "https://github.com/KAFKA2306/Electricity/blob/main/api/v1/electricity/index.json",
+      "domain_json_url": "https://raw.githubusercontent.com/KAFKA2306/Electricity/main/api/v1/electricity/metrics.json",
       "entity": "U.S. Energy Information Administration / EIA-860M operating generators",
       "fact_class": "observed",
       "feed_id": "energy-supply-metrics",
@@ -14927,8 +14927,8 @@
         "geography": "United States and Puerto Rico where reported",
         "reported_period": "monthly reported inventory"
       },
-      "domain_canonical_url": "https://github.com/KAFKA2306/oil/blob/main/api/v1/electricity/index.json",
-      "domain_json_url": "https://raw.githubusercontent.com/KAFKA2306/oil/main/api/v1/electricity/metrics.json",
+      "domain_canonical_url": "https://github.com/KAFKA2306/Electricity/blob/main/api/v1/electricity/index.json",
+      "domain_json_url": "https://raw.githubusercontent.com/KAFKA2306/Electricity/main/api/v1/electricity/metrics.json",
       "entity": "U.S. Energy Information Administration / EIA-860M planned generators",
       "fact_class": "observed",
       "feed_id": "energy-supply-metrics",
