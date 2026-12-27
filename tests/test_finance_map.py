@@ -59,6 +59,14 @@ class FinanceMapContractTest(unittest.TestCase):
         with self.assertRaisesRegex(bfm.MapError, "provenance differs"):
             bfm.validate(fmap)
 
+    def test_done_disposition_without_use_is_rejected(self) -> None:
+        fmap = copy.deepcopy(self.fmap)
+        part = fmap["repository_dispositions"]["items"][0]["parts"][0]
+        self.assertEqual(part["status"], "done")
+        del part["used_in"]
+        with self.assertRaisesRegex(bfm.MapError, "needs executed_on and used_in"):
+            bfm.validate(fmap)
+
     def test_snapshot_coverage_absorbs_freshness_columns(self) -> None:
         coverage = next(m for m in self.fmap["dbt_models"]["models"] if m["name"] == "snapshot_coverage")
         self.assertIn("mart_snapshot_freshness", coverage["absorbs"])

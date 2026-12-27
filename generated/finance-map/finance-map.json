@@ -823,6 +823,100 @@
       "role": "reference"
     }
   ],
+  "repository_dispositions": {
+    "items": [
+      {
+        "basis": "オーナー回答 e7822（2026-12-27）",
+        "decision": "非公開にする",
+        "id": "know",
+        "parts": [
+          {
+            "evidence": "GitHub API で private と visibility private を確認",
+            "executed_on": "2026-12-27",
+            "status": "done",
+            "step": "可視性を private に変更する",
+            "used_in": "KAFKA2306/know の repository 可視性"
+          },
+          {
+            "evidence": "2026-12-27 時点で両 raw URL は匿名で 404 を返す",
+            "owner": "オーナー判断（参照先の変更か、参照の削除か）",
+            "status": "pending",
+            "step": "非公開化後に、このファイルと README.md が参照する know の raw URL（core_ontology と schema）の扱いを決める"
+          },
+          {
+            "owner": "coordinator が別途確認する",
+            "status": "pending",
+            "step": "Pages の確認"
+          }
+        ],
+        "repository": "KAFKA2306/know"
+      },
+      {
+        "basis": "オーナー回答 e7822（2026-12-27）",
+        "decision": "財務の統合から外し、アーカイブする",
+        "id": "kafin3",
+        "parts": [
+          {
+            "evidence": "finance_map.repositories に登録なし",
+            "executed_on": "2026-12-27",
+            "status": "done",
+            "step": "財務マップの対象から外す",
+            "used_in": "財務マップ（finance_map.repositories に含めない）"
+          },
+          {
+            "evidence": "GitHub API で archived true、open PR 0 件、public のまま読み取り専用を確認（coordinator が実施）",
+            "executed_on": "2026-12-27",
+            "status": "done",
+            "step": "アーカイブする",
+            "used_in": "アーカイブ（読み取り専用の保管）"
+          }
+        ],
+        "repository": "KAFKA2306/kafin3"
+      },
+      {
+        "basis": "オーナー回答 e7822（2026-12-27）",
+        "decision": "未 merge の作業ブランチを退避してから削除する（tokenized_assets の closed PR 13 の head。main には無い）",
+        "id": "tokenized_assets",
+        "parts": [
+          {
+            "evidence": "bundle を検証し、branch 数と mirror 数の一致を確認",
+            "executed_on": "2026-12-27",
+            "status": "done",
+            "step": "リポジトリ外に退避する（git bundle）",
+            "used_in": "リポジトリ外の退避フォルダ `item458-tokenized`"
+          },
+          {
+            "evidence": "削除 API は HTTP 204。その後の取得は 404",
+            "executed_on": "2026-12-27",
+            "status": "done",
+            "step": "リモートの作業ブランチ fix/tokenized-mint-burn-history を削除する",
+            "used_in": "KAFKA2306/tokenized_assets のリモートブランチ（closed PR 13 の head）"
+          }
+        ],
+        "repository": "KAFKA2306/tokenized_assets"
+      },
+      {
+        "basis": "Item 458 の未解決事項。判断は Item 593 のオーナー判断に依存する",
+        "decision": "公開 repository に残る個人データを除去する",
+        "id": "personal-data-residue",
+        "parts": [
+          {
+            "owner": "オーナー",
+            "status": "pending",
+            "step": "Item 593 のオーナー判断（候補 tag 1 件、archived repository 2 件の author 名、GitHub への PR 参照に関する依頼）"
+          },
+          {
+            "evidence": "上の判断に依存する",
+            "status": "pending",
+            "step": "Item 593 の author 名の書換えを残りの repository に適用する"
+          }
+        ],
+        "repository": "公開 repository 群（名称は Item 593 で扱う）"
+      }
+    ],
+    "owner_answer": "e7822",
+    "owner_answer_date": "2026-12-27"
+  },
   "roles": {
     "consumer": "Reads host or producer artifacts and never writes canonical ledgers.",
     "governance": "Shared working rules. Holds no finance data.",
