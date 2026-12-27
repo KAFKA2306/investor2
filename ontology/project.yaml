@@ -1233,3 +1233,192 @@ data_map:
       schedule: null
       source: 不明
       rebuild: "secret 値は再生成できない。失われた場合は、各サービスのコンソールで各キーを再発行し、ファイルを作り直す"
+    - id: derived_cache_alpha_knowledgebase
+      title: "派生キャッシュ alpha_knowledgebase.sqlite（残す・判断済み）"
+      location: {kind: local, logical: "<derived-cache>/alpha_knowledgebase.sqlite", note: "リポジトリ外・非 git。約 79 MiB"}
+      updater: ["ts-agent/src/context/alpha_knowledgebase.ts"]
+      update_path: "AlphaKnowledgebase が inserts する。この DB を作る呼び出し元はリポジトリに無い"
+      schedule: null
+      source: "不明（市場日次、シグナル、文書、バックテスト結果の入力元は未確認）"
+      rebuild: "なし（元データからの再構築は不可。ほかにないデータ）"
+      notes: "<derived-cache> は D: 直下の派生キャッシュ folder（20 件、約 2.3 GiB）。内訳は残す 4 件（本行、memory、uqtl、websearch/tavily）、判断待ち 14 件（API で取り直せるもの 10 件、書き込み元が見つからないもの 4 件）、削除済み 2 件（2026-12-27）。保管の元データ（J-Quants の CSV、2017〜2022）からは、どの DB も再構築できない。読み手は ts-agent/src/db/scripts/migrate_to_postgres.ts:22 の名前のみ。市場日次 約 84 万行、シグナル 855、文書 1842、バックテスト 7"
+    - id: derived_cache_memory
+      title: "派生キャッシュ memory.sqlite（残す・判断済み）"
+      location: {kind: local, logical: "<derived-cache>/memory.sqlite", note: "リポジトリ外・非 git"}
+      updater: ["ts-agent/src/context/unified_context_services.ts"]
+      update_path: "MemoryCenter（L172 から L295）が書く"
+      schedule: null
+      source: "不明（MemoryCenter の入力元は未確認）"
+      rebuild: "なし（元データからの再構築は不可）"
+      notes: "状態: 残す（判断済み）。読み手: ts-agent/src/context/unified_context_services.ts:176、ts-agent/src/system/pipeline_orchestrator.ts:1166 と 1609、ts-agent/src/system/app_runtime_core.ts:118、ts-agent/src/providers/uqtl_event_api_server.ts:41。migrate_to_postgres.ts:24 はログのパス名のみ。約 7 MiB。alphas 1442、evaluations 1292、uqtl_events 10178、experiments 0。元データにも再取得にもない"
+    - id: derived_cache_uqtl
+      title: "派生キャッシュ uqtl.sqlite（残す・判断済み）"
+      location: {kind: local, logical: "<derived-cache>/uqtl.sqlite", note: "リポジトリ外・非 git"}
+      updater: ["ts-agent/src/context/unified_context_services.ts"]
+      update_path: "EventStore（L349 から L388）が書く"
+      schedule: null
+      source: "不明（uqtl イベントの入力元は未確認）"
+      rebuild: "なし（元データからの再構築は不可）"
+      notes: "状態: 残す（判断済み）。読み手: ts-agent/src/context/unified_context_services.ts:353。uqtl_events 536 行。約 0.3 MiB。元データにも再取得にもない"
+    - id: derived_cache_websearch_tavily
+      title: "派生キャッシュ websearch/tavily.sqlite（残す・判断済み）"
+      location: {kind: local, logical: "<derived-cache>/websearch/tavily.sqlite", note: "リポジトリ外・非 git"}
+      updater: ["src/io/websearch.ts"]
+      update_path: "initWebSearchDb と insert が書く"
+      schedule: null
+      source: "Tavily API"
+      rebuild: "API のみ（同じ検索を再実行しても同じ結果は再現しない）"
+      notes: "状態: 残す（判断済み）。元データにも再取得にもない。読み手: src/io/websearch.ts:73。websearch_cache 5 行。約 40 KiB"
+    - id: derived_cache_edinet_cache
+      title: "派生キャッシュ edinet_cache.sqlite（判断待ち）"
+      location: {kind: local, logical: "<derived-cache>/edinet_cache.sqlite", note: "リポジトリ外・非 git"}
+      updater: ["ts-agent/src/providers/edinet_provider.ts"]
+      update_path: "EdinetProvider のコンストラクタが書く（cache_providers.ts:75 経由）"
+      schedule: null
+      source: "EDINET API"
+      rebuild: "API のみ（文書化された command は無い）"
+      notes: "状態: 判断待ち（処分しない）。元データから再構築: 不可。読み手: ts-agent/src/providers/edinet_provider.ts:70。約 344 MiB。http_cache 1985 行"
+    - id: derived_cache_fundamental_edinet
+      title: "派生キャッシュ fundamental/edinet.sqlite（判断待ち）"
+      location: {kind: local, logical: "<derived-cache>/fundamental/edinet.sqlite", note: "リポジトリ外・非 git"}
+      updater: ["src/io/sync_edinet.ts"]
+      update_path: "syncEdinet と syncEdinetXbrl が書く"
+      schedule: null
+      source: "EDINET API"
+      rebuild: "task edinet:fetch:all"
+      notes: "状態: 判断待ち（処分しない）。元データから再構築: 不可（API のみ）。読み手: src/io/sync_edinet.ts:13、22、30。約 1.4 GiB。http_cache 2562 行"
+    - id: derived_cache_fundamental_jquants_fin
+      title: "派生キャッシュ fundamental/jquants_fin.sqlite（判断待ち）"
+      location: {kind: local, logical: "<derived-cache>/fundamental/jquants_fin.sqlite", note: "リポジトリ外・非 git"}
+      updater: ["src/io/sync_jquants.ts"]
+      update_path: "syncJquants（fundamental mode）が書く"
+      schedule: null
+      source: "J-Quants API"
+      rebuild: "task jquants:fetch:latest"
+      notes: "状態: 判断待ち（処分しない）。元データから再構築: 不可（API のみ）。読み手: src/io/sync_jquants.ts:33。空（0 行、12 KiB）"
+    - id: derived_cache_jquants_pead
+      title: "派生キャッシュ jquants_pead_cache.sqlite（判断待ち）"
+      location: {kind: local, logical: "<derived-cache>/jquants_pead_cache.sqlite", note: "リポジトリ外・非 git"}
+      updater: ["ts-agent/scripts/jquants_cache_warm.ts"]
+      update_path: "jquants_cache_warm.ts の run が書く（ts-agent の package.json の jquants:warm-cache から実行）"
+      schedule: null
+      source: "J-Quants API"
+      rebuild: "bun run jquants:warm-cache（ts-agent で実行。API のみ）"
+      notes: "状態: 判断待ち（処分しない）。元データから再構築: 不可（API のみ）。読み手: cache root のパスでは見つからない（external_market_providers.ts:118 は logs/cache のパスを読む）。約 393 MiB。http_cache 533 行"
+    - id: derived_cache_macro_estat
+      title: "派生キャッシュ macro/estat.sqlite（判断待ち）"
+      location: {kind: local, logical: "<derived-cache>/macro/estat.sqlite", note: "リポジトリ外・非 git"}
+      updater: ["src/io/sync_macro.ts"]
+      update_path: "syncMacro（macroEstat）が書く"
+      schedule: null
+      source: "e-Stat API"
+      rebuild: "task get:all"
+      notes: "状態: 判断待ち（処分しない）。元データから再構築: 不可（API のみ）。読み手: src/io/sync_macro.ts:25。約 11 MiB。http_cache 3 行"
+    - id: derived_cache_macro_fred
+      title: "派生キャッシュ macro/fred.sqlite（判断待ち）"
+      location: {kind: local, logical: "<derived-cache>/macro/fred.sqlite", note: "リポジトリ外・非 git"}
+      updater: ["src/io/sync_macro.ts"]
+      update_path: "syncMacro（macroFred）が書く"
+      schedule: null
+      source: "FRED API"
+      rebuild: "task get:all"
+      notes: "状態: 判断待ち（処分しない）。元データから再構築: 不可（API のみ）。読み手: src/io/sync_macro.ts:34。空（0 行、12 KiB）"
+    - id: derived_cache_markets_jquants
+      title: "派生キャッシュ markets/jquants.sqlite（判断待ち）"
+      location: {kind: local, logical: "<derived-cache>/markets/jquants.sqlite", note: "リポジトリ外・非 git"}
+      updater: ["src/io/sync_jquants.ts"]
+      update_path: "syncJquants（markets mode）が書く"
+      schedule: null
+      source: "J-Quants API"
+      rebuild: "task jquants:fetch:latest"
+      notes: "状態: 判断待ち（処分しない）。元データから再構築: 不可（API のみ）。読み手: src/io/sync_jquants.ts:33、src/commands/cache_get.ts:11、src/commands/cache_set.ts:16、src/commands/data_fetch.ts:16。取得期間は固定（2023-12-26 から 2025-12-26）。約 6 MiB。http_cache 53 行"
+    - id: derived_cache_markets_polymarket
+      title: "派生キャッシュ markets/polymarket.sqlite（判断待ち）"
+      location: {kind: local, logical: "<derived-cache>/markets/polymarket.sqlite", note: "リポジトリ外・非 git"}
+      updater: ["src/io/sync_polymarket.ts"]
+      update_path: "syncPolymarket が書く"
+      schedule: null
+      source: "Polymarket API"
+      rebuild: "task get:all"
+      notes: "状態: 判断待ち（処分しない）。元データから再構築: 不可（API のみ）。読み手: src/io/sync_polymarket.ts:7。約 5 MiB。http_cache 7 行"
+    - id: derived_cache_markets_yahoo
+      title: "派生キャッシュ markets/yahoo.sqlite（判断待ち）"
+      location: {kind: local, logical: "<derived-cache>/markets/yahoo.sqlite", note: "リポジトリ外・非 git"}
+      updater: ["src/io/sync_macro.ts"]
+      update_path: "syncMacro（L17）が書く"
+      schedule: null
+      source: "Yahoo（API のみ）"
+      rebuild: "task get:all"
+      notes: "状態: 判断待ち（処分しない）。元データから再構築: 不可（API のみ）。読み手: src/io/sync_macro.ts:17。約 0.24 MiB。http_cache 17 行"
+    - id: derived_cache_ofr_hfm
+      title: "派生キャッシュ ofr_hfm.sqlite（判断待ち）"
+      location: {kind: local, logical: "<derived-cache>/ofr_hfm.sqlite", note: "リポジトリ外・非 git"}
+      updater: ["ts-agent/src/providers/ofr_hfm_provider.ts"]
+      update_path: "OfrHfmProvider のコンストラクタが書く"
+      schedule: null
+      source: "OFR（API のみ）"
+      rebuild: "API のみ（文書化された command は無い）"
+      notes: "状態: 判断待ち（処分しない）。元データから再構築: 不可。読み手: ts-agent/src/features/leverage_trend_feature.ts:22。約 16 KiB。http_cache 8 行"
+    - id: derived_cache_backtest_results
+      title: "派生キャッシュ backtest/results.sqlite（判断待ち）"
+      location: {kind: local, logical: "<derived-cache>/backtest/results.sqlite", note: "リポジトリ外・非 git"}
+      updater: [不明]
+      update_path: "書き込み元は見つからない"
+      schedule: null
+      source: "不明"
+      rebuild: "不明（書き込み元が見つからない）"
+      notes: "状態: 判断待ち（処分しない）。元データ: 不明。読み手: 見つからない。約 92 KiB。backtest_results 39 行"
+    - id: derived_cache_edinet_search
+      title: "派生キャッシュ edinet_search.sqlite（判断待ち）"
+      location: {kind: local, logical: "<derived-cache>/edinet_search.sqlite", note: "リポジトリ外・非 git"}
+      updater: [不明]
+      update_path: "書き込み元は見つからない"
+      schedule: null
+      source: "不明"
+      rebuild: "不明（書き込み元が見つからない）"
+      notes: "状態: 判断待ち（処分しない）。読み手: 見つからない（設定は edinet/search.sqlite を指し、このファイルではない）。約 111 MiB。edinet_search 2988 行、indexed_docs 207 件、全文検索の索引。edinet/search.sqlite と同じサイズだが、そちらは本 scope 外"
+    - id: derived_cache_market_cache
+      title: "派生キャッシュ market_cache.sqlite（判断待ち）"
+      location: {kind: local, logical: "<derived-cache>/market_cache.sqlite", note: "リポジトリ外・非 git"}
+      updater: [不明]
+      update_path: "書き込み元は見つからない"
+      schedule: null
+      source: "不明"
+      rebuild: "不明（書き込み元が見つからない）"
+      notes: "状態: 判断待ち（処分しない）。読み手: 名前のラベルのみ（src/tasks/stats.ts:12）。約 24 KiB。http_cache 3 行、md_unified 0 行"
+    - id: derived_cache_yahoo_finance
+      title: "派生キャッシュ yahoo_finance_cache.sqlite（判断待ち）"
+      location: {kind: local, logical: "<derived-cache>/yahoo_finance_cache.sqlite", note: "リポジトリ外・非 git"}
+      updater: [不明]
+      update_path: "cache root のパスでは書き込みも読み込みも見つからない（external_market_providers.ts:139 は logs/cache のパスに書く）"
+      schedule: null
+      source: "不明"
+      rebuild: "不明（書き込み元が見つからない）"
+      notes: "状態: 判断待ち（処分しない）。読み手: 設定のみ（runtime_config.ts:387）。約 56 KiB。http_cache 5 行"
+    - id: derived_cache_http_cache_deleted
+      title: "派生キャッシュ http_cache.sqlite（削除済み 2026-12-27）"
+      location: {kind: local, logical: "<derived-cache>/http_cache.sqlite", note: "削除済み。バックアップは <LocalAppData>/soros-backups/item458-derived（MANIFEST.tsv 付き）"}
+      updater: ["ts-agent/src/providers/cache_providers.ts"]
+      update_path: "SqliteHttpCache.fetchJson が書いていた。呼び出し元は無い"
+      schedule: null
+      source: "不明（空のため出典は確認できない）"
+      rebuild: "なし（空で、再構築の対象は無い）"
+      notes: "状態: 削除済み（2026-12-27）。削除前は 0 行、16 KiB。元データ: 再構築の対象なし"
+    - id: derived_cache_market_data_cache_deleted
+      title: "派生キャッシュ market_data_cache.sqlite（削除済み 2026-12-27）"
+      location: {kind: local, logical: "<derived-cache>/market_data_cache.sqlite", note: "削除済み。バックアップは <LocalAppData>/soros-backups/item458-derived（MANIFEST.tsv 付き）"}
+      updater: [不明]
+      update_path: "書き込み元も読み手も見つからなかった"
+      schedule: null
+      source: "不明"
+      rebuild: "なし（0 バイトで、再構築の対象は無い）"
+      notes: "状態: 削除済み（2026-12-27）。削除前は 0 バイト"
+    - id: aschenbrenner_repo
+      title: "aschenbrenner（公開 repo。統合は保留）"
+      location: {kind: external, note: "GitHub 公開 repo KAFKA2306/aschenbrenner（所在: そのリポ）。統合は見送り、そのリポに残す"}
+      updater: [不明]
+      update_path: "そのリポ内で管理する。本 repo からは更新しない"
+      schedule: null
+      source: "そのリポの seed（23 件）。出典は本 repo では未確認"
+      rebuild: "そのリポの mise.toml に従う。dbt build は mise.toml の 13 行目（dbt-duckdb）"
+      notes: "状態: 残す（統合は保留）。データ（seed 23 件）と dbt（model 16、test 8）はそのリポに残す。公開物（README、MISSION、docs、AGENTS.md）と公開状態は変えない。本 repo からは読まない"
