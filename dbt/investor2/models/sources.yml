@@ -73,6 +73,45 @@ sources:
           - name: captured_at
             data_type: varchar
             data_tests: [not_null]
+      - name: mstr_legacy_archive
+        description: Pinned monthly JSONL archive of the five legacy CSVs of KAFKA2306/mstr at one commit SHA (data/archives/mstr-legacy, one record per CSV data row, one file per YYYY-MM of the Date cell). Data row counts per source file are checked by tests/mstr_legacy_archive_row_count.sql. The Yahoo-derived price CSVs are included and carry their provenance; their terms of use were not checked (owner decision). Every cell is kept as a string in fields.
+        config:
+          external_location: "read_ndjson('data/archives/mstr-legacy/*.jsonl', columns = {'source_file': 'VARCHAR', 'source_row': 'BIGINT', 'source_sha256': 'VARCHAR', 'provenance': 'VARCHAR', 'fields': 'JSON'})"
+          formatter: template
+        columns:
+          - name: source_file
+            data_type: varchar
+            data_tests: [not_null]
+          - name: source_row
+            data_type: bigint
+            data_tests: [not_null]
+          - name: source_sha256
+            data_type: varchar
+            data_tests: [not_null]
+          - name: provenance
+            data_type: varchar
+            data_tests: [not_null]
+          - name: fields
+            data_type: json
+            data_tests: [not_null]
+      - name: mstr_bitcoin_treasury_archive
+        description: Pinned monthly JSONL archive of the five live JSON files under api/v1/bitcoin-treasury of KAFKA2306/mstr at one commit SHA (data/archives/mstr-bitcoin-treasury, one record per file, one file per YYYY-MM of the latest as-of stamp in the file). The parsed payload is kept as JSON.
+        config:
+          external_location: "read_ndjson('data/archives/mstr-bitcoin-treasury/*.jsonl', columns = {'artifact_path': 'VARCHAR', 'source_sha256': 'VARCHAR', 'provenance': 'VARCHAR', 'payload': 'JSON'})"
+          formatter: template
+        columns:
+          - name: artifact_path
+            data_type: varchar
+            data_tests: [not_null, unique]
+          - name: source_sha256
+            data_type: varchar
+            data_tests: [not_null]
+          - name: provenance
+            data_type: varchar
+            data_tests: [not_null]
+          - name: payload
+            data_type: json
+            data_tests: [not_null]
       - name: uranium_pris_archive
         description: Pinned monthly JSONL archive of 22 IAEA PRIS reactor files from KAFKA2306/uranium at one commit SHA (data/archives/uranium-pris, one file per YYYY-MM of the source <YYYY-MM-DD> folder). Record count per month is checked by tests/uranium_pris_archive_month_counts.sql. Content is not read here.
         config:

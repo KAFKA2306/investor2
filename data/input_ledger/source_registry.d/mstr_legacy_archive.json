@@ -1,0 +1,456 @@
+{
+  "schema_version": "investor2.input-source-registry.v1",
+  "sources": {
+    "mstr_legacy_archive": {
+      "enabled": true,
+      "adapter": "pinned_repository_artifact_archive",
+      "primary_source": "Legacy CSVs in KAFKA2306/mstr at one pinned commit: holdings and financial CSVs, and the Yahoo-derived price CSVs written by src/yf.py. Terms of use not checked (owner decision).",
+      "source_repository": "KAFKA2306/mstr",
+      "source_commit_sha": "179b662eb5a045139f101942063cd38153dec148",
+      "source_scope": "data/btcholdings.csv, output/mstr_btc_metrics_daily.csv, output/mstr_btc_metrics_monthly_avg.csv, output/sp500_data.csv, data/mstr_financial_data.csv",
+      "file_count": 5,
+      "archive_directory": "data/archives/mstr-legacy",
+      "archive_jsonl_files": [
+        {
+          "path": "data/archives/mstr-legacy/2020-03.jsonl",
+          "month": "2020-03",
+          "record_count": 64,
+          "sha256": "d84c4e3b530bbdd7d9763976c69118cc29e988cda64d1e223f38f4380bd130ba"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2020-04.jsonl",
+          "month": "2020-04",
+          "record_count": 61,
+          "sha256": "2dab6f10ffeb3485ae6ca09a313604c2164e6ead9786364d98dd3a79f2a2109c"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2020-05.jsonl",
+          "month": "2020-05",
+          "record_count": 63,
+          "sha256": "edb5989da0d56634daac9557904ddf01de47ec19ba32bf1f05029032a04dce07"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2020-06.jsonl",
+          "month": "2020-06",
+          "record_count": 62,
+          "sha256": "a7186823925a464a7d1d984d020a364ab20d34fce3cae7aaf472a050481a7c5b"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2020-07.jsonl",
+          "month": "2020-07",
+          "record_count": 63,
+          "sha256": "e23262a4d003ba93bd06a382c3c614ceb5fc29c8b1c40a0f72cd3afe7ba96317"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2020-08.jsonl",
+          "month": "2020-08",
+          "record_count": 64,
+          "sha256": "8486cace455300cb6db86adb06512bf649e6a1697382b463a810131ff9abc695"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2020-09.jsonl",
+          "month": "2020-09",
+          "record_count": 63,
+          "sha256": "9b0db8cb6389c4f25781ab0a0b53c3622f3d5ef4d4c367fab7e9033f5a72cf36"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2020-10.jsonl",
+          "month": "2020-10",
+          "record_count": 63,
+          "sha256": "476b19ffd71890e3c0d36e9247b6884a661de25450666b69a22e56f2e5d19522"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2020-11.jsonl",
+          "month": "2020-11",
+          "record_count": 61,
+          "sha256": "7f10d53fdf1b3d8c94e25bcdfe1c3ce4c7aca6f50d4c68e8e36c8596b301580b"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2020-12.jsonl",
+          "month": "2020-12",
+          "record_count": 66,
+          "sha256": "088118300bb6fece98260bc26b9667bf6d23527190aa6fdf7439fff0d091e7c1"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2021-01.jsonl",
+          "month": "2021-01",
+          "record_count": 64,
+          "sha256": "511919ea4383a7cb84a336c76fbad27c5a3b2471877739af30a2cb3d79bc338d"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2021-02.jsonl",
+          "month": "2021-02",
+          "record_count": 59,
+          "sha256": "50fac3730712b40337f1b85ac5dcddac34041aa4c0f705b2d31ebc7429acc4fa"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2021-03.jsonl",
+          "month": "2021-03",
+          "record_count": 67,
+          "sha256": "cafbba32ba3d0971ed4f0d5c6851ec5bd85cc0a5c39ef5cb4f231c8d3e1da251"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2021-04.jsonl",
+          "month": "2021-04",
+          "record_count": 62,
+          "sha256": "302aee56a6953641c4e4cae5a1586c9384c8eb8762dc455ab0987628bd7b5160"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2021-05.jsonl",
+          "month": "2021-05",
+          "record_count": 65,
+          "sha256": "aacdc5f7357e2e1f10211a0afc3043f752c7efe230f107162feef59c67b79483"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2021-06.jsonl",
+          "month": "2021-06",
+          "record_count": 63,
+          "sha256": "54012b2bde62b6162bfbb6ba1881496649cc1c99429bc137ee24c6b7f51cf176"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2021-07.jsonl",
+          "month": "2021-07",
+          "record_count": 63,
+          "sha256": "d0ab0f2199f00c0a47645e772730d4b7592ad745b85d6aba97a59b2d1cc18fdd"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2021-08.jsonl",
+          "month": "2021-08",
+          "record_count": 63,
+          "sha256": "050d075faa1a670d7ef28af018eb5d85aa44c66affa8e2d40ead2144c9aa4635"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2021-09.jsonl",
+          "month": "2021-09",
+          "record_count": 63,
+          "sha256": "bf3126e7e2ea736b0ff146b1cd3490d6620c86a33f3f57c6ece903d5eb9a1446"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2021-10.jsonl",
+          "month": "2021-10",
+          "record_count": 63,
+          "sha256": "0450cae3cd5ea1ddc251555d4ba9aa7355bf2e04a6e9a6af55979931c2ecce2c"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2021-11.jsonl",
+          "month": "2021-11",
+          "record_count": 62,
+          "sha256": "25094a8b5b7ff1541308121dd0c2a41310891372528891466c5c4440ecda65ad"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2021-12.jsonl",
+          "month": "2021-12",
+          "record_count": 66,
+          "sha256": "8fd2f15fa3d8472249a1a40cb6ff8b297c77c84a951fb9788d11df598b88f1d5"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2022-01.jsonl",
+          "month": "2022-01",
+          "record_count": 64,
+          "sha256": "90f23acde44689e2b815888bfcb1972f11cd22c49bdefa52309fec26f4ce9356"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2022-02.jsonl",
+          "month": "2022-02",
+          "record_count": 57,
+          "sha256": "fc5ada1c4b545a7379d6fea706465fddaba6d46e39412b9c751f690a978cba23"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2022-03.jsonl",
+          "month": "2022-03",
+          "record_count": 64,
+          "sha256": "f2d47d1eb956e7bb45ad03a4a1da394815e17268ac48337b238675d759628d27"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2022-04.jsonl",
+          "month": "2022-04",
+          "record_count": 62,
+          "sha256": "6dab1aabdd155cb8987b0ce0210d63340bc608d4cccb0c95346d080bfad65859"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2022-05.jsonl",
+          "month": "2022-05",
+          "record_count": 63,
+          "sha256": "bd5da7f32fb2178b360097389b7977c399984837bfdaa14ae0fc8207f864f350"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2022-06.jsonl",
+          "month": "2022-06",
+          "record_count": 63,
+          "sha256": "e65206097aa1dadc1a370d12d3ccbe2bc85611f954d5762fd4e61455a534a613"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2022-07.jsonl",
+          "month": "2022-07",
+          "record_count": 63,
+          "sha256": "433cfb4f18a14d9ff714967e8b946f0e54adb2db7c2bdc37a64c624e3a893172"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2022-08.jsonl",
+          "month": "2022-08",
+          "record_count": 63,
+          "sha256": "aaf9852a1688678d612671460288c3a5157d899d5ddbb6ebd3db1d3aa96fc497"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2022-09.jsonl",
+          "month": "2022-09",
+          "record_count": 63,
+          "sha256": "d7e8296bdffe753d28beb5e90e43fd13c34858d7aa43c78561b749f3f2fd99fc"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2022-10.jsonl",
+          "month": "2022-10",
+          "record_count": 63,
+          "sha256": "596d2d7fe4ad4f01d85b06481f7a22bdb9426945ee2066e2fff9b774f73b86e0"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2022-11.jsonl",
+          "month": "2022-11",
+          "record_count": 61,
+          "sha256": "8fe7fbaea602dea5786696faec427ae97a78db81c2ac2281bb623dbb9f0f712f"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2022-12.jsonl",
+          "month": "2022-12",
+          "record_count": 67,
+          "sha256": "c5e353f69c150d883f9cbc90840e137e726c3e8ecbc2a4d5e1841d90cbad3666"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2023-01.jsonl",
+          "month": "2023-01",
+          "record_count": 63,
+          "sha256": "c98bbd8e22ecd31a75255110cdd7f00243969632a2df9c393daf55325ccb985d"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2023-02.jsonl",
+          "month": "2023-02",
+          "record_count": 57,
+          "sha256": "84f80aae9bb01fe1b959860fb7d228ab44a4bf67d0f1210dea9e8fa09ad3dd5d"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2023-03.jsonl",
+          "month": "2023-03",
+          "record_count": 65,
+          "sha256": "d28f92778024528e7af1f5a734c6deda15c2f29e31f828e619039935fb0d90e8"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2023-04.jsonl",
+          "month": "2023-04",
+          "record_count": 62,
+          "sha256": "125bcbd70ed85f63aab8e5477129b61b4a8af00d96d83c3f3caea4eefc65fc87"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2023-05.jsonl",
+          "month": "2023-05",
+          "record_count": 63,
+          "sha256": "8039c8cca88d4610f44f6265a45289b3b920e2921cc3e6073d67944d0ab616e2"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2023-06.jsonl",
+          "month": "2023-06",
+          "record_count": 63,
+          "sha256": "0710a75a5bca7bd89126d9360586e26e634192ab8fd641dd12c829a732b2a513"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2023-07.jsonl",
+          "month": "2023-07",
+          "record_count": 64,
+          "sha256": "22cbd9f816e07f83660a1ffe227c066d9a679181005b805a8c5b29eb3fe3d663"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2023-08.jsonl",
+          "month": "2023-08",
+          "record_count": 63,
+          "sha256": "d182b364adc84d23d9e6a7431c4a1abe18be12077ff4cfd4304e47b21bd33abb"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2023-09.jsonl",
+          "month": "2023-09",
+          "record_count": 63,
+          "sha256": "f9f09c6605a6f013fc9c9aa00bcc38a6a448de317d0b2d479bc62e7e338933e8"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2023-10.jsonl",
+          "month": "2023-10",
+          "record_count": 63,
+          "sha256": "83b76b5ac65274a9405c7ebc533976a3a29e901c8c5348bbf9f54f9b386ef598"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2023-11.jsonl",
+          "month": "2023-11",
+          "record_count": 63,
+          "sha256": "f4cc964282c303a94f30648e7e6ed9e8a864021c8544afd692306d093a3ad50e"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2023-12.jsonl",
+          "month": "2023-12",
+          "record_count": 65,
+          "sha256": "c2cc598251f6942aa70ce45c54637ce1921dccd97ae8e32a8374bf5d2f0b89e1"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2024-01.jsonl",
+          "month": "2024-01",
+          "record_count": 63,
+          "sha256": "de0efca808b9a7edd69be5c6a33e7491d1d39f7ede44ad13f029a4f35b4f5bd2"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2024-02.jsonl",
+          "month": "2024-02",
+          "record_count": 61,
+          "sha256": "9af649412acfebac4fdb6690fcacc4b0df131952281a7483b370de0e73647954"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2024-03.jsonl",
+          "month": "2024-03",
+          "record_count": 66,
+          "sha256": "8d35ac708b4a2da7b7dc8a6c6cee0725b06b959e3702369ea478520a98b81d58"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2024-04.jsonl",
+          "month": "2024-04",
+          "record_count": 61,
+          "sha256": "1fc74aa98c7a14f2b926ca7e27a9f3f86316f459d5b9cfcd2c3c70abb8a2a7e9"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2024-05.jsonl",
+          "month": "2024-05",
+          "record_count": 64,
+          "sha256": "bb57281fa00022702202c00057c48fb5e8284c88dc690a415357daf9285670aa"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2024-06.jsonl",
+          "month": "2024-06",
+          "record_count": 63,
+          "sha256": "4a6dae6f86f42ab1aeda044880e43243682ca1b6c07b621ba121165ee3d6b10e"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2024-07.jsonl",
+          "month": "2024-07",
+          "record_count": 63,
+          "sha256": "9340561e8a2909a560de19c13ebf0bd11359589656042008ab5ffbee112d0a71"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2024-08.jsonl",
+          "month": "2024-08",
+          "record_count": 64,
+          "sha256": "2cb4a24e1cfddaf8c15ca4736522b1f7e1f80c57be7aaf20c2e693337ea6537a"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2024-09.jsonl",
+          "month": "2024-09",
+          "record_count": 63,
+          "sha256": "d0551d6925c976e26e3bc3c0c79ee102465c17d6e1ea44b871833d1fb7706409"
+        },
+        {
+          "path": "data/archives/mstr-legacy/2024-10.jsonl",
+          "month": "2024-10",
+          "record_count": 11,
+          "sha256": "244f51eee03e16eac664daeb8e4de5a074f83ae93b312d123e60073956eade55"
+        }
+      ],
+      "archive_record_count": 3476,
+      "source_files": [
+        {
+          "path": "data/btcholdings.csv",
+          "sha256": "054dbd766f224f950d7bde67198c5f61c3b9d73ab506462e651564ad3a59fb9b",
+          "row_count": 42,
+          "columns": [
+            "Date",
+            "BTC_Purchased",
+            "Total_BTC",
+            "Total_Investment_USD"
+          ],
+          "provenance": "origin unknown; no writer in repo"
+        },
+        {
+          "path": "data/mstr_financial_data.csv",
+          "sha256": "a17fb6512ff58a6f430ce5e2119c260df2747524e216dd3987330bfa9d7af013",
+          "row_count": 18,
+          "columns": [
+            "Date",
+            "Total_Liabilities",
+            "Gross_Profit"
+          ],
+          "provenance": "writer not found in repo"
+        },
+        {
+          "path": "output/mstr_btc_metrics_daily.csv",
+          "sha256": "bea497287af5d9de58aea9f680e4574ee52638e705d2c02119aac0d40e8b2dae",
+          "row_count": 1680,
+          "columns": [
+            "Date",
+            "MSTR_Close",
+            "BTC-USD_Close",
+            "^GSPC_Close",
+            "BTC_Purchased",
+            "Total_BTC",
+            "Total_Investment_USD",
+            "Total_Assets",
+            "Total_Liabilities",
+            "Gross_Profit",
+            "MSTR_Market_Cap_USD",
+            "BTC_Holdings_Value_USD",
+            "BTC_to_Market_Cap_Ratio",
+            "Financial_Leverage_Ratio",
+            "Net_Assets_USD",
+            "BTC_to_Net_Assets_Ratio",
+            "Gross_Profit_Margin",
+            "Year"
+          ],
+          "provenance": "yfinance-derived; writer src/yf.py"
+        },
+        {
+          "path": "output/mstr_btc_metrics_monthly_avg.csv",
+          "sha256": "8427d77480e94cc1b76529cb85da234c16a2fdd547d98f8886ee2abea319f6fe",
+          "row_count": 56,
+          "columns": [
+            "Date",
+            "MSTR_Close",
+            "BTC-USD_Close",
+            "^GSPC_Close",
+            "BTC_Purchased",
+            "Total_BTC",
+            "Total_Investment_USD",
+            "Total_Assets",
+            "Total_Liabilities",
+            "Gross_Profit",
+            "MSTR_Market_Cap_USD",
+            "BTC_Holdings_Value_USD",
+            "BTC_to_Market_Cap_Ratio",
+            "Financial_Leverage_Ratio",
+            "Net_Assets_USD",
+            "BTC_to_Net_Assets_Ratio",
+            "Gross_Profit_Margin",
+            "Year"
+          ],
+          "provenance": "yfinance-derived; writer src/yf.py"
+        },
+        {
+          "path": "output/sp500_data.csv",
+          "sha256": "4585b065f6cfaf7c3cb6dd52e7851dbd573e78f9c06724c6c06d6fc6c52cb642",
+          "row_count": 1680,
+          "columns": [
+            "Date",
+            "Close"
+          ],
+          "provenance": "yfinance-derived; writer src/yf.py"
+        }
+      ],
+      "undated_record_count": 0,
+      "date_column": "Date",
+      "month_rule": "archive month is the YYYY-MM of the date column in each row; rows whose date does not parse go to undated.jsonl",
+      "captured_at": "2026-12-27T11:13:01Z",
+      "snapshot_required_provenance": [
+        "source_repository",
+        "source_commit_sha",
+        "source_path",
+        "captured_at"
+      ],
+      "revision_pinning_rule": "Pinned to one commit SHA. A new producer commit is a new archive month or a new pinned entry; accepted records are never overwritten.",
+      "retry_policy": "Fail closed on read errors, git blob id mismatch, invalid UTF-8 or JSON, an unexpected header, a file count other than 5, or a record outside its pinned scope.",
+      "rate_limit_policy": "Fetch the pinned raw contents once per run; do not refetch unchanged commits.",
+      "schema_expectations": "Each record is one CSV data row identified by source_file and source_row; fields holds every cell as a string keyed by the header.",
+      "failure_mode": "fail-closed"
+    }
+  }
+}

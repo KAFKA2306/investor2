@@ -399,6 +399,22 @@ finance_map:
       required_provenance: [source_repository, source_commit_sha, source_path, captured_at]
       failure_mode: fail-closed
       status: archived_22_artifacts_in_monthly_jsonl
+    mstr_legacy_archive:
+      registry_source: mstr_legacy_archive
+      registry_fragment: data/input_ledger/source_registry.d/mstr_legacy_archive.json
+      catalog: data/archives/mstr-legacy
+      source_kind: manual_import
+      required_provenance: [source_repository, source_commit_sha, source_path, captured_at]
+      failure_mode: fail-closed
+      status: archived_3476_rows_in_monthly_jsonl
+    mstr_bitcoin_treasury_archive:
+      registry_source: mstr_bitcoin_treasury_archive
+      registry_fragment: data/input_ledger/source_registry.d/mstr_bitcoin_treasury_archive.json
+      catalog: data/archives/mstr-bitcoin-treasury
+      source_kind: manual_import
+      required_provenance: [source_repository, source_commit_sha, source_path, captured_at]
+      failure_mode: fail-closed
+      status: archived_5_artifacts_in_monthly_jsonl
   dbt_models:
     project: dbt/investor2
     target: duckdb local disposable projection
@@ -463,6 +479,18 @@ finance_map:
         grain: artifact_path
         depends_on: [source:canonical.uranium_pris_archive]
         role: Types the pinned IAEA PRIS reactor JSONL archive into one row per artifact with its archive month from the source folder, and keeps the raw JSON content as text without parsing it.
+      - name: stg_mstr__legacy_archive
+        layer: staging
+        naming: canonical
+        grain: source_file, source_row
+        depends_on: [source:canonical.mstr_legacy_archive]
+        role: Types the pinned legacy KAFKA2306/mstr CSV archive into one row per CSV data row with its Date cell and archive month, and keeps every cell as a string in fields_json.
+      - name: stg_mstr__bitcoin_treasury_archive
+        layer: staging
+        naming: canonical
+        grain: artifact_path
+        depends_on: [source:canonical.mstr_bitcoin_treasury_archive]
+        role: Types the pinned KAFKA2306/mstr live bitcoin treasury JSON archive into one row per file with its source path, and keeps the parsed payload as JSON text.
       - name: stg_qiita__advent_calendar_articles
         layer: staging
         naming: canonical
@@ -840,6 +868,24 @@ data_map:
       source: KAFKA2306/uranium の data/official/pris-reactors（IAEA PRIS の原子炉ファイル 22 件。commit f5391db56d617a086744e69b92484c72a789336e に固定）
       rebuild: python scripts/econalert_archive.py fetch --group pris --sha f5391db56d617a086744e69b92484c72a789336e（同じ pin でのみ再実行する）
       notes: 検査は python scripts/econalert_archive.py verify --group pris（input-ledger-integrity.yml と task test が実行）。dbt の stg_uranium__pris_archive が読む。利用条件は確認していない（オーナー判断で取り込み）。uranium の data/official と api/v1 は変更しない
+    - id: mstr_legacy_archive
+      title: KAFKA2306/mstr の旧 CSV（BTC 保有、S&P 500、Yahoo 由来の価格）の pinned 月次アーカイブ
+      location: {kind: repo, path: data/archives/mstr-legacy}
+      updater: [scripts/econalert_archive.py]
+      update_path: 手動の script（fetch --group legacy --source-clone）が pinned な clone から読み、CSV の各データ行を Date の年月で月次 JSONL に書く
+      schedule: null
+      source: KAFKA2306/mstr の data/btcholdings.csv、data/mstr_financial_data.csv、output/mstr_btc_metrics_daily.csv、output/mstr_btc_metrics_monthly_avg.csv、output/sp500_data.csv（commit 179b662eb5a045139f101942063cd38153dec148 に固定。3,476 行）
+      rebuild: python scripts/econalert_archive.py fetch --group legacy --sha 179b662eb5a045139f101942063cd38153dec148 --source-clone <KAFKA2306/mstr の clone>（同じ pin でのみ再実行する。producer repo は変更しない）
+      notes: 検査は python scripts/econalert_archive.py verify --group legacy（--source-clone で pin 先の全行を再照合）。dbt の stg_mstr__legacy_archive が読む。Yahoo 由来の価格データを含み、provenance で区別する。利用条件は確認していない（オーナー判断で取り込み）。KAFKA2306/mstr は変更しない
+    - id: mstr_bitcoin_treasury_archive
+      title: KAFKA2306/mstr の live bitcoin treasury JSON の pinned 月次アーカイブ
+      location: {kind: repo, path: data/archives/mstr-bitcoin-treasury}
+      updater: [scripts/econalert_archive.py]
+      update_path: 手動の script（fetch --group bitcoin-treasury --source-clone）が pinned な clone から読み、各ファイルの最新の as-of 時刻の年月で月次 JSONL に書く
+      schedule: null
+      source: KAFKA2306/mstr の api/v1/bitcoin-treasury/*.json 5 件（commit 179b662eb5a045139f101942063cd38153dec148 に固定）
+      rebuild: python scripts/econalert_archive.py fetch --group bitcoin-treasury --sha 179b662eb5a045139f101942063cd38153dec148 --source-clone <KAFKA2306/mstr の clone>（同じ pin でのみ再実行する）
+      notes: 検査は python scripts/econalert_archive.py verify --group bitcoin-treasury（--source-clone で pin 先の全ファイルを再照合）。dbt の stg_mstr__bitcoin_treasury_archive が読む。KAFKA2306/mstr の api/v1 は変更しない
     - id: snapshots
       title: 外部 snapshot の本体
       location: {kind: repo, path: data/snapshots}

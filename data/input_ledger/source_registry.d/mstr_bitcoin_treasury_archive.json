@@ -1,0 +1,86 @@
+{
+  "schema_version": "investor2.input-source-registry.v1",
+  "sources": {
+    "mstr_bitcoin_treasury_archive": {
+      "enabled": true,
+      "adapter": "pinned_repository_artifact_archive",
+      "primary_source": "Live Strategy bitcoin treasury JSON in KAFKA2306/mstr api/v1/bitcoin-treasury, read through the pinned commit",
+      "source_repository": "KAFKA2306/mstr",
+      "source_commit_sha": "179b662eb5a045139f101942063cd38153dec148",
+      "source_scope": "api/v1/bitcoin-treasury/*.json",
+      "file_count": 5,
+      "archive_directory": "data/archives/mstr-bitcoin-treasury",
+      "archive_jsonl_files": [
+        {
+          "path": "data/archives/mstr-bitcoin-treasury/2026-05.jsonl",
+          "month": "2026-05",
+          "record_count": 1,
+          "sha256": "cf774c795a0999411b6e3adf2816e05b1c75da0e963fb29398586fff8bb7db38"
+        },
+        {
+          "path": "data/archives/mstr-bitcoin-treasury/2026-07.jsonl",
+          "month": "2026-07",
+          "record_count": 3,
+          "sha256": "47d2a38a9b9805ff98ce72cfeca09ce135e4ecd4364624d22e5a157e218c6010"
+        },
+        {
+          "path": "data/archives/mstr-bitcoin-treasury/2026-12.jsonl",
+          "month": "2026-12",
+          "record_count": 1,
+          "sha256": "4727fbd126f704e9ea087f647ce3b51a367dca0c3a81629ae5fffbcbe382e735"
+        }
+      ],
+      "archive_record_count": 5,
+      "artifacts": [
+        {
+          "source_path": "api/v1/bitcoin-treasury/events.json",
+          "artifact_path": "mstr/179b662eb5a045139f101942063cd38153dec148/api/v1/bitcoin-treasury/events.json",
+          "source_sha256": "a88149ac41cf60535ec8554987958509770f67697dbdce32ad7f5ad1a47c3a02",
+          "as_of": "2026-07-06",
+          "archive_month": "2026-07"
+        },
+        {
+          "source_path": "api/v1/bitcoin-treasury/index.json",
+          "artifact_path": "mstr/179b662eb5a045139f101942063cd38153dec148/api/v1/bitcoin-treasury/index.json",
+          "source_sha256": "82659f14e060bbda7f8249529f120e5f73be21e9949a96bd6ae0d459765b8ccb",
+          "as_of": "2026-12-26",
+          "archive_month": "2026-12"
+        },
+        {
+          "source_path": "api/v1/bitcoin-treasury/instruments.json",
+          "artifact_path": "mstr/179b662eb5a045139f101942063cd38153dec148/api/v1/bitcoin-treasury/instruments.json",
+          "source_sha256": "686bca26a6e2f9c8e6e5c423d8b8efed1e07c8cacd8a9d11bd78eab1ebce0b8a",
+          "as_of": "2026-05-26",
+          "archive_month": "2026-05"
+        },
+        {
+          "source_path": "api/v1/bitcoin-treasury/latest.json",
+          "artifact_path": "mstr/179b662eb5a045139f101942063cd38153dec148/api/v1/bitcoin-treasury/latest.json",
+          "source_sha256": "01b077024233dcf138e367ea7a4f4872f2e8fcb97c9463dec1be78ebd2164f4c",
+          "as_of": "2026-07-06",
+          "archive_month": "2026-07"
+        },
+        {
+          "source_path": "api/v1/bitcoin-treasury/snapshots.json",
+          "artifact_path": "mstr/179b662eb5a045139f101942063cd38153dec148/api/v1/bitcoin-treasury/snapshots.json",
+          "source_sha256": "f7ecf308874b085e3d4e71268c897e68f93c6b0b6c0cdef07cb1f393e564cf92",
+          "as_of": "2026-07-06",
+          "archive_month": "2026-07"
+        }
+      ],
+      "month_rule": "archive month is the YYYY-MM of the latest as-of stamp in each file (keys: as_of, generated_at, known_at, observed_at, filed_at, retrieved_at; effective_at is not used)",
+      "captured_at": "2026-12-27T11:13:01Z",
+      "snapshot_required_provenance": [
+        "source_repository",
+        "source_commit_sha",
+        "source_path",
+        "captured_at"
+      ],
+      "revision_pinning_rule": "Pinned to one commit SHA. A new producer commit is a new archive month or a new pinned entry; accepted records are never overwritten.",
+      "retry_policy": "Fail closed on read errors, git blob id mismatch, invalid UTF-8 or JSON, an unexpected header, a file count other than 5, or a record outside its pinned scope.",
+      "rate_limit_policy": "Fetch the pinned raw contents once per run; do not refetch unchanged commits.",
+      "schema_expectations": "Each record is one parsed JSON file under payload, identified by artifact_path and source_sha256.",
+      "failure_mode": "fail-closed"
+    }
+  }
+}
