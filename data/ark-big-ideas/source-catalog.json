@@ -61,12 +61,12 @@
     {
       "theme": "Distributed Energy / Electricity",
       "logical_repo": "energy-supply",
-      "current_repo": "KAFKA2306/oil",
+      "current_repo": "KAFKA2306/Electricity",
       "status": "ready",
       "check_live": true,
-      "canonical_url": "https://github.com/KAFKA2306/oil/blob/main/api/v1/electricity/index.json",
-      "raw_url": "https://raw.githubusercontent.com/KAFKA2306/oil/main/api/v1/electricity/index.json",
-      "issue_url": "https://github.com/KAFKA2306/oil/issues/12"
+      "canonical_url": "https://github.com/KAFKA2306/Electricity/blob/main/api/v1/electricity/index.json",
+      "raw_url": "https://raw.githubusercontent.com/KAFKA2306/Electricity/main/api/v1/electricity/index.json",
+      "issue_url": "https://github.com/KAFKA2306/Electricity/issues/12"
     },
     {
       "theme": "Autonomous Vehicles",

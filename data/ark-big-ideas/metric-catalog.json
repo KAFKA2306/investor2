@@ -48,9 +48,9 @@
       "feed_id": "energy-supply-metrics",
       "logical_repo": "energy-supply",
       "adapter": "ai_consumer_metrics",
-      "repository": "KAFKA2306/oil",
+      "repository": "KAFKA2306/Electricity",
       "ref": "main",
-      "raw_url": "https://raw.githubusercontent.com/KAFKA2306/oil/main/api/v1/electricity/metrics.json"
+      "raw_url": "https://raw.githubusercontent.com/KAFKA2306/Electricity/main/api/v1/electricity/metrics.json"
     },
     {
       "feed_id": "autonomous-vehicles-summary",

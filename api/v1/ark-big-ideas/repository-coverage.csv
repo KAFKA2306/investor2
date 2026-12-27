@@ -9,6 +9,6 @@ DeFi Applications,KAFKA2306/skew,true,true,false,true,false,false,true,"""1e5c21
 Multiomics,KAFKA2306/multiomics,true,true,false,true,true,false,true,"""984d19a871607cb24b35500427ba436c04e8368b"""
 Reusable Rockets,KAFKA2306/space_launches,true,true,true,true,true,false,true,"""4b3bb568da80237779daf1ff23f31bfe37329b67"""
 Robotics,KAFKA2306/factory,true,true,true,true,true,false,true,"""668fdb8cf61f88af0eb3772bbc6a3ef89632d414"""
-Distributed Energy,KAFKA2306/oil + KAFKA2306/uranium,true,true,false,true,true,false,true,"[""e564a59d2b04a623a8cb2afc86c9e07d3c1087a7"", ""68200213bce67782bfd768c909350659b8d80312""]"
+Distributed Energy,KAFKA2306/Electricity + KAFKA2306/uranium,true,true,false,true,true,false,true,"[""e564a59d2b04a623a8cb2afc86c9e07d3c1087a7"", ""68200213bce67782bfd768c909350659b8d80312""]"
 Autonomous Vehicles,KAFKA2306/autonomous-vehicles,true,true,false,true,false,false,true,"""8aa8ce372db16abedd20f378a6e88b0c8717b4ea"""
 Autonomous Logistics,KAFKA2306/autonomous-logistics,true,true,true,true,false,false,true,"""518527d95e5005099f3526ecdc5dc907df0c7d64"""
