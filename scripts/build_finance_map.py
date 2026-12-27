@@ -117,6 +117,23 @@ def validate(
         if repo.get("role") not in REPO_ROLES:
             raise MapError(f"unknown role for {repo['id']}: {repo.get('role')}")
 
+    # Repository dispositions: a done step must name its date and where the result is used
+    dispositions = fmap["repository_dispositions"]["items"]
+    disposition_ids = [item["id"] for item in dispositions]
+    if len(disposition_ids) != len(set(disposition_ids)):
+        raise MapError("duplicate id in finance_map.repository_dispositions.items")
+    for item in dispositions:
+        if not item.get("parts"):
+            raise MapError(f"disposition {item['id']} has no parts")
+        for part in item["parts"]:
+            status = part.get("status")
+            if status == "done" and not (part.get("executed_on") and part.get("used_in")):
+                raise MapError(f"done step of {item['id']} needs executed_on and used_in: {part.get('step')}")
+            if status == "pending" and part.get("executed_on"):
+                raise MapError(f"pending step of {item['id']} must not have executed_on: {part.get('step')}")
+            if status not in {"done", "pending"}:
+                raise MapError(f"unknown status for {item['id']}: {status}")
+
     # dbt models: the schema declares exactly the SQL files on disk
     dbt = fmap["dbt_models"]
     declared = dbt["models"]
@@ -214,6 +231,7 @@ def build_view(fmap: dict[str, Any], models_root: Path = DBT_MODELS) -> dict[str
         "roles": fmap["roles"],
         "repositories": fmap["repositories"],
         "archive_candidates": fmap.get("archive_candidates", []),
+        "repository_dispositions": fmap["repository_dispositions"],
         "external_import_contracts": fmap.get("external_import_contracts", {}),
         "dbt": {
             "project": dbt["project"],
@@ -232,6 +250,34 @@ def _cell(value: Any) -> str:
     if isinstance(value, list):
         return ", ".join(str(item) for item in value)
     return str(value).replace("|", "\\|")
+
+
+def _render_dispositions(dispositions: dict[str, Any]) -> list[str]:
+    lines = [
+        "## Repository dispositions",
+        "",
+        f"Owner answer {dispositions['owner_answer']} ({dispositions['owner_answer_date']}). "
+        "Each step is `done` (with its date and where the result is used) or `pending`.",
+        "",
+    ]
+    for item in dispositions["items"]:
+        lines += [
+            f"### {item['id']}",
+            "",
+            f"- repository: {item['repository']}",
+            f"- decision: {item['decision']}",
+            f"- basis: {item['basis']}",
+        ]
+        for part in item["parts"]:
+            if part["status"] == "done":
+                lines.append(f"- [done {part['executed_on']}] {part['step']}")
+            else:
+                lines.append(f"- [pending] {part['step']}")
+            for key, label in (("evidence", "evidence"), ("used_in", "使用先"), ("owner", "owner")):
+                if part.get(key):
+                    lines.append(f"  - {label}: {part[key]}")
+        lines.append("")
+    return lines
 
 
 def render_markdown(view: dict[str, Any]) -> str:
@@ -256,6 +302,9 @@ def render_markdown(view: dict[str, Any]) -> str:
         "",
         f"Archive candidates: {_cell(view['archive_candidates']) or 'none'}.",
         "",
+    ]
+    lines += _render_dispositions(view["repository_dispositions"])
+    lines += [
         "## External import contracts",
         "",
     ]
