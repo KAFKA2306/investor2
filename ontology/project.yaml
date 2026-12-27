@@ -1241,7 +1241,7 @@ data_map:
       schedule: null
       source: "不明（市場日次、シグナル、文書、バックテスト結果の入力元は未確認）"
       rebuild: "なし（元データからの再構築は不可。ほかにないデータ）"
-      notes: "<derived-cache> は D: 直下の派生キャッシュ folder（20 件、約 2.3 GiB）。内訳は残す 4 件（本行、memory、uqtl、websearch/tavily）、判断待ち 14 件（API で取り直せるもの 10 件、書き込み元が見つからないもの 4 件）、削除済み 2 件（2026-12-27）。保管の元データ（J-Quants の CSV、2017〜2022）からは、どの DB も再構築できない。読み手は ts-agent/src/db/scripts/migrate_to_postgres.ts:22 の名前のみ。市場日次 約 84 万行、シグナル 855、文書 1842、バックテスト 7"
+      notes: "<derived-cache> は D: 直下の派生キャッシュ folder（20 件、約 2.3 GiB）。内訳は残す 18 件（本行、memory、uqtl、websearch/tavily の 4 件と、2026-12-28 のオーナー判断で残す（今は処分しない）と決めた 14 件）、削除済み 2 件（2026-12-27）。14 件の内訳は API で取り直せるもの 10 件、書き込み元が見つからないもの 4 件。保管の元データ（J-Quants の CSV、2017〜2022）からは、どの DB も再構築できない。読み手は ts-agent/src/db/scripts/migrate_to_postgres.ts:22 の名前のみ。市場日次 約 84 万行、シグナル 855、文書 1842、バックテスト 7"
     - id: derived_cache_memory
       title: "派生キャッシュ memory.sqlite（残す・判断済み）"
       location: {kind: local, logical: "<derived-cache>/memory.sqlite", note: "リポジトリ外・非 git"}
