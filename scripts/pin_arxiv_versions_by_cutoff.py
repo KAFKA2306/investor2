@@ -8,16 +8,15 @@ from pathlib import Path
 from typing import Any
 
 from pin_arxiv_versions import (
-    ROOT,
     canonical_json_bytes,
     fetch_specific_versions,
-    sha256_file,
     selected_candidates,
+    sha256_file,
 )
 
 SCHEMA_VERSION = "investor2.arxiv-version-pins-by-cutoff.v1"
 EXPLICIT_VERSION = re.compile(r"https://arxiv\.org/abs/(?P<id>\d{4}\.\d{4,5})v(?P<n>[1-9]\d*)$")
-EXPECTED_2019_SOURCE_SHA256 = "7d7fcb2639219c5a2e528ac63347e2d18b73fa46ed8637e4832322dd9c8b90cb"
+EXPECTED_2019_SOURCE_SHA256 = "cad1bf90575008334d3a027fddbde3a46efec75abf0ae3eaa1944a3aca916ea2"
 
 
 def explicit_latest(candidate: dict[str, Any]) -> tuple[str, int]:
@@ -60,10 +59,7 @@ def build_pin(
             }
         )
 
-    eligible = [
-        row for row in versions
-        if isinstance(row.get("updated"), str) and row["updated"] <= cutoff
-    ]
+    eligible = [row for row in versions if isinstance(row.get("updated"), str) and row["updated"] <= cutoff]
     selected = eligible[-1] if eligible else None
     status = "VERIFIED"
     reasons: list[str] = []
@@ -75,10 +71,11 @@ def build_pin(
         reasons.append("NO_VERSION_PUBLIC_BY_CUTOFF")
 
     first = next((row for row in versions if row["version"] == "v1"), None)
-    later = [] if selected is None else [
-        row["version"] for row in versions
-        if int(row["version"][1:]) > int(selected["version"][1:])
-    ]
+    later: list[str] = (
+        []
+        if selected is None
+        else [row["version"] for row in versions if int(row["version"][1:]) > int(selected["version"][1:])]
+    )
     return {
         "arxiv_id": arxiv_id,
         "title": candidate.get("title"),

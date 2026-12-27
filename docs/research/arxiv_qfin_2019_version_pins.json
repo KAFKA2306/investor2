@@ -4211,8 +4211,8 @@
     }
   ],
   "schema_version": "investor2.arxiv-version-pins-by-cutoff.v1",
-  "selection_manifest_sha256": "0d6f138c785295d839d7855f229cfeae3dd580704028d7407f24672be4ed8e45",
-  "source_snapshot_sha256": "7d7fcb2639219c5a2e528ac63347e2d18b73fa46ed8637e4832322dd9c8b90cb",
+  "selection_manifest_sha256": "2b5d1075bb474873b91933ba31f59559f3c1ca4513400554977d0fce81eebc0e",
+  "source_snapshot_sha256": "cad1bf90575008334d3a027fddbde3a46efec75abf0ae3eaa1944a3aca916ea2",
   "summary": {
     "selected_count": 129,
     "status_counts": {
