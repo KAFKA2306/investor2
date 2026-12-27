@@ -88,10 +88,10 @@
       "logical_repo": "energy-supply",
       "projection": {
         "adapter": "ai_consumer_metrics",
-        "artifact_path": "data/ark-big-ideas/snapshots/energy-supply-metrics/30083a102965d41e5c04c38756024c77c31a0f756048577ecf1550fa628fa605.json",
+        "artifact_path": "data/ark-big-ideas/snapshots/energy-supply-metrics/cc241c809196e978cc8e996ad9eb0a438d19104d969540f404c7ca365b0aa1c0.json",
         "feed_id": "energy-supply-metrics",
-        "mirror_sha256": "30083a102965d41e5c04c38756024c77c31a0f756048577ecf1550fa628fa605",
-        "mirror_snapshot_id": "f8eaefb6ef529bd59241",
+        "mirror_sha256": "cc241c809196e978cc8e996ad9eb0a438d19104d969540f404c7ca365b0aa1c0",
+        "mirror_snapshot_id": "6fa00daca7074b6add62",
         "row_count": 4
       },
       "status": "ready",
@@ -164,10 +164,10 @@
       "logical_repo": "tokenized-assets",
       "projection": {
         "adapter": "tokenized_assets_issuer",
-        "artifact_path": "data/ark-big-ideas/snapshots/tokenized-assets-issuer/624671bb865ccc468933bbbc1c429f5df46de52fced5eb3c15494cada571af0e.json",
+        "artifact_path": "data/ark-big-ideas/snapshots/tokenized-assets-issuer/ce303c3d94c249a9c3b1a20d8472de8ff66189d53286db9ef72a5c4d80c862f3.json",
         "feed_id": "tokenized-assets-issuer",
-        "mirror_sha256": "624671bb865ccc468933bbbc1c429f5df46de52fced5eb3c15494cada571af0e",
-        "mirror_snapshot_id": "10f2ad2648c9460e1b01",
+        "mirror_sha256": "ce303c3d94c249a9c3b1a20d8472de8ff66189d53286db9ef72a5c4d80c862f3",
+        "mirror_snapshot_id": "da0c9379f78bedc2fe81",
         "row_count": 16
       },
       "status": "ready",
@@ -228,10 +228,10 @@
       "logical_repo": "space-launches",
       "projection": {
         "adapter": "space_launches_monthly",
-        "artifact_path": "data/ark-big-ideas/snapshots/space-launches-monthly-cadence/34063c42338fb595f4262dbfc05c917ebeb32ac6fdb9c66a71a1351487fb7ca1.json",
+        "artifact_path": "data/ark-big-ideas/snapshots/space-launches-monthly-cadence/1624ffca82cfe3e9b71286d1eeef2c30905a0a7e617976b2d78bbf58c513de29.json",
         "feed_id": "space-launches-monthly-cadence",
-        "mirror_sha256": "34063c42338fb595f4262dbfc05c917ebeb32ac6fdb9c66a71a1351487fb7ca1",
-        "mirror_snapshot_id": "215ecd53eeda9cf2586a",
+        "mirror_sha256": "1624ffca82cfe3e9b71286d1eeef2c30905a0a7e617976b2d78bbf58c513de29",
+        "mirror_snapshot_id": "7b89231c281be2154016",
         "row_count": 36
       },
       "status": "ready",
