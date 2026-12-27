@@ -378,6 +378,42 @@ models:
         data_tests: [not_null]
       - name: captured_at
         data_tests: [not_null]
+  - name: stg_econalert__fred_archive
+    columns:
+      - name: artifact_path
+        data_tests: [not_null, unique]
+      - name: artifact_sha256
+        data_tests: [not_null]
+      - name: source_path
+        data_tests: [not_null]
+      - name: source_sha
+        data_tests: [not_null]
+      - name: captured_at
+        data_tests: [not_null]
+  - name: stg_econalert__us_profit_distribution_archive
+    columns:
+      - name: artifact_path
+        data_tests: [not_null, unique]
+      - name: artifact_sha256
+        data_tests: [not_null]
+      - name: source_path
+        data_tests: [not_null]
+      - name: source_sha
+        data_tests: [not_null]
+      - name: captured_at
+        data_tests: [not_null]
+  - name: stg_econalert__world_bank_archive
+    columns:
+      - name: artifact_path
+        data_tests: [not_null, unique]
+      - name: artifact_sha256
+        data_tests: [not_null]
+      - name: source_path
+        data_tests: [not_null]
+      - name: source_sha
+        data_tests: [not_null]
+      - name: captured_at
+        data_tests: [not_null]
   - name: snapshot_coverage
     columns:
       - name: reuse_key
