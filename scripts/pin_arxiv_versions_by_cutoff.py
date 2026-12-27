@@ -17,7 +17,7 @@ from pin_arxiv_versions import (
 
 SCHEMA_VERSION = "investor2.arxiv-version-pins-by-cutoff.v1"
 EXPLICIT_VERSION = re.compile(r"https://arxiv\.org/abs/(?P<id>\d{4}\.\d{4,5})v(?P<n>[1-9]\d*)$")
-EXPECTED_2019_SOURCE_SHA256 = "7d7fcb2639219c5a2e528ac63347e2d18b73fa46ed8637e4832322dd9c8b90cb"
+EXPECTED_2019_SOURCE_SHA256 = "cad1bf90575008334d3a027fddbde3a46efec75abf0ae3eaa1944a3aca916ea2"
 
 
 def explicit_latest(candidate: dict[str, Any]) -> tuple[str, int]:
