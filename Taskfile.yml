@@ -79,6 +79,15 @@ tasks:
       - uv sync --locked --python 3.12 --only-group analytics --no-install-project
       - uv run --python 3.12 --only-group analytics --no-sync python scripts/build_finance_map.py --check
       - uv run --python 3.12 --only-group analytics --no-sync python scripts/build_data_map.py --check
+
+  ontology:map:private:
+    desc: Write the private data map to INVESTOR2_PRIVATE_ROOT (outside the repo; never committed; not run in CI)
+    env:
+      UV_PROJECT_ENVIRONMENT: .venv/dbt
+    cmds:
+      - uv sync --locked --python 3.12 --only-group analytics --no-install-project
+      - uv run --python 3.12 --only-group analytics --no-sync python scripts/build_data_map.py --private
+      - uv run --python 3.12 --only-group analytics --no-sync python scripts/build_data_map.py --check
       - uv run --python 3.12 --only-group analytics --no-sync python -m unittest tests.test_finance_map tests.test_data_map
 
   analytics:advent-calendar:

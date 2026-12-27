@@ -214,7 +214,7 @@ finance_map:
       visibility: public
       provides: ["monthly JSONL archive（PR 14）", "api/v1（archive から再構築）"]
       wiring: not_wired_to_host
-      lifecycle: "未 merge の作業ブランチは退避してから削除済み。ローカル checkout あり（場所は非公開記録）"
+      lifecycle: "未 merge の作業ブランチは退避してから削除済み。ローカルの作業フォルダ（場所は非公開記録）は空で、.git は無い（2026-12-27 確認）。空フォルダは削除せず残す"
       evidence: ["repository_dispositions.tokenized_assets", "external_import_contracts.external_repository_artifact.pending_wiring"]
     - id: finBI
       repository: KAFKA2306/finBI
@@ -900,6 +900,15 @@ data_map:
       schedule: null
       source: 不明
       rebuild: 再構築不可（原本の保管）
+    - id: personal_private_map
+      title: 個人データ（非公開の地図で管理）
+      location: {kind: private, note: "非公開。リポジトリの外で管理する。場所・名称・件数は本 map に載せない"}
+      personal: true
+      updater: [不明]
+      update_path: 不明
+      schedule: null
+      source: 不明
+      rebuild: "非公開の地図の手順による（本 map には載せない）"
     - id: marketdata_cache
       title: 市場データのキャッシュ（SQLite）
       location: {kind: local, logical: "<finance-root>/logs/cache/marketdata.sqlite", note: "`<finance-root>` 直下、リポジトリ外・非 git。約 143 KB"}
@@ -925,8 +934,8 @@ data_map:
       update_path: "ローカルの clone は削除済み。未 commit の変更とデータはリポジトリ外に退避済み（SHA-256 で検証）"
       schedule: null
       source: "個人データ（家計の取引データ）。リポジトリ外の退避先にのみ存在し、内容は記載しない"
-      rebuild: "https://github.com/KAFKA2306/expense から clone し直す。個人データは退避先から戻す"
-      notes: "処分は Item 440（Done）。記録上の HEAD a3f6e60 は origin/main に含まれるとされるが、2026-12-27 の GitHub 確認では KAFKA2306/expense に main は無く（branch は develop のみ）、a3f6e60 も見つからなかった。clone 後にこの差を確認する"
+      rebuild: "https://github.com/KAFKA2306/expense から clone する（既定ブランチは develop）。main（a3f6e60）は退避用の git bundle から取り出す。個人データは退避先から戻す"
+      notes: "処分は Item 440（Done）。GitHub の確認（2026-12-27）: 既定ブランチは develop のみで main は無い。リポジトリは archived、最終 push は 2026-08-08。main が消えた時期と理由は未確認。退避用の git bundle（リポジトリの外。git bundle verify で完全な履歴を確認）は refs/heads/main として a3f6e60 を含む。GitHub 側は復元しない（archived のため、変更にはオーナーの承認が必要）"
     - id: finance_mitsui_competition
       title: mitsui-commodity-prediction-challenge（Kaggle の競技リポ、非 git）
       location: {kind: local, logical: "<finance-root>/mitsui-commodity-prediction-challenge", note: "clone は削除済み（Item 441）。残るのは .venv/（約 1.3 GB）。再取得の費用が大きいため意図して残す。非 git"}

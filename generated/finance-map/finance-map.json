@@ -850,7 +850,7 @@
         "external_import_contracts.external_repository_artifact.pending_wiring"
       ],
       "id": "tokenized_assets",
-      "lifecycle": "未 merge の作業ブランチは退避してから削除済み。ローカル checkout あり（場所は非公開記録）",
+      "lifecycle": "未 merge の作業ブランチは退避してから削除済み。ローカルの作業フォルダ（場所は非公開記録）は空で、.git は無い（2026-12-27 確認）。空フォルダは削除せず残す",
       "provides": [
         "monthly JSONL archive（PR 14）",
         "api/v1（archive から再構築）"

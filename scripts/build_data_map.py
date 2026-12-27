@@ -8,11 +8,17 @@ Do not edit docs/ledger/data-map.md by hand: change ontology/project.yaml and re
 Usage:
     python scripts/build_data_map.py            # write docs/ledger/data-map.md
     python scripts/build_data_map.py --check    # fail if the generated file is stale
+
+Private map (personal rows; never committed, never run in CI):
+    INVESTOR2_PRIVATE_ROOT=<private-root> python scripts/build_data_map.py --private
+    reads <private-root>/data-map-private.yaml and writes <private-root>/data-map-private.md.
+    The private root must lie outside this repository; the script refuses otherwise.
 """
 
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import sys
 from pathlib import Path
@@ -25,6 +31,9 @@ ONTOLOGY = ROOT / "ontology" / "project.yaml"
 WORKFLOWS = ROOT / ".github" / "workflows"
 TASKFILE = ROOT / "Taskfile.yml"
 OUT = ROOT / "docs" / "ledger" / "data-map.md"
+PRIVATE_ENV = "INVESTOR2_PRIVATE_ROOT"
+PRIVATE_SOURCE = "data-map-private.yaml"
+PRIVATE_OUT = "data-map-private.md"
 
 KINDS = {"repo", "local", "external", "private"}
 UNKNOWN = "不明"
@@ -43,6 +52,30 @@ def load_areas(path: Path = ONTOLOGY) -> tuple[str, list[dict[str, Any]]]:
     section = data.get("data_map") if isinstance(data, dict) else None
     if not isinstance(section, dict) or not isinstance(section.get("areas"), list):
         raise DataMapError("ontology/project.yaml must contain data_map.areas")
+    return str(section["as_of"]), section["areas"]
+
+
+def private_root_from_env(environ: dict[str, str] | None = None) -> Path:
+    """Return the private root named by INVESTOR2_PRIVATE_ROOT, refusing any path inside this repository."""
+    value = (os.environ if environ is None else environ).get(PRIVATE_ENV, "").strip()
+    if not value:
+        raise DataMapError(f"--private needs the {PRIVATE_ENV} environment variable")
+    root = Path(value).resolve()
+    if root == ROOT or ROOT in root.parents:
+        raise DataMapError(f"{PRIVATE_ENV} must point outside this repository")
+    if not root.is_dir():
+        raise DataMapError(f"{PRIVATE_ENV} is not a directory")
+    return root
+
+
+def load_private_areas(root: Path) -> tuple[str, list[dict[str, Any]]]:
+    source = root / PRIVATE_SOURCE
+    if not source.is_file():
+        raise DataMapError(f"private source is missing: {PRIVATE_SOURCE}")
+    data = yaml.safe_load(source.read_text(encoding="utf-8"))
+    section = data.get("data_map_private") if isinstance(data, dict) else None
+    if not isinstance(section, dict) or not isinstance(section.get("areas"), list):
+        raise DataMapError(f"{PRIVATE_SOURCE} must contain data_map_private.areas")
     return str(section["as_of"]), section["areas"]
 
 
@@ -165,14 +198,26 @@ def _location_cell(area: dict[str, Any]) -> str:
     return text
 
 
-def render(as_of: str, areas: list[dict[str, Any]]) -> str:
-    lines = [
-        "<!-- 生成物。手で編集しない。ontology/project.yaml の data_map を直し、`task ontology:map` で再生成する。 -->",
-        "",
-        "# データの地図",
-        "",
-        "投資 repo（investor2）で扱うデータ領域ごとの、場所、更新者、更新経路、定時、出典、再構築手順を示す。",
-        "各項目の正本は `ontology/project.yaml` の `data_map`。「不明」は未確認の項目で、確認するまで正本として扱わない。",
+def render(as_of: str, areas: list[dict[str, Any]], *, private: bool = False) -> str:
+    if private:
+        header = [
+            "<!-- 生成物。非公開。リポジトリの外に書き、コミットしない。手で編集しない。data-map-private.yaml を直し、task ontology:map:private で再生成する。 -->",
+            "",
+            "# 非公開のデータの地図",
+            "",
+            "個人データの領域ごとの、場所、保管、再構築手順を示す。内容と中身の一覧は含めない。",
+            "正本は非公開の data-map-private.yaml。「不明」は未確認の項目。",
+        ]
+    else:
+        header = [
+            "<!-- 生成物。手で編集しない。ontology/project.yaml の data_map を直し、`task ontology:map` で再生成する。 -->",
+            "",
+            "# データの地図",
+            "",
+            "投資 repo（investor2）で扱うデータ領域ごとの、場所、更新者、更新経路、定時、出典、再構築手順を示す。",
+            "各項目の正本は `ontology/project.yaml` の `data_map`。「不明」は未確認の項目で、確認するまで正本として扱わない。",
+        ]
+    lines = header + [
         f"スキーマの確認時点: {as_of}。時刻は cron の定時（UTC と JST）で、実際の最終実行時刻は含めない。",
         "",
         "| 領域 | 場所 | 更新者 | 更新経路 | 定時（UTC / JST） | 上流 source | 再構築 |",
@@ -207,19 +252,30 @@ def render(as_of: str, areas: list[dict[str, Any]]) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--private", action="store_true", help=f"write the private map to ${PRIVATE_ENV}")
     args = parser.parse_args(argv)
-    as_of, areas = load_areas()
-    validate(areas)
-    text = render(as_of, areas)
+    if args.private:
+        root = private_root_from_env()
+        as_of, areas = load_private_areas(root)
+        validate(areas)
+        text = render(as_of, areas, private=True)
+        out, label = root / PRIVATE_OUT, PRIVATE_OUT
+        stale_hint = "private data map is stale; run task ontology:map:private"
+    else:
+        as_of, areas = load_areas()
+        validate(areas)
+        text = render(as_of, areas)
+        out, label = OUT, OUT.relative_to(ROOT).as_posix()
+        stale_hint = "docs/ledger/data-map.md is stale; run task ontology:map"
     if args.check:
-        current = OUT.read_text(encoding="utf-8") if OUT.exists() else ""
+        current = out.read_text(encoding="utf-8") if out.exists() else ""
         if current != text:
-            print("docs/ledger/data-map.md is stale; run task ontology:map", file=sys.stderr)
+            print(stale_hint, file=sys.stderr)
             return 1
-        print("data map is up to date")
+        print(f"{label} is up to date")
         return 0
-    OUT.write_bytes(text.encode("utf-8"))  # bytes, not text: keeps LF on every platform
-    print(f"wrote {OUT.relative_to(ROOT).as_posix()}")
+    out.write_bytes(text.encode("utf-8"))  # bytes, not text: keeps LF on every platform
+    print(f"wrote {label}")
     return 0
 
 
