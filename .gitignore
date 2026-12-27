@@ -49,6 +49,8 @@ debug*
 **/data/*
 !/data/archives/
 !/data/archives/**
+!/data/input_ledger/
+!/data/input_ledger/**
 cache/
 docs/bench/
 edinet2dataset/edinet_corpus/

@@ -350,6 +350,18 @@ models:
         data_tests: [not_null]
       - name: status_code
         data_tests: [not_null]
+  - name: stg_econalert__bls_archive
+    columns:
+      - name: artifact_path
+        data_tests: [not_null, unique]
+      - name: artifact_sha256
+        data_tests: [not_null]
+      - name: source_path
+        data_tests: [not_null]
+      - name: source_sha
+        data_tests: [not_null]
+      - name: captured_at
+        data_tests: [not_null]
   - name: snapshot_coverage
     columns:
       - name: reuse_key
