@@ -54,14 +54,14 @@ Owner answer e7822 (2026-12-27). Each step is `done` (with its date and where th
 ### tokenized_assets
 
 - repository: KAFKA2306/tokenized_assets
-- decision: 未 merge の作業ブランチを退避してから削除する（closed PR #13 の head。main には無い）
+- decision: 未 merge の作業ブランチを退避してから削除する（tokenized_assets の closed PR 13 の head。main には無い）
 - basis: オーナー回答 e7822（2026-12-27）
 - [done 2026-12-27] リポジトリ外に退避する（git bundle）
   - evidence: bundle を検証し、branch 数と mirror 数の一致を確認
   - 使用先: リポジトリ外の退避フォルダ `item458-tokenized`
 - [done 2026-12-27] リモートの作業ブランチ fix/tokenized-mint-burn-history を削除する
   - evidence: 削除 API は HTTP 204。その後の取得は 404
-  - 使用先: KAFKA2306/tokenized_assets のリモートブランチ（closed PR #13 の head）
+  - 使用先: KAFKA2306/tokenized_assets のリモートブランチ（closed PR 13 の head）
 
 ### personal-data-residue
 

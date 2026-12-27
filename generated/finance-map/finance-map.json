@@ -875,7 +875,7 @@
       },
       {
         "basis": "オーナー回答 e7822（2026-12-27）",
-        "decision": "未 merge の作業ブランチを退避してから削除する（closed PR #13 の head。main には無い）",
+        "decision": "未 merge の作業ブランチを退避してから削除する（tokenized_assets の closed PR 13 の head。main には無い）",
         "id": "tokenized_assets",
         "parts": [
           {
@@ -890,7 +890,7 @@
             "executed_on": "2026-12-27",
             "status": "done",
             "step": "リモートの作業ブランチ fix/tokenized-mint-burn-history を削除する",
-            "used_in": "KAFKA2306/tokenized_assets のリモートブランチ（closed PR #13 の head）"
+            "used_in": "KAFKA2306/tokenized_assets のリモートブランチ（closed PR 13 の head）"
           }
         ],
         "repository": "KAFKA2306/tokenized_assets"
