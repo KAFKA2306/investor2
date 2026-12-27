@@ -359,6 +359,14 @@ finance_map:
       required_provenance: [source_repository, source_commit_sha, source_path, captured_at]
       failure_mode: fail-closed
       status: archived_24_artifacts
+    electricity_eia_archive:
+      registry_source: electricity_eia_archive
+      registry_fragment: data/input_ledger/source_registry.d/electricity_eia_archive.json
+      catalog: data/archives/electricity-eia
+      source_kind: api
+      required_provenance: [source_repository, source_commit_sha, source_path, captured_at]
+      failure_mode: fail-closed
+      status: archived_131_artifacts_in_monthly_jsonl
   dbt_models:
     project: dbt/investor2
     target: duckdb local disposable projection
@@ -393,6 +401,12 @@ finance_map:
         grain: artifact_path
         depends_on: [source:canonical.econalert_bls_archive]
         role: Types the pinned econalert BLS JSONL archive into one row per artifact and keeps the raw JSON content as text without parsing it.
+      - name: stg_electricity__eia_archive
+        layer: staging
+        naming: canonical
+        grain: artifact_path
+        depends_on: [source:canonical.electricity_eia_archive]
+        role: Types the pinned EIA electricity monthly JSONL archive into one row per artifact with its UTC archive month, and keeps the raw JSON content as text without parsing it.
       - name: stg_qiita__advent_calendar_articles
         layer: staging
         naming: canonical
@@ -725,6 +739,15 @@ data_map:
       source: KAFKA2306/econalert の data/official（BLS 24 ファイル。commit ae0ea9a56d0a9de9d90decbf7e03d3019520ba5a に固定）
       rebuild: python scripts/econalert_bls_archive.py fetch --sha ae0ea9a56d0a9de9d90decbf7e03d3019520ba5a（同じ pin でのみ再実行する。別 commit は新しい月の archive にする）
       notes: 検査は python scripts/econalert_bls_archive.py verify（input-ledger-integrity.yml と task test が実行）。dbt の stg_econalert__bls_archive が読む
+    - id: electricity_eia_archive
+      title: EIA 電力データの pinned 月次アーカイブ
+      location: {kind: repo, path: data/archives/electricity-eia}
+      updater: [scripts/electricity_eia_archive.py]
+      update_path: 手動の script（fetch）が GitHub API で読み、各ファイルの retrieved_at（UTC）の年月で月次 JSONL と registry fragment を書く。別 commit の再取得は拒否する
+      schedule: null
+      source: KAFKA2306/Electricity の data/electricity/official（EIA の電力ファイル 131 件。commit 640757600f34b7e04c36549d38ee031cc06179f5 に固定）
+      rebuild: python scripts/electricity_eia_archive.py fetch --sha 640757600f34b7e04c36549d38ee031cc06179f5（同じ pin でのみ再実行する）
+      notes: 検査は python scripts/electricity_eia_archive.py verify（input-ledger-integrity.yml と task test が実行）。原典との照合は verify-source（network）。dbt の stg_electricity__eia_archive が読む。data/oil.csv と output/ は対象外
     - id: snapshots
       title: 外部 snapshot の本体
       location: {kind: repo, path: data/snapshots}

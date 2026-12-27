@@ -16,6 +16,7 @@
 | 外部 snapshot の台帳（input ledger） | repo: `data/input_ledger` | `factset-insight.yml`、`treasury-rates.yml`、`ark-big-ideas-source-health.yml` | 上の各 workflow が scripts/snapshot_store.py で登録する。定時の独立 run はない | 定時なし | 登録された各 snapshot の出典（data/input_ledger/source_registry.json を参照） | `task data:snapshots:audit` |
 | 外部 snapshot の月次アーカイブ | repo: `data/archives` | `factset-insight.yml`、`treasury-rates.yml`、`ark-big-ideas-source-health.yml` | 上の各 workflow が scripts/snapshot_archive.py で圧縮する | 定時なし | 上の各 snapshot の複製 | 不明 |
 | econalert の BLS 公式ファイルの pinned アーカイブ | repo: `data/archives/econalert-bls` | `scripts/econalert_bls_archive.py` | 手動の script（fetch）が GitHub API で読み、月次 JSONL と registry fragment を書く | 定時なし | KAFKA2306/econalert の data/official（BLS 24 ファイル。commit ae0ea9a56d0a9de9d90decbf7e03d3019520ba5a に固定） | `python scripts/econalert_bls_archive.py fetch --sha ae0ea9a56d0a9de9d90decbf7e03d3019520ba5a（同じ pin でのみ再実行する。別 commit は新しい月の archive にする）` |
+| EIA 電力データの pinned 月次アーカイブ | repo: `data/archives/electricity-eia` | `scripts/electricity_eia_archive.py` | 手動の script（fetch）が GitHub API で読み、各ファイルの retrieved_at（UTC）の年月で月次 JSONL と registry fragment を書く。別 commit の再取得は拒否する | 定時なし | KAFKA2306/Electricity の data/electricity/official（EIA の電力ファイル 131 件。commit 640757600f34b7e04c36549d38ee031cc06179f5 に固定） | `python scripts/electricity_eia_archive.py fetch --sha 640757600f34b7e04c36549d38ee031cc06179f5（同じ pin でのみ再実行する）` |
 | 外部 snapshot の本体 | repo: `data/snapshots` | `factset-insight.yml`、`treasury-rates.yml`、`scripts/japan_equity_monitor.py` | 上の各 workflow と script が登録する | 定時なし | 各 snapshot の出典（data/input_ledger を参照） | 不明 |
 | 市場データ（EDINET、GDELT、Alpha Vantage など） | repo: `data/market` | `scripts/fetch_edinet_filings.py`、`scripts/ingest_gdelt_news.py`、`scripts/verify_alpha_vantage.py`、`scripts/build_edinet_issuer_master.py` | script を手動で実行する。定時の workflow はない | 定時なし | EDINET、GDELT、Alpha Vantage（取得時点は不明） | 不明 |
 | 市場データの snapshot | repo: `data/market_snapshots` | `input-ledger-integrity.yml` | 不明（書き込み元は未確認。workflow は検査のみ） | 定時なし | 不明 | 不明 |
@@ -59,6 +60,7 @@
 - FactSet Insight RSS: 受理された snapshot は data/input_ledger に登録する
 - 外部 snapshot の台帳（input ledger）: task は監査のみ。再取得は上の各 workflow を gh workflow run で起動する
 - econalert の BLS 公式ファイルの pinned アーカイブ: 検査は python scripts/econalert_bls_archive.py verify（input-ledger-integrity.yml と task test が実行）。dbt の stg_econalert__bls_archive が読む
+- EIA 電力データの pinned 月次アーカイブ: 検査は python scripts/electricity_eia_archive.py verify（input-ledger-integrity.yml と task test が実行）。原典との照合は verify-source（network）。dbt の stg_electricity__eia_archive が読む。data/oil.csv と output/ は対象外
 - 市場データ（EDINET、GDELT、Alpha Vantage など）: input-ledger-integrity.yml が検査する
 - Qiita Advent Calendar の記事一覧（ローカルのみ）: 内容は本 map に含めない
 - J-Quants の Hugging Face 公開: 公開の実績は不明
