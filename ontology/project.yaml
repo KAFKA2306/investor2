@@ -391,6 +391,14 @@ finance_map:
       required_provenance: [source_repository, source_commit_sha, source_path, captured_at]
       failure_mode: fail-closed
       status: archived_2_artifacts
+    uranium_pris_archive:
+      registry_source: uranium_pris_archive
+      registry_fragment: data/input_ledger/source_registry.d/uranium_pris_archive.json
+      catalog: data/archives/uranium-pris
+      source_kind: api
+      required_provenance: [source_repository, source_commit_sha, source_path, captured_at]
+      failure_mode: fail-closed
+      status: archived_22_artifacts_in_monthly_jsonl
   dbt_models:
     project: dbt/investor2
     target: duckdb local disposable projection
@@ -449,6 +457,12 @@ finance_map:
         grain: artifact_path
         depends_on: [source:canonical.econalert_world_bank_archive]
         role: Types the pinned econalert World Bank JSONL archive into one row per artifact and keeps the raw JSON content as text without parsing it.
+      - name: stg_uranium__pris_archive
+        layer: staging
+        naming: canonical
+        grain: artifact_path
+        depends_on: [source:canonical.uranium_pris_archive]
+        role: Types the pinned IAEA PRIS reactor JSONL archive into one row per artifact with its archive month from the source folder, and keeps the raw JSON content as text without parsing it.
       - name: stg_qiita__advent_calendar_articles
         layer: staging
         naming: canonical
@@ -817,6 +831,15 @@ data_map:
       source: KAFKA2306/econalert の data/official（World Bank WDI 2 ファイル。commit ae0ea9a56d0a9de9d90decbf7e03d3019520ba5a に固定）
       rebuild: python scripts/econalert_archive.py fetch --group world-bank --sha ae0ea9a56d0a9de9d90decbf7e03d3019520ba5a（同じ pin でのみ再実行する。別 commit は新しい月の archive にする）
       notes: 検査は python scripts/econalert_archive.py verify --group world-bank（--source で pin 先の全ファイルを再読込して照合）。dbt の stg_econalert__world_bank_archive が読む
+    - id: uranium_pris_archive
+      title: IAEA PRIS の原子炉ファイルの pinned 月次アーカイブ
+      location: {kind: repo, path: data/archives/uranium-pris}
+      updater: [scripts/econalert_archive.py]
+      update_path: 手動の script（fetch --group pris）が GitHub API で読み、各ファイルの <YYYY-MM-DD> フォルダの年月で月次 JSONL と registry fragment を書く
+      schedule: null
+      source: KAFKA2306/uranium の data/official/pris-reactors（IAEA PRIS の原子炉ファイル 22 件。commit f5391db56d617a086744e69b92484c72a789336e に固定）
+      rebuild: python scripts/econalert_archive.py fetch --group pris --sha f5391db56d617a086744e69b92484c72a789336e（同じ pin でのみ再実行する）
+      notes: 検査は python scripts/econalert_archive.py verify --group pris（input-ledger-integrity.yml と task test が実行）。dbt の stg_uranium__pris_archive が読む。利用条件は確認していない（オーナー判断で取り込み）。uranium の data/official と api/v1 は変更しない
     - id: snapshots
       title: 外部 snapshot の本体
       location: {kind: repo, path: data/snapshots}

@@ -1,0 +1,194 @@
+{
+  "schema_version": "investor2.input-source-registry.v1",
+  "sources": {
+    "uranium_pris_archive": {
+      "enabled": true,
+      "adapter": "pinned_repository_artifact_archive",
+      "primary_source": "IAEA PRIS reactor files in KAFKA2306/uranium data/official/pris-reactors, read through the GitHub API at one pinned commit",
+      "source_repository": "KAFKA2306/uranium",
+      "source_commit_sha": "f5391db56d617a086744e69b92484c72a789336e",
+      "source_scope": "data/official/pris-reactors/<YYYY-MM-DD>/<16 hex>.json",
+      "file_count": 22,
+      "archive_directory": "data/archives/uranium-pris",
+      "archive_jsonl_files": [
+        {
+          "path": "data/archives/uranium-pris/2026-08.jsonl",
+          "month": "2026-08",
+          "record_count": 5,
+          "sha256": "dc4a5c10f17d2989025da82dddde3403e72ab5d1e025ade67cced7d145a32f17"
+        },
+        {
+          "path": "data/archives/uranium-pris/2026-09.jsonl",
+          "month": "2026-09",
+          "record_count": 5,
+          "sha256": "b720d3ad591ba38a55196d509386fc4f16f9cc75a68fb4ff03eb3a3142741731"
+        },
+        {
+          "path": "data/archives/uranium-pris/2026-10.jsonl",
+          "month": "2026-10",
+          "record_count": 4,
+          "sha256": "694c8bc8f8c6c42feaffa27dc065205e6eef1c6281cbb7340186f006494e6033"
+        },
+        {
+          "path": "data/archives/uranium-pris/2026-11.jsonl",
+          "month": "2026-11",
+          "record_count": 4,
+          "sha256": "9b707098177d41668afa0b1d825d7c51f529789cdc4b94ce6e31754026cd0dd3"
+        },
+        {
+          "path": "data/archives/uranium-pris/2026-12.jsonl",
+          "month": "2026-12",
+          "record_count": 4,
+          "sha256": "574e94ab90e861c3a0cb721c75e37ef7591f0950e679d12075c3081db56d8e6d"
+        }
+      ],
+      "archive_record_count": 22,
+      "artifacts": [
+        {
+          "source_path": "data/official/pris-reactors/2026-08-17/194538e4a8cd973a.json",
+          "artifact_sha256": "7b5584283c6f9064e0a7e70e01859cc9ce98f4c2be61821a2b174ac8e0ec02e5",
+          "record_count": 1,
+          "archive_month": "2026-08"
+        },
+        {
+          "source_path": "data/official/pris-reactors/2026-08-17/46f5f559aeb8fda6.json",
+          "artifact_sha256": "b857ae4c0c343cd050de5a57248e3d419683d777b91d9e3347588a9087cbdc90",
+          "record_count": 1,
+          "archive_month": "2026-08"
+        },
+        {
+          "source_path": "data/official/pris-reactors/2026-08-18/7929c92940dfa185.json",
+          "artifact_sha256": "4e486195f76851cbf9659561ae8761dabf811dfa75caffc58c3cce1af76dc9a8",
+          "record_count": 1,
+          "archive_month": "2026-08"
+        },
+        {
+          "source_path": "data/official/pris-reactors/2026-08-24/e1f72772d67ac917.json",
+          "artifact_sha256": "4522cb4b4a00ad1fda9cb82a73d52c5ccf54df5a33b5fa156a8303d48345ca99",
+          "record_count": 1,
+          "archive_month": "2026-08"
+        },
+        {
+          "source_path": "data/official/pris-reactors/2026-08-31/8ca5774ffbd25986.json",
+          "artifact_sha256": "7a7c6729bd99b9d47182d19a3ce3e975fba1b429592efe36c90f448ba4460aa7",
+          "record_count": 1,
+          "archive_month": "2026-08"
+        },
+        {
+          "source_path": "data/official/pris-reactors/2026-09-07/01cef704bd949c05.json",
+          "artifact_sha256": "f1099ac82558c0241a564bcaf353ccc5b8773c74293c19c99dca666865ccd545",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/official/pris-reactors/2026-09-12/d273255f4a6afd95.json",
+          "artifact_sha256": "4e7706909fa5f6a270be63ef03cb0340e29f91925324e5377f9d6ecc56e17d12",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/official/pris-reactors/2026-09-14/8dcd32c52b372627.json",
+          "artifact_sha256": "27a14197882bce15128f4936ca84b7bebe7eb736bcc4814965df98b24303fbdd",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/official/pris-reactors/2026-09-21/314e295b9c2e4a22.json",
+          "artifact_sha256": "9ccfcbd58d24e225194b34e98df5c0169ca2a63c4beaad47b72c636d173eefe0",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/official/pris-reactors/2026-09-28/ffe81150622c31e3.json",
+          "artifact_sha256": "b056fc0bd80d2fd31a8397e8b1cefb3a06dea48f5c2deab119a3036baa537080",
+          "record_count": 1,
+          "archive_month": "2026-09"
+        },
+        {
+          "source_path": "data/official/pris-reactors/2026-10-05/c5ffe99ad1cab658.json",
+          "artifact_sha256": "e6f3bbf3d7d5ef742e979353f0bbd9cf52f636f0af5b60055d458b979b372162",
+          "record_count": 1,
+          "archive_month": "2026-10"
+        },
+        {
+          "source_path": "data/official/pris-reactors/2026-10-12/354870bdce85da8f.json",
+          "artifact_sha256": "2050b06d6b0cceb2ed44dcbb5e2040797936bf180344a7a745afec1971bec3be",
+          "record_count": 1,
+          "archive_month": "2026-10"
+        },
+        {
+          "source_path": "data/official/pris-reactors/2026-10-19/edf6ca204b39de52.json",
+          "artifact_sha256": "05aaec349c1e065de2307535577d6d74db12ecad2b667d20e1314d262fe53aa3",
+          "record_count": 1,
+          "archive_month": "2026-10"
+        },
+        {
+          "source_path": "data/official/pris-reactors/2026-10-26/310e586f3f0e9cff.json",
+          "artifact_sha256": "bf8088bbd555ec5a2bbad5ef45087a4e674eb22ccd5b4c09ac51d65c6f75ed3b",
+          "record_count": 1,
+          "archive_month": "2026-10"
+        },
+        {
+          "source_path": "data/official/pris-reactors/2026-11-02/b1ba56d783a6de1e.json",
+          "artifact_sha256": "8da072d1823254ab6e510f689b449809718c0505986674b58c0e8d1dd446625a",
+          "record_count": 1,
+          "archive_month": "2026-11"
+        },
+        {
+          "source_path": "data/official/pris-reactors/2026-11-09/966fee32d4ddd47e.json",
+          "artifact_sha256": "540e01ff0123d2a9c55f9772e7b5e85ff8ea1be61bd063ea750edf67d04fcbe1",
+          "record_count": 1,
+          "archive_month": "2026-11"
+        },
+        {
+          "source_path": "data/official/pris-reactors/2026-11-16/fbd62c6c7d2b1d79.json",
+          "artifact_sha256": "c75dd72c6e235ca92abf174afaf88b1df16150f53b2761041007e25bbb2e8d01",
+          "record_count": 1,
+          "archive_month": "2026-11"
+        },
+        {
+          "source_path": "data/official/pris-reactors/2026-11-24/5785a6d86ee4a37c.json",
+          "artifact_sha256": "cd4c723aa8abddff873a4fdd0c21b1afe949a6ab0fddbe4fe7268053ebf17375",
+          "record_count": 1,
+          "archive_month": "2026-11"
+        },
+        {
+          "source_path": "data/official/pris-reactors/2026-12-01/0a45261d565c7445.json",
+          "artifact_sha256": "c9df4eea3239b9720051df4286d83e4aac711d77ab079af754fe1a8f1a794a4e",
+          "record_count": 1,
+          "archive_month": "2026-12"
+        },
+        {
+          "source_path": "data/official/pris-reactors/2026-12-08/95034bab0ea40ec9.json",
+          "artifact_sha256": "111816a613451a2ad213dd504c0b5f9e2e8679d9b89fe0d73e0fc5d8c28b32f8",
+          "record_count": 1,
+          "archive_month": "2026-12"
+        },
+        {
+          "source_path": "data/official/pris-reactors/2026-12-15/e6904dad3b794d5b.json",
+          "artifact_sha256": "52e836192cdc734ea50606cda9990959b8419e01eb4b8aefaabe3bd37a4b353b",
+          "record_count": 1,
+          "archive_month": "2026-12"
+        },
+        {
+          "source_path": "data/official/pris-reactors/2026-12-21/0e6ffe8e45665952.json",
+          "artifact_sha256": "c1c36b83b12a5ee87d571dbe6405f0909ae89b870d36fce758604245d2ae6f31",
+          "record_count": 1,
+          "archive_month": "2026-12"
+        }
+      ],
+      "month_rule": "archive month is the YYYY-MM of the <YYYY-MM-DD> folder in each source_path",
+      "snapshot_required_provenance": [
+        "source_repository",
+        "source_commit_sha",
+        "source_path",
+        "captured_at"
+      ],
+      "revision_pinning_rule": "Pinned to one commit SHA. A new producer commit is a new archive month or a new pinned entry; accepted records are never overwritten.",
+      "retry_policy": "Fail closed on API errors, git blob id mismatch, invalid UTF-8 JSON, or a file count other than 22.",
+      "rate_limit_policy": "Fetch the pinned raw contents once per run; do not refetch unchanged commits.",
+      "schema_expectations": "Each record is a verbatim JSON file identified by source_path and artifact_sha256.",
+      "failure_mode": "fail-closed"
+    }
+  }
+}

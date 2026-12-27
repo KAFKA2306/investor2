@@ -15,6 +15,7 @@ on:
       - "tests/test_electricity_eia_archive.py"
       - "data/archives/econalert-*/**"
       - "data/archives/electricity-eia/**"
+      - "data/archives/uranium-pris/**"
       - "docs/ledger/specs/external_snapshot_store.md"
       - ".github/workflows/input-ledger-integrity.yml"
   push:
@@ -32,6 +33,7 @@ on:
       - "tests/test_electricity_eia_archive.py"
       - "data/archives/econalert-*/**"
       - "data/archives/electricity-eia/**"
+      - "data/archives/uranium-pris/**"
       - "docs/ledger/specs/external_snapshot_store.md"
       - ".github/workflows/input-ledger-integrity.yml"
 

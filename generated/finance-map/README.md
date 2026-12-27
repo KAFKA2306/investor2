@@ -138,6 +138,13 @@ Owner answer e7822 (2026-12-27). Each step is `done` (with its date and where th
 - required provenance: source_repository, source_commit_sha, source_path, captured_at
 - failure mode: fail-closed; status: archived_2_artifacts
 
+### uranium_pris_archive
+
+- registry source: `uranium_pris_archive` (`data/input_ledger/source_registry.d/uranium_pris_archive.json`)
+- catalog: `data/archives/uranium-pris`
+- required provenance: source_repository, source_commit_sha, source_path, captured_at
+- failure mode: fail-closed; status: archived_22_artifacts_in_monthly_jsonl
+
 ## dbt models
 
 Project `dbt/investor2`. Build: `task analytics:dbt`.
@@ -154,6 +161,7 @@ Project `dbt/investor2`. Build: `task analytics:dbt`.
 | stg_econalert__fred_archive | staging | canonical | artifact_path | source:canonical.econalert_fred_archive |  | Types the pinned econalert FRED liquidity JSONL archive into one row per artifact and keeps the raw JSON content as text without parsing it. |
 | stg_econalert__us_profit_distribution_archive | staging | canonical | artifact_path | source:canonical.econalert_us_profit_distribution_archive |  | Types the pinned econalert US profit distribution JSONL archive into one row per artifact and keeps the raw JSON content as text without parsing it. |
 | stg_econalert__world_bank_archive | staging | canonical | artifact_path | source:canonical.econalert_world_bank_archive |  | Types the pinned econalert World Bank JSONL archive into one row per artifact and keeps the raw JSON content as text without parsing it. |
+| stg_uranium__pris_archive | staging | canonical | artifact_path | source:canonical.uranium_pris_archive |  | Types the pinned IAEA PRIS reactor JSONL archive into one row per artifact with its archive month from the source folder, and keeps the raw JSON content as text without parsing it. |
 | stg_qiita__advent_calendar_articles | staging | canonical | record_key | source:canonical.advent_calendar_feeds | advent_calendar_articles | Explodes the Qiita Advent Calendar feed into one row per published entry. |
 | int_research_registry | intermediate | canonical | record_key | ref:stg_docs_research__results, ref:stg_hypothesis_lab__hypotheses | int_guardrail_decisions | Unions research results and hypotheses into one registry shape. |
 | int_guardrail_decisions | intermediate | canonical | record_key | ref:guardrail_status_map, ref:int_research_registry | int_llm_triage_queue, mart_funnel_conversion, mart_human_daily_digest, mart_knowledge_health | Applies the status map, identity, timing, and TTL checks to each registry row. |
