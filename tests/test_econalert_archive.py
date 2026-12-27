@@ -395,7 +395,11 @@ def test_frozen_row_count_mismatch_fails_closed(tmp_path: Path) -> None:
 
 def test_frozen_registry_file_list_must_match_scope(tmp_path: Path) -> None:
     root = _frozen_root(tmp_path)
-    _mutate_fragment(root, lambda cfg: cfg["frozen_files"].pop())
+
+    def drop_last_file(cfg: dict[str, Any]) -> None:
+        cfg["frozen_files"].pop()
+
+    _mutate_fragment(root, drop_last_file)
     with pytest.raises(AssertionError, match="do not match the scope|file_count"):
         verify_frozen(FROZEN, root)
 
