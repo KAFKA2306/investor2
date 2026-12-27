@@ -250,8 +250,8 @@ finance_map:
     - id: lorcana
       repository: "GitHub に無し（非 git）"
       role: unclassified
-      lifecycle: "金融の外。処分表の判断は移動（実施の確認は未記録）"
-      evidence: ["item 458 処分表（2026-12-27 版）"]
+      lifecycle: "金融の外。ローカル checkout は 2026-12-27 に削除済み。削除前に repo の外へバックアップし（9 ファイル、SHA-256 で検証済み）、そのバックアップは非公開の記録で管理する。このアカウント下に remote は無い"
+      evidence: ["item 458 処分表（2026-12-27 版）", "item 458 オーナー判断（ローカル側は削除可）", "ローカル削除後の不在確認（2026-12-27）"]
   repository_dispositions:
     owner_answer: e7822
     owner_answer_date: "2026-12-27"
