@@ -30,6 +30,16 @@ class CronTextTest(unittest.TestCase):
         )
 
 
+class LocationCellTest(unittest.TestCase):
+    def test_local_logical_location_is_rendered(self) -> None:
+        cell = bdm._location_cell({"location": {"kind": "local", "logical": "<finance-root>/logs", "note": "非 git"}})
+        self.assertEqual(cell, "ローカルのみ: `<finance-root>/logs`（非 git）")
+
+    def test_private_location_shows_only_logical_name(self) -> None:
+        cell = bdm._location_cell({"location": {"kind": "private", "logical": "<private-store>"}})
+        self.assertEqual(cell, "非公開・オーナー保管: `<private-store>`")
+
+
 class DataMapSchemaTest(unittest.TestCase):
     def test_repository_schema_validates(self) -> None:
         _, areas = bdm.load_areas()

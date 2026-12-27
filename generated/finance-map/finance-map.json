@@ -767,6 +767,7 @@
         "data/ark-big-ideas/source-catalog.json"
       ],
       "id": "space_launches",
+      "lifecycle": "history cleaned。日次収集は 05:20 JST。ローカル checkout は `<finance-root>` 直下。旧名 trahist 由来の退避分は `<private-store>` にある",
       "provides": [
         "ARK Big Ideas space-launches domain JSON"
       ],
@@ -774,6 +775,7 @@
       "repository": "KAFKA2306/space_launches",
       "repository_id": 859536576,
       "role": "producer",
+      "visibility": "public",
       "wiring": "ark_source_catalog"
     },
     {
@@ -792,6 +794,7 @@
     {
       "evidence": [],
       "id": "worldmonitor",
+      "lifecycle": "Item 439 で扱う",
       "owner_status": "in_progress_by_another_owner",
       "repository": "KAFKA2306/worldmonitor",
       "role": "unclassified"
@@ -800,6 +803,7 @@
       "evidence": [],
       "id": "personal-finance-repository",
       "ingest": "prohibited",
+      "lifecycle": "private。月次の締め（Item 46）で扱う。個人家計系の repository は名称を記載しない",
       "repository": "withheld_from_public_map",
       "role": "personal"
     },
@@ -816,13 +820,102 @@
         "ontology/project.yaml"
       ],
       "id": "know",
-      "lifecycle": "private since 2026-12-27; core_ontology and schema are marked unavailable in project",
+      "lifecycle": "private since 2026-12-27; core_ontology and schema are marked unavailable in project。history cleaned。ローカル checkout なし。公開ページからの文書リンク 5 件が切れている（扱いはオーナー判断）",
       "provides": [
         "causal-evidence ontology (private; not readable from this public repository)"
       ],
       "repository": "KAFKA2306/know",
       "role": "reference",
       "visibility": "private"
+    },
+    {
+      "evidence": [
+        "GitHub API で archived true を確認（2026-12-27）"
+      ],
+      "id": "investor",
+      "lifecycle": "archived 2026-12-27（読み取り専用）。検査と週次研究は investor2 へ統合済み。Pages は残す",
+      "provides": [
+        "Pages（dashboard）。配信のデータ本体は無い"
+      ],
+      "repository": "KAFKA2306/investor",
+      "role": "unclassified",
+      "visibility": "public"
+    },
+    {
+      "evidence": [
+        "repository_dispositions.tokenized_assets",
+        "external_import_contracts.external_repository_artifact.pending_wiring"
+      ],
+      "id": "tokenized_assets",
+      "lifecycle": "未 merge の作業ブランチは退避してから削除済み。ローカル checkout あり（場所は非公開記録）",
+      "provides": [
+        "monthly JSONL archive（PR 14）",
+        "api/v1（archive から再構築）"
+      ],
+      "repository": "KAFKA2306/tokenized_assets",
+      "role": "producer",
+      "visibility": "public",
+      "wiring": "not_wired_to_host"
+    },
+    {
+      "evidence": [
+        "GitHub API で archived true を確認（2026-12-27）"
+      ],
+      "id": "finBI",
+      "lifecycle": "archived 2026-12-25。statements は finAnalist の statements.html と重複するため移行なし",
+      "repository": "KAFKA2306/finBI",
+      "role": "unclassified",
+      "visibility": "public"
+    },
+    {
+      "evidence": [
+        "GitHub API で archived true を確認（2026-12-27）"
+      ],
+      "id": "nonfarmpayroll",
+      "lifecycle": "archived。旧名 payrollstats。最終 push 2026-11-15。ローカル mirror は削除済み。investor2 から参照なし",
+      "renamed_from": "KAFKA2306/payrollstats",
+      "repository": "KAFKA2306/nonfarmpayroll",
+      "role": "unclassified",
+      "visibility": "public"
+    },
+    {
+      "evidence": [
+        "item 458 処分表（2026-12-27 版）"
+      ],
+      "id": "nk225seasonality",
+      "lifecycle": "reuse check が終わるまで保持（判断待ち）。ローカル checkout なし",
+      "repository": "KAFKA2306/nk225seasonality",
+      "role": "unclassified",
+      "visibility": "public"
+    },
+    {
+      "evidence": [
+        "item 458 処分表（2026-12-27 版）"
+      ],
+      "id": "aschenbrenner",
+      "lifecycle": "ローカル checkout は `<finance-root>` 直下",
+      "owner_status": "別の bot が保守。配置は bot の返信待ち",
+      "repository": "KAFKA2306/aschenbrenner",
+      "role": "unclassified",
+      "visibility": "public"
+    },
+    {
+      "evidence": [
+        "item 458 処分表（2026-12-27 版）"
+      ],
+      "id": "dexter-jp",
+      "lifecycle": "ローカル clone を縮小。個人性の高いファイル 2 件は `<private-store>` へ退避（一致確認済み）。remote の扱いは不明",
+      "repository": "不明（KAFKA2306 配下には無い。外部 clone）",
+      "role": "unclassified"
+    },
+    {
+      "evidence": [
+        "item 458 処分表（2026-12-27 版）"
+      ],
+      "id": "lorcana",
+      "lifecycle": "金融の外。処分表の判断は移動（実施の確認は未記録）",
+      "repository": "GitHub に無し（非 git）",
+      "role": "unclassified"
     }
   ],
   "repository_dispositions": {

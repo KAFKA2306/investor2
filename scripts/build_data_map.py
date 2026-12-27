@@ -147,13 +147,22 @@ def _updater_cell(area: dict[str, Any]) -> str:
 
 def _location_cell(area: dict[str, Any]) -> str:
     loc = area["location"]
-    if loc["kind"] == "repo":
+    kind = loc["kind"]
+    if kind == "repo":
         return f"repo: `{loc['path']}`"
-    if loc["kind"] == "local":
-        return "ローカルのみ（gitignore 済み）"
-    if loc["kind"] == "external":
+    if kind == "external":
         return loc.get("note", "外部")
-    return "非公開・オーナー保管"
+    # local and private: show the logical name (or repo-relative path) only, never an absolute path
+    if kind == "local":
+        text = "ローカルのみ"
+    else:
+        text = "非公開・オーナー保管"
+    target = loc.get("logical") or loc.get("path")
+    if target:
+        text += f": `{target}`"
+    if loc.get("note"):
+        text += f"（{loc['note']}）"
+    return text
 
 
 def render(as_of: str, areas: list[dict[str, Any]]) -> str:
@@ -209,7 +218,7 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         print("data map is up to date")
         return 0
-    OUT.write_text(text, encoding="utf-8")
+    OUT.write_bytes(text.encode("utf-8"))  # bytes, not text: keeps LF on every platform
     print(f"wrote {OUT.relative_to(ROOT).as_posix()}")
     return 0
 
