@@ -50,6 +50,19 @@
       },
       {
         "absorbs": [],
+        "consumers": [],
+        "depends_on": [
+          "source:canonical.econalert_bls_archive"
+        ],
+        "grain": "artifact_path",
+        "layer": "staging",
+        "name": "stg_econalert__bls_archive",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Types the pinned econalert BLS JSONL archive into one row per artifact and keeps the raw JSON content as text without parsing it."
+      },
+      {
+        "absorbs": [],
         "consumers": [
           "advent_calendar_articles"
         ],
@@ -663,6 +676,20 @@
     ]
   },
   "external_import_contracts": {
+    "econalert_bls_archive": {
+      "catalog": "data/archives/econalert-bls/2026-12.jsonl",
+      "failure_mode": "fail-closed",
+      "registry_fragment": "data/input_ledger/source_registry.d/econalert_bls_archive.json",
+      "registry_source": "econalert_bls_archive",
+      "required_provenance": [
+        "source_repository",
+        "source_commit_sha",
+        "source_path",
+        "captured_at"
+      ],
+      "source_kind": "api",
+      "status": "archived_24_artifacts"
+    },
     "external_repository_artifact": {
       "catalog": "data/input_ledger/snapshot_catalog.ndjson",
       "failure_mode": "fail-closed",

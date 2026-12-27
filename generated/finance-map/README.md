@@ -103,6 +103,13 @@ Owner answer e7822 (2026-12-27). Each step is `done` (with its date and where th
 - failure mode: fail-closed; status: registered_without_data
 - pending: tokenized_assets_monthly_jsonl (waits for W-B completion report)
 
+### econalert_bls_archive
+
+- registry source: `econalert_bls_archive` (`data/input_ledger/source_registry.d/econalert_bls_archive.json`)
+- catalog: `data/archives/econalert-bls/2026-12.jsonl`
+- required provenance: source_repository, source_commit_sha, source_path, captured_at
+- failure mode: fail-closed; status: archived_24_artifacts
+
 ## dbt models
 
 Project `dbt/investor2`. Build: `task analytics:dbt`.
@@ -114,6 +121,7 @@ Project `dbt/investor2`. Build: `task analytics:dbt`.
 | stg_docs_research__results | staging | canonical | record_key | source:canonical.research_results | int_research_registry | Types canonical research result JSON from docs/research/results and keeps one row per identity and payload. |
 | stg_hypothesis_lab__hypotheses | staging | canonical | record_key | source:canonical.hypotheses | int_research_registry | Types registered hypothesis JSON from data/hypothesis_lab/hypotheses. |
 | stg_input_ledger__snapshots | staging | canonical | snapshot_id | source:canonical.snapshot_catalog | snapshot_coverage | Types the external snapshot catalog and keeps the newest row per snapshot_id. |
+| stg_econalert__bls_archive | staging | canonical | artifact_path | source:canonical.econalert_bls_archive |  | Types the pinned econalert BLS JSONL archive into one row per artifact and keeps the raw JSON content as text without parsing it. |
 | stg_qiita__advent_calendar_articles | staging | canonical | record_key | source:canonical.advent_calendar_feeds | advent_calendar_articles | Explodes the Qiita Advent Calendar feed into one row per published entry. |
 | int_research_registry | intermediate | canonical | record_key | ref:stg_docs_research__results, ref:stg_hypothesis_lab__hypotheses | int_guardrail_decisions | Unions research results and hypotheses into one registry shape. |
 | int_guardrail_decisions | intermediate | canonical | record_key | ref:guardrail_status_map, ref:int_research_registry | int_llm_triage_queue, mart_funnel_conversion, mart_human_daily_digest, mart_knowledge_health | Applies the status map, identity, timing, and TTL checks to each registry row. |

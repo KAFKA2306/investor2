@@ -351,6 +351,14 @@ finance_map:
         - id: tokenized_assets_monthly_jsonl
           waits_for: W-B completion report
           note: Not wired. No data is registered here.
+    econalert_bls_archive:
+      registry_source: econalert_bls_archive
+      registry_fragment: data/input_ledger/source_registry.d/econalert_bls_archive.json
+      catalog: data/archives/econalert-bls/2026-12.jsonl
+      source_kind: api
+      required_provenance: [source_repository, source_commit_sha, source_path, captured_at]
+      failure_mode: fail-closed
+      status: archived_24_artifacts
   dbt_models:
     project: dbt/investor2
     target: duckdb local disposable projection
@@ -379,6 +387,12 @@ finance_map:
         grain: snapshot_id
         depends_on: [source:canonical.snapshot_catalog]
         role: Types the external snapshot catalog and keeps the newest row per snapshot_id.
+      - name: stg_econalert__bls_archive
+        layer: staging
+        naming: canonical
+        grain: artifact_path
+        depends_on: [source:canonical.econalert_bls_archive]
+        role: Types the pinned econalert BLS JSONL archive into one row per artifact and keeps the raw JSON content as text without parsing it.
       - name: stg_qiita__advent_calendar_articles
         layer: staging
         naming: canonical
@@ -702,6 +716,15 @@ data_map:
       schedule: null
       source: 上の各 snapshot の複製
       rebuild: 不明
+    - id: econalert_bls_archive
+      title: econalert の BLS 公式ファイルの pinned アーカイブ
+      location: {kind: repo, path: data/archives/econalert-bls}
+      updater: [scripts/econalert_bls_archive.py]
+      update_path: 手動の script（fetch）が GitHub API で読み、月次 JSONL と registry fragment を書く
+      schedule: null
+      source: KAFKA2306/econalert の data/official（BLS 24 ファイル。commit ae0ea9a56d0a9de9d90decbf7e03d3019520ba5a に固定）
+      rebuild: python scripts/econalert_bls_archive.py fetch --sha ae0ea9a56d0a9de9d90decbf7e03d3019520ba5a（同じ pin でのみ再実行する。別 commit は新しい月の archive にする）
+      notes: 検査は python scripts/econalert_bls_archive.py verify（input-ledger-integrity.yml と task test が実行）。dbt の stg_econalert__bls_archive が読む
     - id: snapshots
       title: 外部 snapshot の本体
       location: {kind: repo, path: data/snapshots}
