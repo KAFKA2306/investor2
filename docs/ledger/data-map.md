@@ -61,6 +61,27 @@
 | Node の依存（node_modules） | ローカルのみ: `node_modules`（gitignore 済み（repo 直下）） | manual | 手動（bun install） | 定時なし | bun.lock（repo 直下） | `bun install --frozen-lockfile` |
 | ツールの作業状態（.serena、.claude、.pytest_cache） | ローカルのみ: `.serena、.claude、.pytest_cache`（gitignore 済み） | manual | ツールが作る | 定時なし | ツールの作業状態 | `ツールが再生成する` |
 | ローカル設定（.env） | ローカルのみ: `.env`（gitignore 済み。存在のみ記録） | 非公開 | 非公開 | 非公開 | 非公開 | secret 値は再生成できない。失われた場合は、各サービスのコンソールで各キーを再発行し、ファイルを作り直す |
+| 派生キャッシュ alpha_knowledgebase.sqlite（残す・判断済み） | ローカルのみ: `<derived-cache>/alpha_knowledgebase.sqlite`（リポジトリ外・非 git。約 79 MiB） | `ts-agent/src/context/alpha_knowledgebase.ts` | AlphaKnowledgebase が inserts する。この DB を作る呼び出し元はリポジトリに無い | 定時なし | 不明（市場日次、シグナル、文書、バックテスト結果の入力元は未確認） | `なし（元データからの再構築は不可。ほかにないデータ）` |
+| 派生キャッシュ memory.sqlite（残す・判断済み） | ローカルのみ: `<derived-cache>/memory.sqlite`（リポジトリ外・非 git） | `ts-agent/src/context/unified_context_services.ts` | MemoryCenter（L172 から L295）が書く | 定時なし | 不明（MemoryCenter の入力元は未確認） | `なし（元データからの再構築は不可）` |
+| 派生キャッシュ uqtl.sqlite（残す・判断済み） | ローカルのみ: `<derived-cache>/uqtl.sqlite`（リポジトリ外・非 git） | `ts-agent/src/context/unified_context_services.ts` | EventStore（L349 から L388）が書く | 定時なし | 不明（uqtl イベントの入力元は未確認） | `なし（元データからの再構築は不可）` |
+| 派生キャッシュ websearch/tavily.sqlite（残す・判断済み） | ローカルのみ: `<derived-cache>/websearch/tavily.sqlite`（リポジトリ外・非 git） | `src/io/websearch.ts` | initWebSearchDb と insert が書く | 定時なし | Tavily API | `API のみ（同じ検索を再実行しても同じ結果は再現しない）` |
+| 派生キャッシュ edinet_cache.sqlite（判断待ち） | ローカルのみ: `<derived-cache>/edinet_cache.sqlite`（リポジトリ外・非 git） | `ts-agent/src/providers/edinet_provider.ts` | EdinetProvider のコンストラクタが書く（cache_providers.ts:75 経由） | 定時なし | EDINET API | `API のみ（文書化された command は無い）` |
+| 派生キャッシュ fundamental/edinet.sqlite（判断待ち） | ローカルのみ: `<derived-cache>/fundamental/edinet.sqlite`（リポジトリ外・非 git） | `src/io/sync_edinet.ts` | syncEdinet と syncEdinetXbrl が書く | 定時なし | EDINET API | `task edinet:fetch:all` |
+| 派生キャッシュ fundamental/jquants_fin.sqlite（判断待ち） | ローカルのみ: `<derived-cache>/fundamental/jquants_fin.sqlite`（リポジトリ外・非 git） | `src/io/sync_jquants.ts` | syncJquants（fundamental mode）が書く | 定時なし | J-Quants API | `task jquants:fetch:latest` |
+| 派生キャッシュ jquants_pead_cache.sqlite（判断待ち） | ローカルのみ: `<derived-cache>/jquants_pead_cache.sqlite`（リポジトリ外・非 git） | `ts-agent/scripts/jquants_cache_warm.ts` | jquants_cache_warm.ts の run が書く（ts-agent の package.json の jquants:warm-cache から実行） | 定時なし | J-Quants API | `bun run jquants:warm-cache（ts-agent で実行。API のみ）` |
+| 派生キャッシュ macro/estat.sqlite（判断待ち） | ローカルのみ: `<derived-cache>/macro/estat.sqlite`（リポジトリ外・非 git） | `src/io/sync_macro.ts` | syncMacro（macroEstat）が書く | 定時なし | e-Stat API | `task get:all` |
+| 派生キャッシュ macro/fred.sqlite（判断待ち） | ローカルのみ: `<derived-cache>/macro/fred.sqlite`（リポジトリ外・非 git） | `src/io/sync_macro.ts` | syncMacro（macroFred）が書く | 定時なし | FRED API | `task get:all` |
+| 派生キャッシュ markets/jquants.sqlite（判断待ち） | ローカルのみ: `<derived-cache>/markets/jquants.sqlite`（リポジトリ外・非 git） | `src/io/sync_jquants.ts` | syncJquants（markets mode）が書く | 定時なし | J-Quants API | `task jquants:fetch:latest` |
+| 派生キャッシュ markets/polymarket.sqlite（判断待ち） | ローカルのみ: `<derived-cache>/markets/polymarket.sqlite`（リポジトリ外・非 git） | `src/io/sync_polymarket.ts` | syncPolymarket が書く | 定時なし | Polymarket API | `task get:all` |
+| 派生キャッシュ markets/yahoo.sqlite（判断待ち） | ローカルのみ: `<derived-cache>/markets/yahoo.sqlite`（リポジトリ外・非 git） | `src/io/sync_macro.ts` | syncMacro（L17）が書く | 定時なし | Yahoo（API のみ） | `task get:all` |
+| 派生キャッシュ ofr_hfm.sqlite（判断待ち） | ローカルのみ: `<derived-cache>/ofr_hfm.sqlite`（リポジトリ外・非 git） | `ts-agent/src/providers/ofr_hfm_provider.ts` | OfrHfmProvider のコンストラクタが書く | 定時なし | OFR（API のみ） | `API のみ（文書化された command は無い）` |
+| 派生キャッシュ backtest/results.sqlite（判断待ち） | ローカルのみ: `<derived-cache>/backtest/results.sqlite`（リポジトリ外・非 git） | 不明 | 書き込み元は見つからない | 定時なし | 不明 | `不明（書き込み元が見つからない）` |
+| 派生キャッシュ edinet_search.sqlite（判断待ち） | ローカルのみ: `<derived-cache>/edinet_search.sqlite`（リポジトリ外・非 git） | 不明 | 書き込み元は見つからない | 定時なし | 不明 | `不明（書き込み元が見つからない）` |
+| 派生キャッシュ market_cache.sqlite（判断待ち） | ローカルのみ: `<derived-cache>/market_cache.sqlite`（リポジトリ外・非 git） | 不明 | 書き込み元は見つからない | 定時なし | 不明 | `不明（書き込み元が見つからない）` |
+| 派生キャッシュ yahoo_finance_cache.sqlite（判断待ち） | ローカルのみ: `<derived-cache>/yahoo_finance_cache.sqlite`（リポジトリ外・非 git） | 不明 | cache root のパスでは書き込みも読み込みも見つからない（external_market_providers.ts:139 は logs/cache のパスに書く） | 定時なし | 不明 | `不明（書き込み元が見つからない）` |
+| 派生キャッシュ http_cache.sqlite（削除済み 2026-12-27） | ローカルのみ: `<derived-cache>/http_cache.sqlite`（削除済み。バックアップは <LocalAppData>/soros-backups/item458-derived（MANIFEST.tsv 付き）） | `ts-agent/src/providers/cache_providers.ts` | SqliteHttpCache.fetchJson が書いていた。呼び出し元は無い | 定時なし | 不明（空のため出典は確認できない） | `なし（空で、再構築の対象は無い）` |
+| 派生キャッシュ market_data_cache.sqlite（削除済み 2026-12-27） | ローカルのみ: `<derived-cache>/market_data_cache.sqlite`（削除済み。バックアップは <LocalAppData>/soros-backups/item458-derived（MANIFEST.tsv 付き）） | 不明 | 書き込み元も読み手も見つからなかった | 定時なし | 不明 | `なし（0 バイトで、再構築の対象は無い）` |
+| aschenbrenner（公開 repo。統合は保留） | GitHub 公開 repo KAFKA2306/aschenbrenner（所在: そのリポ）。統合は見送り、そのリポに残す | 不明 | そのリポ内で管理する。本 repo からは更新しない | 定時なし | そのリポの seed（23 件）。出典は本 repo では未確認 | `そのリポの mise.toml に従う。dbt build は mise.toml の 13 行目（dbt-duckdb）` |
 
 ## 補足
 
@@ -86,3 +107,24 @@
 - dbt の成果物（DuckDB と artifacts）: dbt/investor2/logs も同じ task で作られる。直接 dbt build を実行する場合も --exclude tag:advent_calendar を付ける（CI と同じ）
 - Python の仮想環境（.venv）: analytics 系の task は UV_PROJECT_ENVIRONMENT=.venv/dbt を使う。既定の .venv の作成元は CI では確認していない
 - Node の依存（node_modules）: 他の場所の依存は、その場所の lockfile で再構築する（bun.lock は bun、package-lock.json は npm）。作業時点で node_modules があるのは repo 直下のみ
+- 派生キャッシュ alpha_knowledgebase.sqlite（残す・判断済み）: <derived-cache> は D: 直下の派生キャッシュ folder（20 件、約 2.3 GiB）。内訳は残す 4 件（本行、memory、uqtl、websearch/tavily）、判断待ち 14 件（API で取り直せるもの 10 件、書き込み元が見つからないもの 4 件）、削除済み 2 件（2026-12-27）。保管の元データ（J-Quants の CSV、2017〜2022）からは、どの DB も再構築できない。読み手は ts-agent/src/db/scripts/migrate_to_postgres.ts:22 の名前のみ。市場日次 約 84 万行、シグナル 855、文書 1842、バックテスト 7
+- 派生キャッシュ memory.sqlite（残す・判断済み）: 状態: 残す（判断済み）。読み手: ts-agent/src/context/unified_context_services.ts:176、ts-agent/src/system/pipeline_orchestrator.ts:1166 と 1609、ts-agent/src/system/app_runtime_core.ts:118、ts-agent/src/providers/uqtl_event_api_server.ts:41。migrate_to_postgres.ts:24 はログのパス名のみ。約 7 MiB。alphas 1442、evaluations 1292、uqtl_events 10178、experiments 0。元データにも再取得にもない
+- 派生キャッシュ uqtl.sqlite（残す・判断済み）: 状態: 残す（判断済み）。読み手: ts-agent/src/context/unified_context_services.ts:353。uqtl_events 536 行。約 0.3 MiB。元データにも再取得にもない
+- 派生キャッシュ websearch/tavily.sqlite（残す・判断済み）: 状態: 残す（判断済み）。元データにも再取得にもない。読み手: src/io/websearch.ts:73。websearch_cache 5 行。約 40 KiB
+- 派生キャッシュ edinet_cache.sqlite（判断待ち）: 状態: 判断待ち（処分しない）。元データから再構築: 不可。読み手: ts-agent/src/providers/edinet_provider.ts:70。約 344 MiB。http_cache 1985 行
+- 派生キャッシュ fundamental/edinet.sqlite（判断待ち）: 状態: 判断待ち（処分しない）。元データから再構築: 不可（API のみ）。読み手: src/io/sync_edinet.ts:13、22、30。約 1.4 GiB。http_cache 2562 行
+- 派生キャッシュ fundamental/jquants_fin.sqlite（判断待ち）: 状態: 判断待ち（処分しない）。元データから再構築: 不可（API のみ）。読み手: src/io/sync_jquants.ts:33。空（0 行、12 KiB）
+- 派生キャッシュ jquants_pead_cache.sqlite（判断待ち）: 状態: 判断待ち（処分しない）。元データから再構築: 不可（API のみ）。読み手: cache root のパスでは見つからない（external_market_providers.ts:118 は logs/cache のパスを読む）。約 393 MiB。http_cache 533 行
+- 派生キャッシュ macro/estat.sqlite（判断待ち）: 状態: 判断待ち（処分しない）。元データから再構築: 不可（API のみ）。読み手: src/io/sync_macro.ts:25。約 11 MiB。http_cache 3 行
+- 派生キャッシュ macro/fred.sqlite（判断待ち）: 状態: 判断待ち（処分しない）。元データから再構築: 不可（API のみ）。読み手: src/io/sync_macro.ts:34。空（0 行、12 KiB）
+- 派生キャッシュ markets/jquants.sqlite（判断待ち）: 状態: 判断待ち（処分しない）。元データから再構築: 不可（API のみ）。読み手: src/io/sync_jquants.ts:33、src/commands/cache_get.ts:11、src/commands/cache_set.ts:16、src/commands/data_fetch.ts:16。取得期間は固定（2023-12-26 から 2025-12-26）。約 6 MiB。http_cache 53 行
+- 派生キャッシュ markets/polymarket.sqlite（判断待ち）: 状態: 判断待ち（処分しない）。元データから再構築: 不可（API のみ）。読み手: src/io/sync_polymarket.ts:7。約 5 MiB。http_cache 7 行
+- 派生キャッシュ markets/yahoo.sqlite（判断待ち）: 状態: 判断待ち（処分しない）。元データから再構築: 不可（API のみ）。読み手: src/io/sync_macro.ts:17。約 0.24 MiB。http_cache 17 行
+- 派生キャッシュ ofr_hfm.sqlite（判断待ち）: 状態: 判断待ち（処分しない）。元データから再構築: 不可。読み手: ts-agent/src/features/leverage_trend_feature.ts:22。約 16 KiB。http_cache 8 行
+- 派生キャッシュ backtest/results.sqlite（判断待ち）: 状態: 判断待ち（処分しない）。元データ: 不明。読み手: 見つからない。約 92 KiB。backtest_results 39 行
+- 派生キャッシュ edinet_search.sqlite（判断待ち）: 状態: 判断待ち（処分しない）。読み手: 見つからない（設定は edinet/search.sqlite を指し、このファイルではない）。約 111 MiB。edinet_search 2988 行、indexed_docs 207 件、全文検索の索引。edinet/search.sqlite と同じサイズだが、そちらは本 scope 外
+- 派生キャッシュ market_cache.sqlite（判断待ち）: 状態: 判断待ち（処分しない）。読み手: 名前のラベルのみ（src/tasks/stats.ts:12）。約 24 KiB。http_cache 3 行、md_unified 0 行
+- 派生キャッシュ yahoo_finance_cache.sqlite（判断待ち）: 状態: 判断待ち（処分しない）。読み手: 設定のみ（runtime_config.ts:387）。約 56 KiB。http_cache 5 行
+- 派生キャッシュ http_cache.sqlite（削除済み 2026-12-27）: 状態: 削除済み（2026-12-27）。削除前は 0 行、16 KiB。元データ: 再構築の対象なし
+- 派生キャッシュ market_data_cache.sqlite（削除済み 2026-12-27）: 状態: 削除済み（2026-12-27）。削除前は 0 バイト
+- aschenbrenner（公開 repo。統合は保留）: 状態: 残す（統合は保留）。データ（seed 23 件）と dbt（model 16、test 8）はそのリポに残す。公開物（README、MISSION、docs、AGENTS.md）と公開状態は変えない。本 repo からは読まない
