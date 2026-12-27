@@ -25,7 +25,18 @@ ROOT = Path(__file__).resolve().parents[1]
 ONTOLOGY = ROOT / "ontology" / "project.yaml"
 OUT = ROOT / "docs" / "ledger" / "repo-disposition.md"
 
-REQUIRED_FIELDS = ("id", "table", "name", "prior_role", "disposition", "done", "evidence", "usage", "state", "remaining")
+REQUIRED_FIELDS = (
+    "id",
+    "table",
+    "name",
+    "prior_role",
+    "disposition",
+    "done",
+    "evidence",
+    "usage",
+    "state",
+    "remaining",
+)
 HISTORY_ONLY = "履歴の書き換えのみ"
 NO_USAGE_HISTORY_ONLY = "該当なし（履歴の書き換えのみ）"
 USAGE_PREFIXES = ("使用先: ", "不明", "未使用")
@@ -93,7 +104,9 @@ def validate(section: dict[str, Any]) -> None:
                 raise DispositionError(f"{rid}: evidence id {item!r} is not an e-number or Item number")
         usage = str(row["usage"])
         if not (usage.startswith(USAGE_PREFIXES) or usage == NO_USAGE_HISTORY_ONLY):
-            raise DispositionError(f"{rid}: usage must start with 使用先: 不明 or 未使用, or be {NO_USAGE_HISTORY_ONLY}")
+            raise DispositionError(
+                f"{rid}: usage must start with 使用先: 不明 or 未使用, or be {NO_USAGE_HISTORY_ONLY}"
+            )
         if row["disposition"] == HISTORY_ONLY and usage != NO_USAGE_HISTORY_ONLY:
             raise DispositionError(f"{rid}: a history-rewrite-only row must use {NO_USAGE_HISTORY_ONLY}")
     for table, expected in tables.items():
@@ -130,7 +143,13 @@ def render(section: dict[str, Any]) -> str:
     columns = ["名前", "以前の役割", "処分", "根拠", "実施分", "使用先", "現在の状態", "残りの対応"]
     for table in section["tables"]:
         table_id = str(table["id"])
-        lines += ["", f"## 表 {table_id}: {table['title']}", "", "| " + " | ".join(columns) + " |", "| " + " | ".join(["---"] * len(columns)) + " |"]
+        lines += [
+            "",
+            f"## 表 {table_id}: {table['title']}",
+            "",
+            "| " + " | ".join(columns) + " |",
+            "| " + " | ".join(["---"] * len(columns)) + " |",
+        ]
         for row in section["rows"]:
             if str(row["table"]) != table_id:
                 continue
