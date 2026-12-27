@@ -63,22 +63,25 @@ tasks:
       - uv run --python 3.12 --only-group analytics --no-sync dbt build --project-dir dbt/investor2 --profiles-dir dbt/investor2 --exclude tag:advent_calendar
 
   ontology:map:
-    desc: Generate the finance map, dbt model map, and data map from ontology/project.yaml
+    desc: Generate the finance map, dbt model map, data map, and repo disposition ledger from ontology/project.yaml
     env:
       UV_PROJECT_ENVIRONMENT: .venv/dbt
     cmds:
       - uv sync --locked --python 3.12 --only-group analytics --no-install-project
       - uv run --python 3.12 --only-group analytics --no-sync python scripts/build_finance_map.py
       - uv run --python 3.12 --only-group analytics --no-sync python scripts/build_data_map.py
+      - uv run --python 3.12 --only-group analytics --no-sync python scripts/build_repo_disposition.py
 
   ontology:map:check:
-    desc: Fail when generated finance and data maps differ from the ontology schema
+    desc: Fail when generated finance, data, or repo disposition ledgers differ from the ontology schema
     env:
       UV_PROJECT_ENVIRONMENT: .venv/dbt
     cmds:
       - uv sync --locked --python 3.12 --only-group analytics --no-install-project
       - uv run --python 3.12 --only-group analytics --no-sync python scripts/build_finance_map.py --check
       - uv run --python 3.12 --only-group analytics --no-sync python scripts/build_data_map.py --check
+      - uv run --python 3.12 --only-group analytics --no-sync python scripts/build_repo_disposition.py --check
+      - uv run --python 3.12 --only-group analytics --no-sync python -m unittest tests.test_repo_disposition
 
   ontology:map:private:
     desc: Write the private data map to INVESTOR2_PRIVATE_ROOT (outside the repo; never committed; not run in CI)
