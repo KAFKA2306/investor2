@@ -71,7 +71,7 @@ def build_pin(
         reasons.append("NO_VERSION_PUBLIC_BY_CUTOFF")
 
     first = next((row for row in versions if row["version"] == "v1"), None)
-    later = (
+    later: list[str] = (
         []
         if selected is None
         else [row["version"] for row in versions if int(row["version"][1:]) > int(selected["version"][1:])]
