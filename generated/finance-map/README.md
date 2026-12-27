@@ -117,6 +117,27 @@ Owner answer e7822 (2026-12-27). Each step is `done` (with its date and where th
 - required provenance: source_repository, source_commit_sha, source_path, captured_at
 - failure mode: fail-closed; status: archived_131_artifacts_in_monthly_jsonl
 
+### econalert_fred_archive
+
+- registry source: `econalert_fred_archive` (`data/input_ledger/source_registry.d/econalert_fred_archive.json`)
+- catalog: `data/archives/econalert-fred/2026-12.jsonl`
+- required provenance: source_repository, source_commit_sha, source_path, captured_at
+- failure mode: fail-closed; status: archived_26_artifacts
+
+### econalert_us_profit_distribution_archive
+
+- registry source: `econalert_us_profit_distribution_archive` (`data/input_ledger/source_registry.d/econalert_us_profit_distribution_archive.json`)
+- catalog: `data/archives/econalert-us-profit-distribution/2026-12.jsonl`
+- required provenance: source_repository, source_commit_sha, source_path, captured_at
+- failure mode: fail-closed; status: archived_18_artifacts
+
+### econalert_world_bank_archive
+
+- registry source: `econalert_world_bank_archive` (`data/input_ledger/source_registry.d/econalert_world_bank_archive.json`)
+- catalog: `data/archives/econalert-world-bank/2026-12.jsonl`
+- required provenance: source_repository, source_commit_sha, source_path, captured_at
+- failure mode: fail-closed; status: archived_2_artifacts
+
 ## dbt models
 
 Project `dbt/investor2`. Build: `task analytics:dbt`.
@@ -130,6 +151,9 @@ Project `dbt/investor2`. Build: `task analytics:dbt`.
 | stg_input_ledger__snapshots | staging | canonical | snapshot_id | source:canonical.snapshot_catalog | snapshot_coverage | Types the external snapshot catalog and keeps the newest row per snapshot_id. |
 | stg_econalert__bls_archive | staging | canonical | artifact_path | source:canonical.econalert_bls_archive |  | Types the pinned econalert BLS JSONL archive into one row per artifact and keeps the raw JSON content as text without parsing it. |
 | stg_electricity__eia_archive | staging | canonical | artifact_path | source:canonical.electricity_eia_archive |  | Types the pinned EIA electricity monthly JSONL archive into one row per artifact with its UTC archive month, and keeps the raw JSON content as text without parsing it. |
+| stg_econalert__fred_archive | staging | canonical | artifact_path | source:canonical.econalert_fred_archive |  | Types the pinned econalert FRED liquidity JSONL archive into one row per artifact and keeps the raw JSON content as text without parsing it. |
+| stg_econalert__us_profit_distribution_archive | staging | canonical | artifact_path | source:canonical.econalert_us_profit_distribution_archive |  | Types the pinned econalert US profit distribution JSONL archive into one row per artifact and keeps the raw JSON content as text without parsing it. |
+| stg_econalert__world_bank_archive | staging | canonical | artifact_path | source:canonical.econalert_world_bank_archive |  | Types the pinned econalert World Bank JSONL archive into one row per artifact and keeps the raw JSON content as text without parsing it. |
 | stg_qiita__advent_calendar_articles | staging | canonical | record_key | source:canonical.advent_calendar_feeds | advent_calendar_articles | Explodes the Qiita Advent Calendar feed into one row per published entry. |
 | int_research_registry | intermediate | canonical | record_key | ref:stg_docs_research__results, ref:stg_hypothesis_lab__hypotheses | int_guardrail_decisions | Unions research results and hypotheses into one registry shape. |
 | int_guardrail_decisions | intermediate | canonical | record_key | ref:guardrail_status_map, ref:int_research_registry | int_llm_triage_queue, mart_funnel_conversion, mart_human_daily_digest, mart_knowledge_health | Applies the status map, identity, timing, and TTL checks to each registry row. |

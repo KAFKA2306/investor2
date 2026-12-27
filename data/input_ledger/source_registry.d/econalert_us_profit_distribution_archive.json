@@ -1,0 +1,28 @@
+{
+  "schema_version": "investor2.input-source-registry.v1",
+  "sources": {
+    "econalert_us_profit_distribution_archive": {
+      "enabled": true,
+      "adapter": "pinned_repository_artifact_archive",
+      "primary_source": "US profit distribution files in KAFKA2306/econalert data/official/us-profit-distribution-current (compiled from FRED/BEA and BLS series), read through the GitHub API at one pinned commit",
+      "source_repository": "KAFKA2306/econalert",
+      "source_commit_sha": "ae0ea9a56d0a9de9d90decbf7e03d3019520ba5a",
+      "source_scope": "data/official/us-profit-distribution-current/*.json",
+      "file_count": 18,
+      "archive_jsonl": "data/archives/econalert-us-profit-distribution/2026-12.jsonl",
+      "archive_jsonl_sha256": "cc0498a38359c417bcbb9d6b2ce85e3dcb72eb7abc51636e20329f883541cb67",
+      "archive_record_count": 18,
+      "snapshot_required_provenance": [
+        "source_repository",
+        "source_commit_sha",
+        "source_path",
+        "captured_at"
+      ],
+      "revision_pinning_rule": "Pinned to one commit SHA. A new producer commit is a new archive month or a new pinned entry; accepted records are never overwritten.",
+      "retry_policy": "Fail closed on API errors, git blob id mismatch, invalid UTF-8 JSON, or a file count other than 18.",
+      "rate_limit_policy": "Fetch the pinned raw contents once per run; do not refetch unchanged commits.",
+      "schema_expectations": "Each record is a verbatim JSON file identified by source_path and artifact_sha256.",
+      "failure_mode": "fail-closed"
+    }
+  }
+}

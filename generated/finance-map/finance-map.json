@@ -76,6 +76,45 @@
       },
       {
         "absorbs": [],
+        "consumers": [],
+        "depends_on": [
+          "source:canonical.econalert_fred_archive"
+        ],
+        "grain": "artifact_path",
+        "layer": "staging",
+        "name": "stg_econalert__fred_archive",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Types the pinned econalert FRED liquidity JSONL archive into one row per artifact and keeps the raw JSON content as text without parsing it."
+      },
+      {
+        "absorbs": [],
+        "consumers": [],
+        "depends_on": [
+          "source:canonical.econalert_us_profit_distribution_archive"
+        ],
+        "grain": "artifact_path",
+        "layer": "staging",
+        "name": "stg_econalert__us_profit_distribution_archive",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Types the pinned econalert US profit distribution JSONL archive into one row per artifact and keeps the raw JSON content as text without parsing it."
+      },
+      {
+        "absorbs": [],
+        "consumers": [],
+        "depends_on": [
+          "source:canonical.econalert_world_bank_archive"
+        ],
+        "grain": "artifact_path",
+        "layer": "staging",
+        "name": "stg_econalert__world_bank_archive",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Types the pinned econalert World Bank JSONL archive into one row per artifact and keeps the raw JSON content as text without parsing it."
+      },
+      {
+        "absorbs": [],
         "consumers": [
           "advent_calendar_articles"
         ],
@@ -702,6 +741,48 @@
       ],
       "source_kind": "api",
       "status": "archived_24_artifacts"
+    },
+    "econalert_fred_archive": {
+      "catalog": "data/archives/econalert-fred/2026-12.jsonl",
+      "failure_mode": "fail-closed",
+      "registry_fragment": "data/input_ledger/source_registry.d/econalert_fred_archive.json",
+      "registry_source": "econalert_fred_archive",
+      "required_provenance": [
+        "source_repository",
+        "source_commit_sha",
+        "source_path",
+        "captured_at"
+      ],
+      "source_kind": "api",
+      "status": "archived_26_artifacts"
+    },
+    "econalert_us_profit_distribution_archive": {
+      "catalog": "data/archives/econalert-us-profit-distribution/2026-12.jsonl",
+      "failure_mode": "fail-closed",
+      "registry_fragment": "data/input_ledger/source_registry.d/econalert_us_profit_distribution_archive.json",
+      "registry_source": "econalert_us_profit_distribution_archive",
+      "required_provenance": [
+        "source_repository",
+        "source_commit_sha",
+        "source_path",
+        "captured_at"
+      ],
+      "source_kind": "api",
+      "status": "archived_18_artifacts"
+    },
+    "econalert_world_bank_archive": {
+      "catalog": "data/archives/econalert-world-bank/2026-12.jsonl",
+      "failure_mode": "fail-closed",
+      "registry_fragment": "data/input_ledger/source_registry.d/econalert_world_bank_archive.json",
+      "registry_source": "econalert_world_bank_archive",
+      "required_provenance": [
+        "source_repository",
+        "source_commit_sha",
+        "source_path",
+        "captured_at"
+      ],
+      "source_kind": "api",
+      "status": "archived_2_artifacts"
     },
     "electricity_eia_archive": {
       "catalog": "data/archives/electricity-eia",

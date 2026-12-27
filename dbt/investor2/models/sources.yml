@@ -99,3 +99,81 @@ sources:
           - name: captured_at
             data_type: varchar
             data_tests: [not_null]
+      - name: econalert_fred_archive
+        description: Pinned monthly JSONL archive of 26 FRED liquidity files from KAFKA2306/econalert at one commit SHA (data/archives/econalert-fred). Row count is checked by tests/econalert_fred_archive_row_count.sql. Content is not read here.
+        config:
+          external_location: "read_ndjson_auto('data/archives/econalert-fred/2026-12.jsonl')"
+        columns:
+          - name: artifact_path
+            data_type: varchar
+            data_tests: [not_null, unique]
+          - name: artifact_sha256
+            data_type: varchar
+            data_tests: [not_null]
+          - name: record_count
+            data_type: bigint
+            data_tests: [not_null]
+          - name: source_repo
+            data_type: varchar
+            data_tests: [not_null]
+          - name: source_path
+            data_type: varchar
+            data_tests: [not_null, unique]
+          - name: source_sha
+            data_type: varchar
+            data_tests: [not_null]
+          - name: captured_at
+            data_type: varchar
+            data_tests: [not_null]
+      - name: econalert_us_profit_distribution_archive
+        description: Pinned monthly JSONL archive of 18 US profit distribution files from KAFKA2306/econalert at one commit SHA (data/archives/econalert-us-profit-distribution). Row count is checked by tests/econalert_us_profit_distribution_archive_row_count.sql. Content is not read here.
+        config:
+          external_location: "read_ndjson_auto('data/archives/econalert-us-profit-distribution/2026-12.jsonl')"
+        columns:
+          - name: artifact_path
+            data_type: varchar
+            data_tests: [not_null, unique]
+          - name: artifact_sha256
+            data_type: varchar
+            data_tests: [not_null]
+          - name: record_count
+            data_type: bigint
+            data_tests: [not_null]
+          - name: source_repo
+            data_type: varchar
+            data_tests: [not_null]
+          - name: source_path
+            data_type: varchar
+            data_tests: [not_null, unique]
+          - name: source_sha
+            data_type: varchar
+            data_tests: [not_null]
+          - name: captured_at
+            data_type: varchar
+            data_tests: [not_null]
+      - name: econalert_world_bank_archive
+        description: Pinned monthly JSONL archive of 2 World Bank files from KAFKA2306/econalert at one commit SHA (data/archives/econalert-world-bank). Row count is checked by tests/econalert_world_bank_archive_row_count.sql. Content is not read here.
+        config:
+          external_location: "read_ndjson_auto('data/archives/econalert-world-bank/2026-12.jsonl')"
+        columns:
+          - name: artifact_path
+            data_type: varchar
+            data_tests: [not_null, unique]
+          - name: artifact_sha256
+            data_type: varchar
+            data_tests: [not_null]
+          - name: record_count
+            data_type: bigint
+            data_tests: [not_null]
+          - name: source_repo
+            data_type: varchar
+            data_tests: [not_null]
+          - name: source_path
+            data_type: varchar
+            data_tests: [not_null, unique]
+          - name: source_sha
+            data_type: varchar
+            data_tests: [not_null]
+          - name: captured_at
+            data_type: varchar
+            data_tests: [not_null]

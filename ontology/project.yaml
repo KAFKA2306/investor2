@@ -367,6 +367,30 @@ finance_map:
       required_provenance: [source_repository, source_commit_sha, source_path, captured_at]
       failure_mode: fail-closed
       status: archived_131_artifacts_in_monthly_jsonl
+    econalert_fred_archive:
+      registry_source: econalert_fred_archive
+      registry_fragment: data/input_ledger/source_registry.d/econalert_fred_archive.json
+      catalog: data/archives/econalert-fred/2026-12.jsonl
+      source_kind: api
+      required_provenance: [source_repository, source_commit_sha, source_path, captured_at]
+      failure_mode: fail-closed
+      status: archived_26_artifacts
+    econalert_us_profit_distribution_archive:
+      registry_source: econalert_us_profit_distribution_archive
+      registry_fragment: data/input_ledger/source_registry.d/econalert_us_profit_distribution_archive.json
+      catalog: data/archives/econalert-us-profit-distribution/2026-12.jsonl
+      source_kind: api
+      required_provenance: [source_repository, source_commit_sha, source_path, captured_at]
+      failure_mode: fail-closed
+      status: archived_18_artifacts
+    econalert_world_bank_archive:
+      registry_source: econalert_world_bank_archive
+      registry_fragment: data/input_ledger/source_registry.d/econalert_world_bank_archive.json
+      catalog: data/archives/econalert-world-bank/2026-12.jsonl
+      source_kind: api
+      required_provenance: [source_repository, source_commit_sha, source_path, captured_at]
+      failure_mode: fail-closed
+      status: archived_2_artifacts
   dbt_models:
     project: dbt/investor2
     target: duckdb local disposable projection
@@ -407,6 +431,24 @@ finance_map:
         grain: artifact_path
         depends_on: [source:canonical.electricity_eia_archive]
         role: Types the pinned EIA electricity monthly JSONL archive into one row per artifact with its UTC archive month, and keeps the raw JSON content as text without parsing it.
+      - name: stg_econalert__fred_archive
+        layer: staging
+        naming: canonical
+        grain: artifact_path
+        depends_on: [source:canonical.econalert_fred_archive]
+        role: Types the pinned econalert FRED liquidity JSONL archive into one row per artifact and keeps the raw JSON content as text without parsing it.
+      - name: stg_econalert__us_profit_distribution_archive
+        layer: staging
+        naming: canonical
+        grain: artifact_path
+        depends_on: [source:canonical.econalert_us_profit_distribution_archive]
+        role: Types the pinned econalert US profit distribution JSONL archive into one row per artifact and keeps the raw JSON content as text without parsing it.
+      - name: stg_econalert__world_bank_archive
+        layer: staging
+        naming: canonical
+        grain: artifact_path
+        depends_on: [source:canonical.econalert_world_bank_archive]
+        role: Types the pinned econalert World Bank JSONL archive into one row per artifact and keeps the raw JSON content as text without parsing it.
       - name: stg_qiita__advent_calendar_articles
         layer: staging
         naming: canonical
@@ -733,12 +775,12 @@ data_map:
     - id: econalert_bls_archive
       title: econalert の BLS 公式ファイルの pinned アーカイブ
       location: {kind: repo, path: data/archives/econalert-bls}
-      updater: [scripts/econalert_bls_archive.py]
-      update_path: 手動の script（fetch）が GitHub API で読み、月次 JSONL と registry fragment を書く
+      updater: [scripts/econalert_archive.py]
+      update_path: 手動の script（fetch --group bls）が GitHub API で読み、月次 JSONL と registry fragment を書く
       schedule: null
       source: KAFKA2306/econalert の data/official（BLS 24 ファイル。commit ae0ea9a56d0a9de9d90decbf7e03d3019520ba5a に固定）
-      rebuild: python scripts/econalert_bls_archive.py fetch --sha ae0ea9a56d0a9de9d90decbf7e03d3019520ba5a（同じ pin でのみ再実行する。別 commit は新しい月の archive にする）
-      notes: 検査は python scripts/econalert_bls_archive.py verify（input-ledger-integrity.yml と task test が実行）。dbt の stg_econalert__bls_archive が読む
+      rebuild: python scripts/econalert_archive.py fetch --group bls --sha ae0ea9a56d0a9de9d90decbf7e03d3019520ba5a（同じ pin でのみ再実行する。別 commit は新しい月の archive にする）
+      notes: 検査は python scripts/econalert_archive.py verify --group bls（input-ledger-integrity.yml と task test が実行）。dbt の stg_econalert__bls_archive が読む
     - id: electricity_eia_archive
       title: EIA 電力データの pinned 月次アーカイブ
       location: {kind: repo, path: data/archives/electricity-eia}
@@ -748,6 +790,33 @@ data_map:
       source: KAFKA2306/Electricity の data/electricity/official（EIA の電力ファイル 131 件。commit 640757600f34b7e04c36549d38ee031cc06179f5 に固定）
       rebuild: python scripts/electricity_eia_archive.py fetch --sha 640757600f34b7e04c36549d38ee031cc06179f5（同じ pin でのみ再実行する）
       notes: 検査は python scripts/electricity_eia_archive.py verify（input-ledger-integrity.yml と task test が実行）。原典との照合は verify-source（network）。dbt の stg_electricity__eia_archive が読む。data/oil.csv と output/ は対象外
+    - id: econalert_fred_archive
+      title: econalert の FRED 流動性系列ファイルの pinned アーカイブ
+      location: {kind: repo, path: data/archives/econalert-fred}
+      updater: [scripts/econalert_archive.py]
+      update_path: 手動の script（fetch --group fred）が GitHub API で読み、月次 JSONL と registry fragment を書く
+      schedule: null
+      source: KAFKA2306/econalert の data/official/fred-liquidity（FRED 系列 26 ファイル。commit ae0ea9a56d0a9de9d90decbf7e03d3019520ba5a に固定）
+      rebuild: python scripts/econalert_archive.py fetch --group fred --sha ae0ea9a56d0a9de9d90decbf7e03d3019520ba5a（同じ pin でのみ再実行する。別 commit は新しい月の archive にする）
+      notes: 検査は python scripts/econalert_archive.py verify --group fred（--source で pin 先の全ファイルを再読込して照合）。dbt の stg_econalert__fred_archive が読む
+    - id: econalert_us_profit_distribution_archive
+      title: econalert の米国企業利益分配の pinned アーカイブ
+      location: {kind: repo, path: data/archives/econalert-us-profit-distribution}
+      updater: [scripts/econalert_archive.py]
+      update_path: 手動の script（fetch --group us-profit-distribution）が GitHub API で読み、月次 JSONL と registry fragment を書く
+      schedule: null
+      source: KAFKA2306/econalert の data/official/us-profit-distribution-current（18 ファイル。BEA/FRED の利益系列と BLS の生産性系列を含む複合データ。commit ae0ea9a56d0a9de9d90decbf7e03d3019520ba5a に固定）
+      rebuild: python scripts/econalert_archive.py fetch --group us-profit-distribution --sha ae0ea9a56d0a9de9d90decbf7e03d3019520ba5a（同じ pin でのみ再実行する。別 commit は新しい月の archive にする）
+      notes: 検査は python scripts/econalert_archive.py verify --group us-profit-distribution（--source で pin 先の全ファイルを再読込して照合）。dbt の stg_econalert__us_profit_distribution_archive が読む
+    - id: econalert_world_bank_archive
+      title: econalert の World Bank 世界 GDP 成長率の pinned アーカイブ
+      location: {kind: repo, path: data/archives/econalert-world-bank}
+      updater: [scripts/econalert_archive.py]
+      update_path: 手動の script（fetch --group world-bank）が GitHub API で読み、月次 JSONL と registry fragment を書く
+      schedule: null
+      source: KAFKA2306/econalert の data/official（World Bank WDI 2 ファイル。commit ae0ea9a56d0a9de9d90decbf7e03d3019520ba5a に固定）
+      rebuild: python scripts/econalert_archive.py fetch --group world-bank --sha ae0ea9a56d0a9de9d90decbf7e03d3019520ba5a（同じ pin でのみ再実行する。別 commit は新しい月の archive にする）
+      notes: 検査は python scripts/econalert_archive.py verify --group world-bank（--source で pin 先の全ファイルを再読込して照合）。dbt の stg_econalert__world_bank_archive が読む
     - id: snapshots
       title: 外部 snapshot の本体
       location: {kind: repo, path: data/snapshots}
