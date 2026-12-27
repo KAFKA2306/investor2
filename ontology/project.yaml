@@ -415,6 +415,14 @@ finance_map:
       required_provenance: [source_repository, source_commit_sha, source_path, captured_at]
       failure_mode: fail-closed
       status: archived_5_artifacts_in_monthly_jsonl
+    nonfarmpayroll_archive:
+      registry_source: nonfarmpayroll_archive
+      registry_fragment: data/input_ledger/source_registry.d/nonfarmpayroll_archive.json
+      catalog: data/archives/nonfarmpayroll
+      source_kind: manual_import
+      required_provenance: [source_repository, source_commit_sha, source_path, captured_at]
+      failure_mode: fail-closed
+      status: frozen_3_files_76_csv_rows
   dbt_models:
     project: dbt/investor2
     target: duckdb local disposable projection
@@ -491,6 +499,24 @@ finance_map:
         grain: artifact_path
         depends_on: [source:canonical.mstr_bitcoin_treasury_archive]
         role: Types the pinned KAFKA2306/mstr live bitcoin treasury JSON archive into one row per file with its source path, and keeps the parsed payload as JSON text.
+      - name: stg_nonfarmpayroll__total_nonfarm_archive
+        layer: staging
+        naming: canonical
+        grain: observation_date
+        depends_on: [source:canonical.nonfarmpayroll_total_nonfarm_archive]
+        role: Types the frozen KAFKA2306/nonfarmpayroll total-nonfarm CSV (BLS CES0000000001, 61 data rows) into one row per data row and keeps every value as the text in the file.
+      - name: stg_nonfarmpayroll__payroll_revisions_archive
+        layer: staging
+        naming: canonical
+        grain: observation_month, from_stage, to_stage
+        depends_on: [source:canonical.nonfarmpayroll_payroll_revisions_archive]
+        role: Types the frozen KAFKA2306/nonfarmpayroll payroll-revisions CSV (BLS release-to-release revisions, 15 data rows) into one row per data row and keeps every value as the text in the file.
+      - name: stg_nonfarmpayroll__payroll_vintages_archive
+        layer: staging
+        naming: canonical
+        grain: observation_month, revision_stage
+        depends_on: [source:canonical.nonfarmpayroll_payroll_vintages_archive]
+        role: Unnests the frozen KAFKA2306/nonfarmpayroll payroll-vintages JSON records (BLS release vintages, 24 records) into one row per record and keeps every value as the text in the JSON.
       - name: stg_qiita__advent_calendar_articles
         layer: staging
         naming: canonical
@@ -886,6 +912,15 @@ data_map:
       source: KAFKA2306/mstr の api/v1/bitcoin-treasury/*.json 5 件（commit 179b662eb5a045139f101942063cd38153dec148 に固定）
       rebuild: python scripts/econalert_archive.py fetch --group bitcoin-treasury --sha 179b662eb5a045139f101942063cd38153dec148 --source-clone <KAFKA2306/mstr の clone>（同じ pin でのみ再実行する）
       notes: 検査は python scripts/econalert_archive.py verify --group bitcoin-treasury（--source-clone で pin 先の全ファイルを再照合）。dbt の stg_mstr__bitcoin_treasury_archive が読む。KAFKA2306/mstr の api/v1 は変更しない
+    - id: nonfarmpayroll_archive
+      title: KAFKA2306/nonfarmpayroll の BLS 公開データ（docs/api/v1）の pinned 凍結ファイル
+      location: {kind: repo, path: data/archives/nonfarmpayroll}
+      updater: [scripts/econalert_archive.py]
+      update_path: 手動の copy（git cat-file で pinned commit の blob を取り出し、バイト列のまま配置する）。script は再取得しない。FRED/ALFRED 由来のファイルは対象外
+      schedule: null
+      source: KAFKA2306/nonfarmpayroll（archive 済み・公開。main の pinned commit d7d4f63ac2771aa7b765d014694f9e2fdba2b542 から凍結。rewrite 前の commit は ab11f7cc569034013e8b9004ba4f695da8a5d233）の docs/api/v1 の 3 ファイル（total-nonfarm.csv 61 行、payroll-revisions.csv 15 行、payroll-vintages.json 24 件）
+      rebuild: python scripts/econalert_archive.py verify-frozen --group nonfarmpayroll --source-clone <KAFKA2306/nonfarmpayroll の clone>（凍結ファイルの再生成ではなく、同じ pin での照合のみ）
+      notes: 検査は python scripts/econalert_archive.py verify-frozen --group nonfarmpayroll（--source-clone で両 commit の blob と bytes を再照合）。dbt の stg_nonfarmpayroll__total_nonfarm_archive、stg_nonfarmpayroll__payroll_revisions_archive、stg_nonfarmpayroll__payroll_vintages_archive が読む。利用条件は確認していない（オーナー判断で取り込み）。LICENSE・COPYING・NOTICE は pinned commit に 0 件で、追加しない。KAFKA2306/nonfarmpayroll は変更しない
     - id: snapshots
       title: 外部 snapshot の本体
       location: {kind: repo, path: data/snapshots}

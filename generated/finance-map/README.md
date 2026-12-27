@@ -159,6 +159,13 @@ Owner answer e7822 (2026-12-27). Each step is `done` (with its date and where th
 - required provenance: source_repository, source_commit_sha, source_path, captured_at
 - failure mode: fail-closed; status: archived_5_artifacts_in_monthly_jsonl
 
+### nonfarmpayroll_archive
+
+- registry source: `nonfarmpayroll_archive` (`data/input_ledger/source_registry.d/nonfarmpayroll_archive.json`)
+- catalog: `data/archives/nonfarmpayroll`
+- required provenance: source_repository, source_commit_sha, source_path, captured_at
+- failure mode: fail-closed; status: frozen_3_files_76_csv_rows
+
 ## dbt models
 
 Project `dbt/investor2`. Build: `task analytics:dbt`.
@@ -178,6 +185,9 @@ Project `dbt/investor2`. Build: `task analytics:dbt`.
 | stg_uranium__pris_archive | staging | canonical | artifact_path | source:canonical.uranium_pris_archive |  | Types the pinned IAEA PRIS reactor JSONL archive into one row per artifact with its archive month from the source folder, and keeps the raw JSON content as text without parsing it. |
 | stg_mstr__legacy_archive | staging | canonical | source_file, source_row | source:canonical.mstr_legacy_archive |  | Types the pinned legacy KAFKA2306/mstr CSV archive into one row per CSV data row with its Date cell and archive month, and keeps every cell as a string in fields_json. |
 | stg_mstr__bitcoin_treasury_archive | staging | canonical | artifact_path | source:canonical.mstr_bitcoin_treasury_archive |  | Types the pinned KAFKA2306/mstr live bitcoin treasury JSON archive into one row per file with its source path, and keeps the parsed payload as JSON text. |
+| stg_nonfarmpayroll__total_nonfarm_archive | staging | canonical | observation_date | source:canonical.nonfarmpayroll_total_nonfarm_archive |  | Types the frozen KAFKA2306/nonfarmpayroll total-nonfarm CSV (BLS CES0000000001, 61 data rows) into one row per data row and keeps every value as the text in the file. |
+| stg_nonfarmpayroll__payroll_revisions_archive | staging | canonical | observation_month, from_stage, to_stage | source:canonical.nonfarmpayroll_payroll_revisions_archive |  | Types the frozen KAFKA2306/nonfarmpayroll payroll-revisions CSV (BLS release-to-release revisions, 15 data rows) into one row per data row and keeps every value as the text in the file. |
+| stg_nonfarmpayroll__payroll_vintages_archive | staging | canonical | observation_month, revision_stage | source:canonical.nonfarmpayroll_payroll_vintages_archive |  | Unnests the frozen KAFKA2306/nonfarmpayroll payroll-vintages JSON records (BLS release vintages, 24 records) into one row per record and keeps every value as the text in the JSON. |
 | stg_qiita__advent_calendar_articles | staging | canonical | record_key | source:canonical.advent_calendar_feeds | advent_calendar_articles | Explodes the Qiita Advent Calendar feed into one row per published entry. |
 | int_research_registry | intermediate | canonical | record_key | ref:stg_docs_research__results, ref:stg_hypothesis_lab__hypotheses | int_guardrail_decisions | Unions research results and hypotheses into one registry shape. |
 | int_guardrail_decisions | intermediate | canonical | record_key | ref:guardrail_status_map, ref:int_research_registry | int_llm_triage_queue, mart_funnel_conversion, mart_human_daily_digest, mart_knowledge_health | Applies the status map, identity, timing, and TTL checks to each registry row. |

@@ -217,6 +217,37 @@ sources:
           - name: captured_at
             data_type: varchar
             data_tests: [not_null]
+      - name: nonfarmpayroll_total_nonfarm_archive
+        description: Frozen byte-for-byte copy of docs/api/v1/total-nonfarm.csv of KAFKA2306/nonfarmpayroll at one pinned commit (data/archives/nonfarmpayroll; BLS CES0000000001 level series, 61 data rows). Values are read as text. Data row count is checked by tests/nonfarmpayroll_total_nonfarm_archive_row_count.sql. Terms of use not checked (owner decision on Item 601).
+        config:
+          external_location: "read_csv('data/archives/nonfarmpayroll/total-nonfarm.csv', header = true, all_varchar = true)"
+        columns:
+          - name: series_id
+            data_type: varchar
+            data_tests: [not_null]
+          - name: observation_date
+            data_type: varchar
+            data_tests: [not_null]
+          - name: value_thousands
+            data_type: varchar
+          - name: preliminary
+            data_type: varchar
+      - name: nonfarmpayroll_payroll_revisions_archive
+        description: Frozen byte-for-byte copy of docs/api/v1/payroll-revisions.csv of KAFKA2306/nonfarmpayroll at one pinned commit (data/archives/nonfarmpayroll; BLS Employment Situation release-to-release revisions, 15 data rows). Values are read as text. Data row count is checked by tests/nonfarmpayroll_payroll_revisions_archive_row_count.sql. Terms of use not checked (owner decision on Item 601).
+        config:
+          external_location: "read_csv('data/archives/nonfarmpayroll/payroll-revisions.csv', header = true, all_varchar = true)"
+        columns:
+          - name: observation_month
+            data_type: varchar
+            data_tests: [not_null]
+      - name: nonfarmpayroll_payroll_vintages_archive
+        description: Frozen byte-for-byte copy of docs/api/v1/payroll-vintages.json of KAFKA2306/nonfarmpayroll at one pinned commit (data/archives/nonfarmpayroll; BLS Employment Situation release vintages, 24 records in a records array). The whole document is read as one JSON object; the staging model unnests the records. Record count is checked by tests/nonfarmpayroll_payroll_vintages_archive_row_count.sql. Terms of use not checked (owner decision on Item 601).
+        config:
+          external_location: "read_json_objects('data/archives/nonfarmpayroll/payroll-vintages.json')"
+        columns:
+          - name: json
+            data_type: json
+            data_tests: [not_null]
       - name: econalert_world_bank_archive
         description: Pinned monthly JSONL archive of 2 World Bank files from KAFKA2306/econalert at one commit SHA (data/archives/econalert-world-bank). Row count is checked by tests/econalert_world_bank_archive_row_count.sql. Content is not read here.
         config:

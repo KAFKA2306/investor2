@@ -12,6 +12,7 @@ import pytest
 
 import scripts.econalert_archive as archive_module
 from scripts.econalert_archive import (
+    FROZEN_GROUPS,
     GROUPS,
     REGISTRY_DIR,
     ROOT,
@@ -20,6 +21,7 @@ from scripts.econalert_archive import (
     _as_of_date,
     _row_month,
     fetch,
+    verify_frozen,
     verify_group,
 )
 
@@ -330,3 +332,119 @@ def test_json_payload_tamper_fails_against_source_clone(synthetic: tuple[Path, s
     _rehash_registry(root, SYNTH_JSON)
     with pytest.raises(AssertionError, match="payload differs from the source file"):
         verify_group(SYNTH_JSON, root, source_clone=repo)
+
+
+FROZEN = FROZEN_GROUPS["nonfarmpayroll"]
+
+
+def _frozen_root(tmp_path: Path) -> Path:
+    root = tmp_path / "frozen-root"
+    (root / REGISTRY_DIR).mkdir(parents=True)
+    (root / FROZEN.archive_dir_rel).mkdir(parents=True)
+    shutil.copy(ROOT / REGISTRY_DIR / f"{FROZEN.source_id}.json", root / REGISTRY_DIR)
+    for source_path in FROZEN.scope:
+        name = Path(source_path).name
+        shutil.copy(ROOT / FROZEN.archive_dir_rel / name, root / FROZEN.archive_dir_rel / name)
+    return root
+
+
+def _mutate_fragment(root: Path, mutate: Any) -> None:
+    path = root / REGISTRY_DIR / f"{FROZEN.source_id}.json"
+    fragment = json.loads(path.read_text(encoding="utf-8"))
+    mutate(fragment["sources"][FROZEN.source_id])
+    path.write_text(json.dumps(fragment, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def test_committed_frozen_files_verify_offline() -> None:
+    result = verify_frozen(FROZEN, ROOT)
+    assert result == {"group": "nonfarmpayroll", "files": 3, "csv_data_rows": 76, "source_checked": False}
+
+
+def test_frozen_csv_byte_change_fails_closed(tmp_path: Path) -> None:
+    root = _frozen_root(tmp_path)
+    path = root / FROZEN.archive_dir_rel / "total-nonfarm.csv"
+    path.write_bytes(path.read_bytes().replace(b"146762", b"146763", 1))
+    with pytest.raises(AssertionError, match="byte size|sha256 differs"):
+        verify_frozen(FROZEN, root)
+
+
+def test_frozen_missing_file_fails_closed(tmp_path: Path) -> None:
+    root = _frozen_root(tmp_path)
+    (root / FROZEN.archive_dir_rel / "payroll-revisions.csv").unlink()
+    with pytest.raises(AssertionError, match="missing"):
+        verify_frozen(FROZEN, root)
+
+
+def test_frozen_unregistered_file_fails_closed(tmp_path: Path) -> None:
+    root = _frozen_root(tmp_path)
+    (root / FROZEN.archive_dir_rel / "extra.csv").write_bytes(b"a,b\n1,2\n")
+    with pytest.raises(AssertionError, match="unexpected files"):
+        verify_frozen(FROZEN, root)
+
+
+def test_frozen_row_count_mismatch_fails_closed(tmp_path: Path) -> None:
+    root = _frozen_root(tmp_path)
+
+    def drop_one(cfg: dict[str, Any]) -> None:
+        cfg["frozen_files"][0]["data_row_count"] -= 1
+
+    _mutate_fragment(root, drop_one)
+    with pytest.raises(AssertionError, match="CSV data row count differs"):
+        verify_frozen(FROZEN, root)
+
+
+def test_frozen_registry_file_list_must_match_scope(tmp_path: Path) -> None:
+    root = _frozen_root(tmp_path)
+    _mutate_fragment(root, lambda cfg: cfg["frozen_files"].pop())
+    with pytest.raises(AssertionError, match="do not match the scope|file_count"):
+        verify_frozen(FROZEN, root)
+
+
+def _frozen_git_repo(tmp_path: Path, *, pinned_total: bytes | None = None) -> tuple[Path, str, str]:
+    """A clone-like repo with the frozen files at docs/api/v1. Returns (repo, first SHA, second SHA)."""
+    repo = tmp_path / "source"
+    (repo / "docs" / "api" / "v1").mkdir(parents=True)
+    for source_path in FROZEN.scope:
+        (repo / source_path).write_bytes((ROOT / FROZEN.archive_dir_rel / Path(source_path).name).read_bytes())
+    git = ["git", "-C", str(repo), "-c", "user.name=synthetic", "-c", "user.email=synthetic-fixture"]
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    subprocess.run([*git, "add", "."], check=True)
+    subprocess.run([*git, "-c", "commit.gpgsign=false", "commit", "-q", "-m", "first"], check=True)
+    first = subprocess.run(
+        ["git", "-C", str(repo), "rev-parse", "HEAD"], check=True, capture_output=True, text=True
+    ).stdout.strip()
+    if pinned_total is not None:
+        (repo / FROZEN.scope[0]).write_bytes(pinned_total)
+        subprocess.run([*git, "add", "."], check=True)
+        subprocess.run([*git, "-c", "commit.gpgsign=false", "commit", "-q", "-m", "second"], check=True)
+    second = subprocess.run(
+        ["git", "-C", str(repo), "rev-parse", "HEAD"], check=True, capture_output=True, text=True
+    ).stdout.strip()
+    return repo, first, second
+
+
+def test_frozen_files_match_both_commits_in_a_clone(tmp_path: Path) -> None:
+    repo, first, _ = _frozen_git_repo(tmp_path)
+    root = _frozen_root(tmp_path)
+
+    def pin_both(cfg: dict[str, Any]) -> None:
+        cfg["source_commit_sha"] = first
+        cfg["pre_rewrite_commit_sha"] = first
+
+    _mutate_fragment(root, pin_both)
+    result = verify_frozen(FROZEN, root, source_clone=repo)
+    assert result["source_checked"] is True
+
+
+def test_frozen_blob_drift_at_pinned_commit_fails_closed(tmp_path: Path) -> None:
+    original = (ROOT / FROZEN.archive_dir_rel / "total-nonfarm.csv").read_bytes()
+    repo, first, second = _frozen_git_repo(tmp_path, pinned_total=original.replace(b"146762", b"146999", 1))
+    root = _frozen_root(tmp_path)
+
+    def pin_commits(cfg: dict[str, Any]) -> None:
+        cfg["source_commit_sha"] = second
+        cfg["pre_rewrite_commit_sha"] = first
+
+    _mutate_fragment(root, pin_commits)
+    with pytest.raises(AssertionError, match="differs from the frozen file"):
+        verify_frozen(FROZEN, root, source_clone=repo)

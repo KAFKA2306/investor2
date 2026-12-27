@@ -154,6 +154,45 @@
       },
       {
         "absorbs": [],
+        "consumers": [],
+        "depends_on": [
+          "source:canonical.nonfarmpayroll_total_nonfarm_archive"
+        ],
+        "grain": "observation_date",
+        "layer": "staging",
+        "name": "stg_nonfarmpayroll__total_nonfarm_archive",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Types the frozen KAFKA2306/nonfarmpayroll total-nonfarm CSV (BLS CES0000000001, 61 data rows) into one row per data row and keeps every value as the text in the file."
+      },
+      {
+        "absorbs": [],
+        "consumers": [],
+        "depends_on": [
+          "source:canonical.nonfarmpayroll_payroll_revisions_archive"
+        ],
+        "grain": "observation_month, from_stage, to_stage",
+        "layer": "staging",
+        "name": "stg_nonfarmpayroll__payroll_revisions_archive",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Types the frozen KAFKA2306/nonfarmpayroll payroll-revisions CSV (BLS release-to-release revisions, 15 data rows) into one row per data row and keeps every value as the text in the file."
+      },
+      {
+        "absorbs": [],
+        "consumers": [],
+        "depends_on": [
+          "source:canonical.nonfarmpayroll_payroll_vintages_archive"
+        ],
+        "grain": "observation_month, revision_stage",
+        "layer": "staging",
+        "name": "stg_nonfarmpayroll__payroll_vintages_archive",
+        "naming": "canonical",
+        "renamed_from": null,
+        "role": "Unnests the frozen KAFKA2306/nonfarmpayroll payroll-vintages JSON records (BLS release vintages, 24 records) into one row per record and keeps every value as the text in the JSON."
+      },
+      {
+        "absorbs": [],
         "consumers": [
           "advent_calendar_articles"
         ],
@@ -896,6 +935,20 @@
       ],
       "source_kind": "manual_import",
       "status": "archived_3476_rows_in_monthly_jsonl"
+    },
+    "nonfarmpayroll_archive": {
+      "catalog": "data/archives/nonfarmpayroll",
+      "failure_mode": "fail-closed",
+      "registry_fragment": "data/input_ledger/source_registry.d/nonfarmpayroll_archive.json",
+      "registry_source": "nonfarmpayroll_archive",
+      "required_provenance": [
+        "source_repository",
+        "source_commit_sha",
+        "source_path",
+        "captured_at"
+      ],
+      "source_kind": "manual_import",
+      "status": "frozen_3_files_76_csv_rows"
     },
     "uranium_pris_archive": {
       "catalog": "data/archives/uranium-pris",
