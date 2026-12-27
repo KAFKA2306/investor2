@@ -848,7 +848,7 @@ data_map:
       schedule: null
       source: KAFKA2306/econalert の data/official（BLS 24 ファイル。commit ae0ea9a56d0a9de9d90decbf7e03d3019520ba5a に固定）
       rebuild: python scripts/econalert_archive.py fetch --group bls --sha ae0ea9a56d0a9de9d90decbf7e03d3019520ba5a（同じ pin でのみ再実行する。別 commit は新しい月の archive にする）
-      notes: 検査は python scripts/econalert_archive.py verify --group bls（input-ledger-integrity.yml と task test が実行）。dbt の stg_econalert__bls_archive が読む
+      notes: 検査は python scripts/econalert_archive.py verify --group bls（input-ledger-integrity.yml と task test が実行）。dbt の stg_econalert__bls_archive が読む。使用先は dbt の staging のみで、下流の mart はない。dbt test は econalert_bls_archive_row_count。利用条件は未確認（オーナーの確認記録なし）。再現性は pin 先の commit の blob から同じ bytes を得られ、verify（offline）と --source-clone DIR による pin 先の全ファイル照合で確認できる
     - id: electricity_eia_archive
       title: EIA 電力データの pinned 月次アーカイブ
       location: {kind: repo, path: data/archives/electricity-eia}
@@ -857,7 +857,7 @@ data_map:
       schedule: null
       source: KAFKA2306/Electricity の data/electricity/official（EIA の電力ファイル 131 件。commit 640757600f34b7e04c36549d38ee031cc06179f5 に固定）
       rebuild: python scripts/electricity_eia_archive.py fetch --sha 640757600f34b7e04c36549d38ee031cc06179f5（同じ pin でのみ再実行する）
-      notes: 検査は python scripts/electricity_eia_archive.py verify（input-ledger-integrity.yml と task test が実行）。原典との照合は verify-source（network）。dbt の stg_electricity__eia_archive が読む。data/oil.csv と output/ は対象外
+      notes: 検査は python scripts/electricity_eia_archive.py verify（input-ledger-integrity.yml と task test が実行）。原典との照合は verify-source（network）。dbt の stg_electricity__eia_archive が読む。data/oil.csv と output/ は対象外。使用先は dbt の staging のみで、下流の mart はない。dbt test は electricity_eia_archive_month_counts。利用条件は未確認（オーナーの確認記録なし）。再現性は pin 先の commit の blob から同じ bytes を得られ、verify（offline）で確認でき、原典との照合は verify-source（network）で行う
     - id: econalert_fred_archive
       title: econalert の FRED 流動性系列ファイルの pinned アーカイブ
       location: {kind: repo, path: data/archives/econalert-fred}
@@ -866,7 +866,7 @@ data_map:
       schedule: null
       source: KAFKA2306/econalert の data/official/fred-liquidity（FRED 系列 26 ファイル。commit ae0ea9a56d0a9de9d90decbf7e03d3019520ba5a に固定）
       rebuild: python scripts/econalert_archive.py fetch --group fred --sha ae0ea9a56d0a9de9d90decbf7e03d3019520ba5a（同じ pin でのみ再実行する。別 commit は新しい月の archive にする）
-      notes: 検査は python scripts/econalert_archive.py verify --group fred（--source で pin 先の全ファイルを再読込して照合）。dbt の stg_econalert__fred_archive が読む
+      notes: 検査は python scripts/econalert_archive.py verify --group fred（--source で pin 先の全ファイルを再読込して照合）。dbt の stg_econalert__fred_archive が読む。使用先は dbt の staging のみで、下流の mart はない。dbt test は econalert_fred_archive_row_count。利用条件は未確認（オーナーの確認記録なし）。再現性は pin 先の commit の blob から同じ bytes を得られ、verify（offline）と --source-clone DIR による pin 先の全ファイル照合で確認できる
     - id: econalert_us_profit_distribution_archive
       title: econalert の米国企業利益分配の pinned アーカイブ
       location: {kind: repo, path: data/archives/econalert-us-profit-distribution}
@@ -875,7 +875,7 @@ data_map:
       schedule: null
       source: KAFKA2306/econalert の data/official/us-profit-distribution-current（18 ファイル。BEA/FRED の利益系列と BLS の生産性系列を含む複合データ。commit ae0ea9a56d0a9de9d90decbf7e03d3019520ba5a に固定）
       rebuild: python scripts/econalert_archive.py fetch --group us-profit-distribution --sha ae0ea9a56d0a9de9d90decbf7e03d3019520ba5a（同じ pin でのみ再実行する。別 commit は新しい月の archive にする）
-      notes: 検査は python scripts/econalert_archive.py verify --group us-profit-distribution（--source で pin 先の全ファイルを再読込して照合）。dbt の stg_econalert__us_profit_distribution_archive が読む
+      notes: 検査は python scripts/econalert_archive.py verify --group us-profit-distribution（--source で pin 先の全ファイルを再読込して照合）。dbt の stg_econalert__us_profit_distribution_archive が読む。使用先は dbt の staging のみで、下流の mart はない。dbt test は econalert_us_profit_distribution_archive_row_count。利用条件は未確認（オーナーの確認記録なし）。再現性は pin 先の commit の blob から同じ bytes を得られ、verify（offline）と --source-clone DIR による pin 先の全ファイル照合で確認できる。名前から出典が分からない 20 ファイルのうち 18 件はこの area（BEA と FRED の利益系列と BLS の生産性系列を含む 1 つの複合データ。分類は commit b8f5a50 の記録）
     - id: econalert_world_bank_archive
       title: econalert の World Bank 世界 GDP 成長率の pinned アーカイブ
       location: {kind: repo, path: data/archives/econalert-world-bank}
@@ -884,7 +884,7 @@ data_map:
       schedule: null
       source: KAFKA2306/econalert の data/official（World Bank WDI 2 ファイル。commit ae0ea9a56d0a9de9d90decbf7e03d3019520ba5a に固定）
       rebuild: python scripts/econalert_archive.py fetch --group world-bank --sha ae0ea9a56d0a9de9d90decbf7e03d3019520ba5a（同じ pin でのみ再実行する。別 commit は新しい月の archive にする）
-      notes: 検査は python scripts/econalert_archive.py verify --group world-bank（--source で pin 先の全ファイルを再読込して照合）。dbt の stg_econalert__world_bank_archive が読む
+      notes: 検査は python scripts/econalert_archive.py verify --group world-bank（--source で pin 先の全ファイルを再読込して照合）。dbt の stg_econalert__world_bank_archive が読む。使用先は dbt の staging のみで、下流の mart はない。dbt test は econalert_world_bank_archive_row_count。利用条件は未確認（オーナーの確認記録なし）。再現性は pin 先の commit の blob から同じ bytes を得られ、verify（offline）と --source-clone DIR による pin 先の全ファイル照合で確認できる。名前から出典が分からない 20 ファイルのうち 2 件はこの area（World Bank WDI。分類は commit b8f5a50 の記録）
     - id: uranium_pris_archive
       title: IAEA PRIS の原子炉ファイルの pinned 月次アーカイブ
       location: {kind: repo, path: data/archives/uranium-pris}
@@ -893,7 +893,7 @@ data_map:
       schedule: null
       source: KAFKA2306/uranium の data/official/pris-reactors（IAEA PRIS の原子炉ファイル 22 件。commit f5391db56d617a086744e69b92484c72a789336e に固定）
       rebuild: python scripts/econalert_archive.py fetch --group pris --sha f5391db56d617a086744e69b92484c72a789336e（同じ pin でのみ再実行する）
-      notes: 検査は python scripts/econalert_archive.py verify --group pris（input-ledger-integrity.yml と task test が実行）。dbt の stg_uranium__pris_archive が読む。利用条件は確認していない（オーナー判断で取り込み）。uranium の data/official と api/v1 は変更しない
+      notes: 検査は python scripts/econalert_archive.py verify --group pris（input-ledger-integrity.yml と task test が実行）。dbt の stg_uranium__pris_archive が読む。利用条件は確認していない（オーナー判断で取り込み）。uranium の data/official と api/v1 は変更しない。使用先は dbt の staging のみで、下流の mart はない。dbt test は uranium_pris_archive_month_counts。利用条件は未確認。再現性は pin 先の commit の blob から同じ bytes を得られ、verify --group pris で確認できる
     - id: mstr_legacy_archive
       title: KAFKA2306/mstr の旧 CSV（BTC 保有、S&P 500、Yahoo 由来の価格）の pinned 月次アーカイブ
       location: {kind: repo, path: data/archives/mstr-legacy}
@@ -902,7 +902,7 @@ data_map:
       schedule: null
       source: KAFKA2306/mstr の data/btcholdings.csv、data/mstr_financial_data.csv、output/mstr_btc_metrics_daily.csv、output/mstr_btc_metrics_monthly_avg.csv、output/sp500_data.csv（commit 179b662eb5a045139f101942063cd38153dec148 に固定。3,476 行）
       rebuild: python scripts/econalert_archive.py fetch --group legacy --sha 179b662eb5a045139f101942063cd38153dec148 --source-clone <KAFKA2306/mstr の clone>（同じ pin でのみ再実行する。producer repo は変更しない）
-      notes: 検査は python scripts/econalert_archive.py verify --group legacy（--source-clone で pin 先の全行を再照合）。dbt の stg_mstr__legacy_archive が読む。Yahoo 由来の価格データを含み、provenance で区別する。利用条件は確認していない（オーナー判断で取り込み）。KAFKA2306/mstr は変更しない
+      notes: 検査は python scripts/econalert_archive.py verify --group legacy（--source-clone で pin 先の全行を再照合）。dbt の stg_mstr__legacy_archive が読む。Yahoo 由来の価格データを含み、provenance で区別する。利用条件は確認していない（オーナー判断で取り込み）。KAFKA2306/mstr は変更しない。使用先は dbt の staging のみで、下流の mart はない。dbt test は mstr_legacy_archive_key_unique と mstr_legacy_archive_row_count。利用条件は未確認（registry は Terms of use not checked と記録）。再現性は pin 先の clone から全行を再照合でき（verify --group legacy --source-clone）、producer repo は変更しない
     - id: mstr_bitcoin_treasury_archive
       title: KAFKA2306/mstr の live bitcoin treasury JSON の pinned 月次アーカイブ
       location: {kind: repo, path: data/archives/mstr-bitcoin-treasury}
@@ -911,7 +911,7 @@ data_map:
       schedule: null
       source: KAFKA2306/mstr の api/v1/bitcoin-treasury/*.json 5 件（commit 179b662eb5a045139f101942063cd38153dec148 に固定）
       rebuild: python scripts/econalert_archive.py fetch --group bitcoin-treasury --sha 179b662eb5a045139f101942063cd38153dec148 --source-clone <KAFKA2306/mstr の clone>（同じ pin でのみ再実行する）
-      notes: 検査は python scripts/econalert_archive.py verify --group bitcoin-treasury（--source-clone で pin 先の全ファイルを再照合）。dbt の stg_mstr__bitcoin_treasury_archive が読む。KAFKA2306/mstr の api/v1 は変更しない
+      notes: 検査は python scripts/econalert_archive.py verify --group bitcoin-treasury（--source-clone で pin 先の全ファイルを再照合）。dbt の stg_mstr__bitcoin_treasury_archive が読む。KAFKA2306/mstr の api/v1 は変更しない。使用先は dbt の staging のみで、下流の mart はない。専用の singular test はない。利用条件は未確認（オーナーの確認記録なし）。再現性は pin 先の clone から 5 ファイルを再照合でき（verify --group bitcoin-treasury --source-clone）、取得時点の値は pin で固定される
     - id: nonfarmpayroll_archive
       title: KAFKA2306/nonfarmpayroll の BLS 公開データ（docs/api/v1）の pinned 凍結ファイル
       location: {kind: repo, path: data/archives/nonfarmpayroll}
@@ -920,7 +920,7 @@ data_map:
       schedule: null
       source: KAFKA2306/nonfarmpayroll（archive 済み・公開。main の pinned commit d7d4f63ac2771aa7b765d014694f9e2fdba2b542 から凍結。rewrite 前の commit は ab11f7cc569034013e8b9004ba4f695da8a5d233）の docs/api/v1 の 3 ファイル（total-nonfarm.csv 61 行、payroll-revisions.csv 15 行、payroll-vintages.json 24 件）
       rebuild: python scripts/econalert_archive.py verify-frozen --group nonfarmpayroll --source-clone <KAFKA2306/nonfarmpayroll の clone>（凍結ファイルの再生成ではなく、同じ pin での照合のみ）
-      notes: 検査は python scripts/econalert_archive.py verify-frozen --group nonfarmpayroll（--source-clone で両 commit の blob と bytes を再照合）。dbt の stg_nonfarmpayroll__total_nonfarm_archive、stg_nonfarmpayroll__payroll_revisions_archive、stg_nonfarmpayroll__payroll_vintages_archive が読む。利用条件は確認していない（オーナー判断で取り込み）。LICENSE・COPYING・NOTICE は pinned commit に 0 件で、追加しない。KAFKA2306/nonfarmpayroll は変更しない
+      notes: 検査は python scripts/econalert_archive.py verify-frozen --group nonfarmpayroll（--source-clone で両 commit の blob と bytes を再照合）。dbt の stg_nonfarmpayroll__total_nonfarm_archive、stg_nonfarmpayroll__payroll_revisions_archive、stg_nonfarmpayroll__payroll_vintages_archive が読む。利用条件は確認していない（オーナー判断で取り込み）。LICENSE・COPYING・NOTICE は pinned commit に 0 件で、追加しない。KAFKA2306/nonfarmpayroll は変更しない。使用先は dbt の staging のみで、下流の mart はない。dbt test は nonfarmpayroll_total_nonfarm_archive_row_count、nonfarmpayroll_payroll_revisions_archive_row_count、nonfarmpayroll_payroll_vintages_archive_row_count。利用条件は未確認（registry は terms_checked false で、owner decision recorded on Item 601）。total-nonfarm.csv は it is a 2026-08-10 live refresh, and it cannot be reproduced offline from the committed evidence（2026-08-10 の live refresh であり、commit 済みの証拠からオフラインでは再現できない。2026-08-07 snapshot からの再生成は 2 行のみ）。payroll-revisions.csv と payroll-vintages.json は pin と pre-rewrite の両 commit の blob で verify-frozen により照合できる
     - id: snapshots
       title: 外部 snapshot の本体
       location: {kind: repo, path: data/snapshots}
