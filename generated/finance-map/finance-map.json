@@ -792,11 +792,14 @@
       "wiring": "ark_repository_coverage_catalog"
     },
     {
-      "evidence": [],
+      "evidence": [
+        "ローカル clone の git remote（host と owner/repo のみ記録）",
+        "GitHub koala73/worldmonitor は公開・非 archive（2026-12-27 確認）"
+      ],
       "id": "worldmonitor",
-      "lifecycle": "Item 439 で扱う",
+      "lifecycle": "外部 clone。origin は github.com の koala73/worldmonitor（ローカル git の設定から確認）。KAFKA2306/worldmonitor は GitHub で 404（2026-12-27）。Item 439 の時点でローカル clone は origin/main と一致し、ローカル config は core.fileMode=false。判断は Item 439 で扱う",
       "owner_status": "in_progress_by_another_owner",
-      "repository": "KAFKA2306/worldmonitor",
+      "repository": "koala73/worldmonitor",
       "role": "unclassified"
     },
     {
@@ -833,7 +836,7 @@
         "GitHub API で archived true を確認（2026-12-27）"
       ],
       "id": "investor",
-      "lifecycle": "archived 2026-12-27（読み取り専用）。検査と週次研究は investor2 へ統合済み。Pages は残す",
+      "lifecycle": "archived 2026-12-27（読み取り専用）。検査と週次研究は investor2 へ統合済み。Pages は残す。ローカル checkout は削除済み（Item 444）。固有データは `<private-store>` へ移し、フォルダごとに MANIFEST を置いた",
       "provides": [
         "Pages（dashboard）。配信のデータ本体は無い"
       ],
@@ -901,11 +904,13 @@
     },
     {
       "evidence": [
-        "item 458 処分表（2026-12-27 版）"
+        "item 458 処分表（2026-12-27 版）",
+        "item 444（Done）",
+        "`<private-store>/dexter-jp` の名前のみの確認（git メタデータ 0 件）"
       ],
       "id": "dexter-jp",
-      "lifecycle": "ローカル clone を縮小。個人性の高いファイル 2 件は `<private-store>` へ退避（一致確認済み）。remote の扱いは不明",
-      "repository": "不明（KAFKA2306 配下には無い。外部 clone）",
+      "lifecycle": "ローカル checkout は削除済み（Item 444）。.env と chat 履歴は `<private-store>/dexter-jp` へ退避（2 件とも一致確認済み）。同フォルダに MANIFEST あり。同フォルダに git メタデータは無く、remote は不明",
+      "repository": "不明（GitHub の KAFKA2306/dexter-jp は 404。外部 clone の origin は未確認）",
       "role": "unclassified"
     },
     {
@@ -1008,6 +1013,28 @@
           }
         ],
         "repository": "公開 repository 群（名称は Item 593 で扱う）"
+      },
+      {
+        "basis": "Item 444（Done）",
+        "decision": "ローカル checkout を削除し、固有データを `<private-store>` へ移す",
+        "id": "item444-local-checkouts",
+        "parts": [
+          {
+            "evidence": "Item 444（Done）。dexter-jp の保管先に MANIFEST.txt があることを名前のみで確認",
+            "executed_on": "未記録",
+            "status": "done",
+            "step": "固有データを `<private-store>` へ移し、フォルダごとに MANIFEST を置く",
+            "used_in": "`<private-store>` の各フォルダ（MANIFEST 付き）"
+          },
+          {
+            "evidence": "Item 444（Done）。investor、旧名 trahist、dexter-jp の名前の checkout が `<finance-root>` 直下に無いことを名前のみで確認",
+            "executed_on": "未記録",
+            "status": "done",
+            "step": "ローカル checkout を削除する",
+            "used_in": "`<finance-root>` 直下"
+          }
+        ],
+        "repository": "investor、dexter-jp、旧名 trahist の checkout、個人家計系 1 件（名称は記載しない）"
       }
     ],
     "owner_answer": "e7822",
