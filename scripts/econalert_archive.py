@@ -173,7 +173,9 @@ def _read_source(sha: str, source_path: str) -> bytes:
 def _clone_git(clone: Path, *args: str) -> bytes:
     completed = subprocess.run(["git", "-C", str(clone), *args], capture_output=True, check=False)
     if completed.returncode != 0:
-        raise AssertionError(f"git {' '.join(args)} failed in {clone}: {completed.stderr.decode('utf-8', 'replace').strip()}")
+        raise AssertionError(
+            f"git {' '.join(args)} failed in {clone}: {completed.stderr.decode('utf-8', 'replace').strip()}"
+        )
     return completed.stdout
 
 
@@ -277,10 +279,18 @@ def fetch(group: Group, sha: str) -> dict[str, Any]:
         },
     }
     group.fragment_path.write_text(json.dumps(fragment, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    return {"group": group.name, "sha": sha, "files": len(records), "archive_jsonl": jsonl_rel, "records_in_archive": len(merged)}
+    return {
+        "group": group.name,
+        "sha": sha,
+        "files": len(records),
+        "archive_jsonl": jsonl_rel,
+        "records_in_archive": len(merged),
+    }
 
 
-def verify_group(group: Group, root: Path = ROOT, *, source: bool = False, source_clone: Path | None = None) -> dict[str, Any]:
+def verify_group(
+    group: Group, root: Path = ROOT, *, source: bool = False, source_clone: Path | None = None
+) -> dict[str, Any]:
     fragment_path = root / REGISTRY_DIR / f"{group.source_id}.json"
     fragment = json.loads(fragment_path.read_text(encoding="utf-8"))
     if fragment.get("schema_version") != SCHEMA_VERSION:
@@ -349,7 +359,9 @@ def verify_group(group: Group, root: Path = ROOT, *, source: bool = False, sourc
     }
 
 
-def _check_against_source(group: Group, cfg: dict[str, Any], records: list[dict[str, Any]], clone: Path | None = None) -> int:
+def _check_against_source(
+    group: Group, cfg: dict[str, Any], records: list[dict[str, Any]], clone: Path | None = None
+) -> int:
     sha = cfg["source_commit_sha"]
     if clone is None:
         tree = _tree_blobs(sha)
@@ -361,12 +373,15 @@ def _check_against_source(group: Group, cfg: dict[str, Any], records: list[dict[
 
         def read(path: str) -> bytes:
             return _clone_read_source(clone, sha, path)
+
     blobs = {e["path"]: e["sha"] for e in scope_paths(group, tree)}
     archived = {rec["source_path"] for rec in records}
     if set(blobs) != archived:
         missing = sorted(set(blobs) - archived)
         extra = sorted(archived - set(blobs))
-        raise AssertionError(f"{group.name}: archive does not cover the source scope at {sha}: missing={len(missing)} extra={len(extra)}")
+        raise AssertionError(
+            f"{group.name}: archive does not cover the source scope at {sha}: missing={len(missing)} extra={len(extra)}"
+        )
     for rec in records:
         source_path = rec["source_path"]
         raw = read(source_path)
@@ -384,12 +399,18 @@ def _check_against_source(group: Group, cfg: dict[str, Any], records: list[dict[
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
-    fetch_parser = sub.add_parser("fetch", help="read a group's pinned files through the GitHub API and write its archive")
+    fetch_parser = sub.add_parser(
+        "fetch", help="read a group's pinned files through the GitHub API and write its archive"
+    )
     fetch_parser.add_argument("--group", required=True, choices=sorted(GROUPS))
     fetch_parser.add_argument("--sha", required=True, help="pinned econalert commit SHA (40 hex characters)")
     verify_parser = sub.add_parser("verify", help="verify committed archives against their pinned registry fragments")
     verify_parser.add_argument("--group", choices=sorted(GROUPS), help="one group (default: all groups)")
-    verify_parser.add_argument("--source", action="store_true", help="also re-read every file at the pinned SHA through the GitHub API (needs gh)")
+    verify_parser.add_argument(
+        "--source",
+        action="store_true",
+        help="also re-read every file at the pinned SHA through the GitHub API (needs gh)",
+    )
     verify_parser.add_argument(
         "--source-clone",
         type=Path,
