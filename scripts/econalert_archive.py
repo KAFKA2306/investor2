@@ -13,10 +13,12 @@ Groups: bls, fred, us-profit-distribution, world-bank (see GROUPS).
 Commands:
   fetch --group <name> --sha <40-hex>   read the group's pinned files and (re)write its monthly
                                         JSONL and registry fragment
-  verify [--group <name>] [--source]    offline check of the committed JSONL against the registry
+  verify [--group <name>] [--source | --source-clone DIR]
+                                        offline check of the committed JSONL against the registry
                                         fragment (fail closed). --source also re-reads every file
-                                        at the pinned SHA through the GitHub API and compares
-                                        the blob id, sha256, record_count and content bytes.
+                                        at the pinned SHA through the GitHub API; --source-clone
+                                        reads them from a local clone containing that SHA. Both
+                                        compare the blob id, sha256, record_count and content bytes.
 """
 
 from __future__ import annotations
@@ -168,6 +170,32 @@ def _read_source(sha: str, source_path: str) -> bytes:
     return _gh(f"repos/{REPO}/contents/{source_path}?ref={sha}", raw=True)
 
 
+def _clone_git(clone: Path, *args: str) -> bytes:
+    completed = subprocess.run(["git", "-C", str(clone), *args], capture_output=True, check=False)
+    if completed.returncode != 0:
+        raise AssertionError(f"git {' '.join(args)} failed in {clone}: {completed.stderr.decode('utf-8', 'replace').strip()}")
+    return completed.stdout
+
+
+def _clone_tree_blobs(clone: Path, sha: str) -> list[dict[str, Any]]:
+    if _clone_git(clone, "cat-file", "-t", sha).strip() != b"commit":
+        raise AssertionError(f"{sha} is not a commit in {clone}")
+    listing = _clone_git(clone, "ls-tree", "-r", "-z", "--full-tree", sha, "data/official")
+    entries: list[dict[str, Any]] = []
+    for item in listing.split(b"\0"):
+        if not item:
+            continue
+        meta, _, path = item.partition(b"\t")
+        _mode, kind, blob = meta.decode("ascii").split()
+        if kind == "blob":
+            entries.append({"path": path.decode("utf-8"), "sha": blob, "type": "blob"})
+    return entries
+
+
+def _clone_read_source(clone: Path, sha: str, source_path: str) -> bytes:
+    return _clone_git(clone, "cat-file", "blob", f"{sha}:{source_path}")
+
+
 def _record_for(sha: str, entry: dict[str, Any], captured_at: str) -> dict[str, Any]:
     source_path = entry["path"]
     raw = _read_source(sha, source_path)
@@ -252,7 +280,7 @@ def fetch(group: Group, sha: str) -> dict[str, Any]:
     return {"group": group.name, "sha": sha, "files": len(records), "archive_jsonl": jsonl_rel, "records_in_archive": len(merged)}
 
 
-def verify_group(group: Group, root: Path = ROOT, *, source: bool = False) -> dict[str, Any]:
+def verify_group(group: Group, root: Path = ROOT, *, source: bool = False, source_clone: Path | None = None) -> dict[str, Any]:
     fragment_path = root / REGISTRY_DIR / f"{group.source_id}.json"
     fragment = json.loads(fragment_path.read_text(encoding="utf-8"))
     if fragment.get("schema_version") != SCHEMA_VERSION:
@@ -306,8 +334,8 @@ def verify_group(group: Group, root: Path = ROOT, *, source: bool = False) -> di
         raise AssertionError(f"scope split {top_level}/{nested} != {group.expected_split[0]}/{group.expected_split[1]}")
 
     source_checked = 0
-    if source:
-        source_checked = _check_against_source(group, cfg, records)
+    if source or source_clone is not None:
+        source_checked = _check_against_source(group, cfg, records, source_clone)
 
     return {
         "group": group.name,
@@ -321,9 +349,19 @@ def verify_group(group: Group, root: Path = ROOT, *, source: bool = False) -> di
     }
 
 
-def _check_against_source(group: Group, cfg: dict[str, Any], records: list[dict[str, Any]]) -> int:
+def _check_against_source(group: Group, cfg: dict[str, Any], records: list[dict[str, Any]], clone: Path | None = None) -> int:
     sha = cfg["source_commit_sha"]
-    blobs = {e["path"]: e["sha"] for e in scope_paths(group, _tree_blobs(sha))}
+    if clone is None:
+        tree = _tree_blobs(sha)
+
+        def read(path: str) -> bytes:
+            return _read_source(sha, path)
+    else:
+        tree = _clone_tree_blobs(clone, sha)
+
+        def read(path: str) -> bytes:
+            return _clone_read_source(clone, sha, path)
+    blobs = {e["path"]: e["sha"] for e in scope_paths(group, tree)}
     archived = {rec["source_path"] for rec in records}
     if set(blobs) != archived:
         missing = sorted(set(blobs) - archived)
@@ -331,7 +369,7 @@ def _check_against_source(group: Group, cfg: dict[str, Any], records: list[dict[
         raise AssertionError(f"{group.name}: archive does not cover the source scope at {sha}: missing={len(missing)} extra={len(extra)}")
     for rec in records:
         source_path = rec["source_path"]
-        raw = _read_source(sha, source_path)
+        raw = read(source_path)
         if _git_blob_sha(raw) != blobs[source_path]:
             raise AssertionError(f"source blob id differs from the archive pin: {source_path}")
         if _sha256_bytes(raw) != rec["artifact_sha256"]:
@@ -351,14 +389,19 @@ def main(argv: list[str] | None = None) -> int:
     fetch_parser.add_argument("--sha", required=True, help="pinned econalert commit SHA (40 hex characters)")
     verify_parser = sub.add_parser("verify", help="verify committed archives against their pinned registry fragments")
     verify_parser.add_argument("--group", choices=sorted(GROUPS), help="one group (default: all groups)")
-    verify_parser.add_argument("--source", action="store_true", help="also re-read every file at the pinned SHA (needs gh)")
+    verify_parser.add_argument("--source", action="store_true", help="also re-read every file at the pinned SHA through the GitHub API (needs gh)")
+    verify_parser.add_argument(
+        "--source-clone",
+        type=Path,
+        help="also compare against a local clone of KAFKA2306/econalert containing the pinned SHA (read with git, no API)",
+    )
     args = parser.parse_args(argv)
     try:
         if args.command == "fetch":
             result: Any = fetch(GROUPS[args.group], args.sha)
         else:
             names = [args.group] if args.group else sorted(GROUPS)
-            result = [verify_group(GROUPS[name], source=args.source) for name in names]
+            result = [verify_group(GROUPS[name], source=args.source, source_clone=args.source_clone) for name in names]
     except AssertionError as exc:
         print(f"FAIL: {exc}", file=sys.stderr)
         return 1
