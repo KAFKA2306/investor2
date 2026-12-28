@@ -1,13 +1,13 @@
 theme,canonical_repo,real_data,primary_source_provenance,reproducible,scheduled_workflow,latest_workflow_passed,public_view,investor2_integration,evidence_commit
-The Great Acceleration,KAFKA2306/investor2,true,true,true,true,true,false,true,
+The Great Acceleration,KAFKA2306/investor2,true,true,true,true,false,false,true,
 AI Infrastructure,KAFKA2306/semiconductor-earnings-model,true,true,true,true,true,false,true,"""13075faa213095c8f529dd3b07d50a739ae746a3"""
-The AI Consumer Operating System,KAFKA2306/finAnalist,true,true,false,true,true,false,true,"""a1bf0bcfb572054632bf7c4f54aa4a59fb6ee929"""
-AI Productivity,KAFKA2306/econalert,true,true,true,true,true,false,true,"""e269ec18f2842e9265336c61db0e46cf8073b70d"""
-Bitcoin,KAFKA2306/btc_dashboard + KAFKA2306/mstr + KAFKA2306/option,false,false,false,false,false,false,false,"[""179b662eb5a045139f101942063cd38153dec148"", ""39dc4ca8dad3e9b1547ac817441fd2bfb078ff89""]"
-Tokenized Assets,KAFKA2306/fx,true,true,true,true,true,false,true,"""dea0022b7b06de4083ba7bc34bd6874078a07801"""
+The AI Consumer Operating System,KAFKA2306/finAnalist,true,true,false,true,true,false,true,"""85de5677774f9014f8e6c3ceb5f8abb3725d0475"""
+AI Productivity,KAFKA2306/econalert,true,true,true,true,false,false,true,"""e269ec18f2842e9265336c61db0e46cf8073b70d"""
+Bitcoin,KAFKA2306/btc_dashboard + KAFKA2306/mstr + KAFKA2306/option,false,false,false,false,false,false,false,"[""c9fe0eae21157eedae887480ab2df493eba12ad4"", ""39dc4ca8dad3e9b1547ac817441fd2bfb078ff89""]"
+Tokenized Assets,KAFKA2306/fx,true,true,true,true,true,false,true,"""91b7ae40379be0f4bf9a8b7cd88c1840886d8acd"""
 DeFi Applications,KAFKA2306/skew,true,true,false,true,false,false,true,"""1e5c2173bfde72a0b0d381eea1347ba0af09f07b"""
-Multiomics,KAFKA2306/multiomics,true,true,false,true,false,false,true,"""984d19a871607cb24b35500427ba436c04e8368b"""
-Reusable Rockets,KAFKA2306/space_launches,true,true,true,true,true,false,true,"""499416c10e9f92946e68aa32ed9b3ff13cfb7371"""
+Multiomics,KAFKA2306/multiomics,true,true,false,true,true,false,true,"""984d19a871607cb24b35500427ba436c04e8368b"""
+Reusable Rockets,KAFKA2306/space_launches,true,true,true,true,true,false,true,"""bff183570cd7ab4132fcecf8b27d6ec2d6fafa2a"""
 Robotics,KAFKA2306/factory,true,true,true,true,false,false,true,"""668fdb8cf61f88af0eb3772bbc6a3ef89632d414"""
 Distributed Energy,KAFKA2306/Electricity + KAFKA2306/uranium,true,true,false,true,true,false,true,"[""f9b3cc503a07e6eca2b2d4f438aeac076ba4187a"", ""f5391db56d617a086744e69b92484c72a789336e""]"
 Autonomous Vehicles,KAFKA2306/autonomous-vehicles,true,true,false,true,false,false,true,"""8aa8ce372db16abedd20f378a6e88b0c8717b4ea"""

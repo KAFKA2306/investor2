@@ -59,7 +59,7 @@
       "live_check": "ok",
       "logical_repo": "ai-consumer",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/finAnalist/main/api/v1/ai-consumer/metrics.json",
-      "sha256": "fa2c0c8f4edb8a831d5495f95fa052b9fbc025150a3a63ee3702df2e702fd9a2",
+      "sha256": "227902f733c0c7d00ebe48537dd1527e79f20e8b6b56ce5ff6aa19d846609436",
       "status": "ready",
       "theme": "AI Consumer Operating System",
       "top_level_keys": [
@@ -169,7 +169,7 @@
       "live_check": "ok",
       "logical_repo": "bitcoin-treasury",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/mstr/main/api/v1/bitcoin-treasury/index.json",
-      "sha256": "82659f14e060bbda7f8249529f120e5f73be21e9949a96bd6ae0d459765b8ccb",
+      "sha256": "995d7e0674e4905a799a9fa3175547ca37fc9fcaa3ccf8e11c15e0df62eb2118",
       "status": "ready",
       "theme": "Bitcoin / Treasury",
       "top_level_keys": [
@@ -214,7 +214,7 @@
       "live_check": "ok",
       "logical_repo": "tokenized-assets",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/fx/main/api/v1/tokenized-assets/issuer.json",
-      "sha256": "ce303c3d94c249a9c3b1a20d8472de8ff66189d53286db9ef72a5c4d80c862f3",
+      "sha256": "ec05d5278df4452bf89529444ed6a0ef58d08f3374fd35b64dbffb1cff3017b4",
       "status": "ready",
       "theme": "Tokenized Assets",
       "top_level_keys": [
@@ -290,7 +290,7 @@
       "live_check": "ok",
       "logical_repo": "space-launches",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/space_launches/main/api/v1/space-launches/launches.json",
-      "sha256": "7eb30672d0b492efe9d33d4c49cf80d050885bd70d69d089c50e4f15b66e4c08",
+      "sha256": "2056b6ad822e3546d55549de666c364a94a4ff0ffe8ff37710f982d565db5eff",
       "status": "ready",
       "theme": "Reusable Rockets",
       "top_level_keys": [
