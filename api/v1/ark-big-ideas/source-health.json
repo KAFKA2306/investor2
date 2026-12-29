@@ -59,7 +59,7 @@
       "live_check": "ok",
       "logical_repo": "ai-consumer",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/finAnalist/main/api/v1/ai-consumer/metrics.json",
-      "sha256": "227902f733c0c7d00ebe48537dd1527e79f20e8b6b56ce5ff6aa19d846609436",
+      "sha256": "2fa3bec914526c284cd1383c9f5c35ff160564f3a51a4b5d38426937ec286c66",
       "status": "ready",
       "theme": "AI Consumer Operating System",
       "top_level_keys": [
@@ -77,7 +77,7 @@
       "live_check": "ok",
       "logical_repo": "multiomics",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/multiomics/main/api/v1/multiomics/index.json",
-      "sha256": "a018fb78b62262eb351f32e78c2eba6c14fc61769efe9c20d68bcc62b935a429",
+      "sha256": "006d1a6065610398355b18f126b9198debd70b94ca323630154e047cc07123fd",
       "status": "ready",
       "theme": "Multiomics",
       "top_level_keys": [
@@ -100,7 +100,7 @@
       "live_check": "ok",
       "logical_repo": "nuclear-power",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/uranium/main/api/v1/nuclear-power/status-events-2026.json",
-      "sha256": "2784ddac521ea18ba0375d111b20463d5bce4224d7ce6b892ef304ecf0e99e63",
+      "sha256": "0f15d54d7c60c139008799a3ed9177abce1e3ef0d9833f9bed5796d53e2f171d",
       "status": "ready",
       "theme": "Distributed Energy / Nuclear",
       "top_level_keys": [
@@ -169,7 +169,7 @@
       "live_check": "ok",
       "logical_repo": "bitcoin-treasury",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/mstr/main/api/v1/bitcoin-treasury/index.json",
-      "sha256": "995d7e0674e4905a799a9fa3175547ca37fc9fcaa3ccf8e11c15e0df62eb2118",
+      "sha256": "10cd4d7bac6eba481d7f1a26b7f4fbe9fac2c3fc59ffee84c2844f5f1f5397d8",
       "status": "ready",
       "theme": "Bitcoin / Treasury",
       "top_level_keys": [
@@ -214,7 +214,7 @@
       "live_check": "ok",
       "logical_repo": "tokenized-assets",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/fx/main/api/v1/tokenized-assets/issuer.json",
-      "sha256": "ec05d5278df4452bf89529444ed6a0ef58d08f3374fd35b64dbffb1cff3017b4",
+      "sha256": "b1032ec262d9ce275c1e2d8865b9441b2f6f89a515c112e421c1313ff234628e",
       "status": "ready",
       "theme": "Tokenized Assets",
       "top_level_keys": [
@@ -256,7 +256,7 @@
       "live_check": "ok",
       "logical_repo": "factory",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/factory/main/api/v1/robotics/records.json",
-      "sha256": "e43d38042d8259396752f30abdaa2ca1f41f3eb2d0c3b5e58adcf1c0a9208262",
+      "sha256": "708b2cc029b411c4d70611b5553c26666c2f982501307be1374cad79ce5ddc25",
       "status": "ready",
       "theme": "Robotics",
       "top_level_keys": [
@@ -273,7 +273,7 @@
       "live_check": "ok",
       "logical_repo": "autonomous-logistics",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/autonomous-logistics/main/api/v1/autonomous-logistics/events.json",
-      "sha256": "d67186408d5947a92f50f770c7a60dca75ceeb9620453828275626e3d9778d3a",
+      "sha256": "21662156982b459b4101d82e422a3bfa8ad6a9148c85333f344a624932f9d575",
       "status": "ready",
       "theme": "Autonomous Logistics",
       "top_level_keys": [
@@ -282,7 +282,7 @@
       ]
     },
     {
-      "bytes": 323343,
+      "bytes": 323865,
       "canonical_url": "https://github.com/KAFKA2306/space_launches/blob/main/api/v1/space-launches/launches.json",
       "current_repo": "KAFKA2306/space_launches",
       "issue_url": "https://github.com/KAFKA2306/space_launches/issues/9",
@@ -290,7 +290,7 @@
       "live_check": "ok",
       "logical_repo": "space-launches",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/space_launches/main/api/v1/space-launches/launches.json",
-      "sha256": "2056b6ad822e3546d55549de666c364a94a4ff0ffe8ff37710f982d565db5eff",
+      "sha256": "76f635c70bf9d766332207f105e2fe0b22d8c358cf352c3c5558a9363718595a",
       "status": "ready",
       "theme": "Reusable Rockets",
       "top_level_keys": [

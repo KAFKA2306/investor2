@@ -4,7 +4,7 @@
 
 - ARK official source: https://www.ark-invest.com/big-ideas-2026
 - canonical mapping: https://github.com/KAFKA2306/investor2/issues/111
-- checked_at: `2026-12-28T23:57:27+00:00`
+- checked_at: `2026-12-29T21:32:56+00:00`
 
 | Theme | Canonical repository | Real data | Primary-source provenance | Reproducible | Scheduled workflow | Latest workflow passed | Public domain view | investor2 integration |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
@@ -17,7 +17,7 @@
 | DeFi Applications | [KAFKA2306/skew](https://github.com/KAFKA2306/skew) | yes | yes | no | yes | no | no | yes |
 | Multiomics | [KAFKA2306/multiomics](https://github.com/KAFKA2306/multiomics) | yes | yes | no | yes | yes | no | yes |
 | Reusable Rockets | [KAFKA2306/space_launches](https://github.com/KAFKA2306/space_launches) | yes | yes | yes | yes | yes | no | yes |
-| Robotics | [KAFKA2306/factory](https://github.com/KAFKA2306/factory) | yes | yes | yes | yes | no | no | yes |
+| Robotics | [KAFKA2306/factory](https://github.com/KAFKA2306/factory) | yes | yes | yes | yes | yes | no | yes |
 | Distributed Energy | [KAFKA2306/Electricity](https://github.com/KAFKA2306/Electricity)<br>[KAFKA2306/uranium](https://github.com/KAFKA2306/uranium) | yes | yes | no | yes | yes | no | yes |
 | Autonomous Vehicles | [KAFKA2306/autonomous-vehicles](https://github.com/KAFKA2306/autonomous-vehicles) | yes | yes | no | yes | no | no | yes |
 | Autonomous Logistics | [KAFKA2306/autonomous-logistics](https://github.com/KAFKA2306/autonomous-logistics) | yes | yes | yes | yes | no | no | yes |
