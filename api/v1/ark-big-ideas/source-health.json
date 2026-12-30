@@ -59,7 +59,7 @@
       "live_check": "ok",
       "logical_repo": "ai-consumer",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/finAnalist/main/api/v1/ai-consumer/metrics.json",
-      "sha256": "2fa3bec914526c284cd1383c9f5c35ff160564f3a51a4b5d38426937ec286c66",
+      "sha256": "2727118e34b85749b0846c64aa54fa82ba2992d0f8a01c71e729c54986d878ea",
       "status": "ready",
       "theme": "AI Consumer Operating System",
       "top_level_keys": [
@@ -77,7 +77,7 @@
       "live_check": "ok",
       "logical_repo": "multiomics",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/multiomics/main/api/v1/multiomics/index.json",
-      "sha256": "006d1a6065610398355b18f126b9198debd70b94ca323630154e047cc07123fd",
+      "sha256": "2d3f56cc86e058ae96f51839e6e9b37e7397ce38dfda19b9a6aa96d9b107c6a1",
       "status": "ready",
       "theme": "Multiomics",
       "top_level_keys": [
@@ -169,7 +169,7 @@
       "live_check": "ok",
       "logical_repo": "bitcoin-treasury",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/mstr/main/api/v1/bitcoin-treasury/index.json",
-      "sha256": "10cd4d7bac6eba481d7f1a26b7f4fbe9fac2c3fc59ffee84c2844f5f1f5397d8",
+      "sha256": "dd8a8ffe2f10ba0a5de196e2e219a2d9d7852b02d16e6f88e4d0d6d5c08efd5f",
       "status": "ready",
       "theme": "Bitcoin / Treasury",
       "top_level_keys": [
@@ -214,7 +214,7 @@
       "live_check": "ok",
       "logical_repo": "tokenized-assets",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/fx/main/api/v1/tokenized-assets/issuer.json",
-      "sha256": "b1032ec262d9ce275c1e2d8865b9441b2f6f89a515c112e421c1313ff234628e",
+      "sha256": "1a9d63fab441949ead7c354c7d2bc3ae6187e832d1caa9fea2c6d61fccd91fed",
       "status": "ready",
       "theme": "Tokenized Assets",
       "top_level_keys": [
@@ -290,7 +290,7 @@
       "live_check": "ok",
       "logical_repo": "space-launches",
       "raw_url": "https://raw.githubusercontent.com/KAFKA2306/space_launches/main/api/v1/space-launches/launches.json",
-      "sha256": "76f635c70bf9d766332207f105e2fe0b22d8c358cf352c3c5558a9363718595a",
+      "sha256": "bba61a1370aeb4b8765d7757980a8ab422ceb8451819d7ab06dabb06db1b9133",
       "status": "ready",
       "theme": "Reusable Rockets",
       "top_level_keys": [

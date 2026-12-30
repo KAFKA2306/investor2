@@ -40,10 +40,10 @@
       "logical_repo": "ai-consumer",
       "projection": {
         "adapter": "ai_consumer_metrics",
-        "artifact_path": "data/ark-big-ideas/snapshots/ai-consumer-metrics/2fa3bec914526c284cd1383c9f5c35ff160564f3a51a4b5d38426937ec286c66.json",
+        "artifact_path": "data/ark-big-ideas/snapshots/ai-consumer-metrics/2727118e34b85749b0846c64aa54fa82ba2992d0f8a01c71e729c54986d878ea.json",
         "feed_id": "ai-consumer-metrics",
-        "mirror_sha256": "2fa3bec914526c284cd1383c9f5c35ff160564f3a51a4b5d38426937ec286c66",
-        "mirror_snapshot_id": "b67fe24864d605c48efc",
+        "mirror_sha256": "2727118e34b85749b0846c64aa54fa82ba2992d0f8a01c71e729c54986d878ea",
+        "mirror_snapshot_id": "872f9ce9e2b4056d1eb2",
         "row_count": 18
       },
       "status": "ready",
@@ -56,10 +56,10 @@
       "logical_repo": "multiomics",
       "projection": {
         "adapter": "ai_consumer_metrics",
-        "artifact_path": "data/ark-big-ideas/snapshots/multiomics-metrics/2c65555ba88c6fb2bee7992f7a87c29cb982c77b6645b0ca595866abb8047586.json",
+        "artifact_path": "data/ark-big-ideas/snapshots/multiomics-metrics/613f92187ffcfbaf6672be168e9001ad409190db810d0d061b45e43bdd89f545.json",
         "feed_id": "multiomics-metrics",
-        "mirror_sha256": "2c65555ba88c6fb2bee7992f7a87c29cb982c77b6645b0ca595866abb8047586",
-        "mirror_snapshot_id": "f841f32ae689a627b06c",
+        "mirror_sha256": "613f92187ffcfbaf6672be168e9001ad409190db810d0d061b45e43bdd89f545",
+        "mirror_snapshot_id": "a713084136b95fddef66",
         "row_count": 159
       },
       "status": "ready",
@@ -88,10 +88,10 @@
       "logical_repo": "energy-supply",
       "projection": {
         "adapter": "ai_consumer_metrics",
-        "artifact_path": "data/ark-big-ideas/snapshots/energy-supply-metrics/970c80388bc43678f6d5069e69493a5df07d4d602b0a08583e0a604411d51565.json",
+        "artifact_path": "data/ark-big-ideas/snapshots/energy-supply-metrics/c635922f9fb5171e32cd37b7f76a99f6e68cb7e4f20b86aa5b77d3b7670a85b5.json",
         "feed_id": "energy-supply-metrics",
-        "mirror_sha256": "970c80388bc43678f6d5069e69493a5df07d4d602b0a08583e0a604411d51565",
-        "mirror_snapshot_id": "e1896e82ba867bfe9f80",
+        "mirror_sha256": "c635922f9fb5171e32cd37b7f76a99f6e68cb7e4f20b86aa5b77d3b7670a85b5",
+        "mirror_snapshot_id": "c10da0679c83d1157e7d",
         "row_count": 4
       },
       "status": "ready",
@@ -164,10 +164,10 @@
       "logical_repo": "tokenized-assets",
       "projection": {
         "adapter": "tokenized_assets_issuer",
-        "artifact_path": "data/ark-big-ideas/snapshots/tokenized-assets-issuer/b1032ec262d9ce275c1e2d8865b9441b2f6f89a515c112e421c1313ff234628e.json",
+        "artifact_path": "data/ark-big-ideas/snapshots/tokenized-assets-issuer/1a9d63fab441949ead7c354c7d2bc3ae6187e832d1caa9fea2c6d61fccd91fed.json",
         "feed_id": "tokenized-assets-issuer",
-        "mirror_sha256": "b1032ec262d9ce275c1e2d8865b9441b2f6f89a515c112e421c1313ff234628e",
-        "mirror_snapshot_id": "ae35dd6a490aa6bfbe10",
+        "mirror_sha256": "1a9d63fab441949ead7c354c7d2bc3ae6187e832d1caa9fea2c6d61fccd91fed",
+        "mirror_snapshot_id": "a0f09c4eb8f3646e32f9",
         "row_count": 16
       },
       "status": "ready",
