@@ -40,10 +40,10 @@
       "logical_repo": "ai-consumer",
       "projection": {
         "adapter": "ai_consumer_metrics",
-        "artifact_path": "data/ark-big-ideas/snapshots/ai-consumer-metrics/2727118e34b85749b0846c64aa54fa82ba2992d0f8a01c71e729c54986d878ea.json",
+        "artifact_path": "data/ark-big-ideas/snapshots/ai-consumer-metrics/5ff689bd56f21dbb31b935e4870a7b3832dffb67fff81929302be0697f409714.json",
         "feed_id": "ai-consumer-metrics",
-        "mirror_sha256": "2727118e34b85749b0846c64aa54fa82ba2992d0f8a01c71e729c54986d878ea",
-        "mirror_snapshot_id": "872f9ce9e2b4056d1eb2",
+        "mirror_sha256": "5ff689bd56f21dbb31b935e4870a7b3832dffb67fff81929302be0697f409714",
+        "mirror_snapshot_id": "2ca5ffd7b0c55959a8b8",
         "row_count": 18
       },
       "status": "ready",
@@ -88,10 +88,10 @@
       "logical_repo": "energy-supply",
       "projection": {
         "adapter": "ai_consumer_metrics",
-        "artifact_path": "data/ark-big-ideas/snapshots/energy-supply-metrics/c635922f9fb5171e32cd37b7f76a99f6e68cb7e4f20b86aa5b77d3b7670a85b5.json",
+        "artifact_path": "data/ark-big-ideas/snapshots/energy-supply-metrics/67c4a23b1e48be6ecef92a8b9ed51b23838736498e1a79a82421abe94f9123fa.json",
         "feed_id": "energy-supply-metrics",
-        "mirror_sha256": "c635922f9fb5171e32cd37b7f76a99f6e68cb7e4f20b86aa5b77d3b7670a85b5",
-        "mirror_snapshot_id": "c10da0679c83d1157e7d",
+        "mirror_sha256": "67c4a23b1e48be6ecef92a8b9ed51b23838736498e1a79a82421abe94f9123fa",
+        "mirror_snapshot_id": "f648d9dc8df920dfbad3",
         "row_count": 4
       },
       "status": "ready",
@@ -164,10 +164,10 @@
       "logical_repo": "tokenized-assets",
       "projection": {
         "adapter": "tokenized_assets_issuer",
-        "artifact_path": "data/ark-big-ideas/snapshots/tokenized-assets-issuer/1a9d63fab441949ead7c354c7d2bc3ae6187e832d1caa9fea2c6d61fccd91fed.json",
+        "artifact_path": "data/ark-big-ideas/snapshots/tokenized-assets-issuer/3345db06e2e8f15b57198d7c88add99d3fde0bd0ba9f4aefbaf06fee9201d399.json",
         "feed_id": "tokenized-assets-issuer",
-        "mirror_sha256": "1a9d63fab441949ead7c354c7d2bc3ae6187e832d1caa9fea2c6d61fccd91fed",
-        "mirror_snapshot_id": "a0f09c4eb8f3646e32f9",
+        "mirror_sha256": "3345db06e2e8f15b57198d7c88add99d3fde0bd0ba9f4aefbaf06fee9201d399",
+        "mirror_snapshot_id": "176807bde41fc796f8e5",
         "row_count": 16
       },
       "status": "ready",
